@@ -1,5 +1,9 @@
 # La route du temps
 
+Affiches illustrées et toises de croissance personnalisées : une route relie deux dates, avec un petit dessin pour chaque souvenir.
+
+**Mise en ligne (Netlify)** : importer ce dépôt, sans dossier de base ni commande de construction ; dossier publié `.`, fonctions `functions`. Activer la détection des formulaires (Forms) pour recevoir les inscriptions de `precommande.html`.
+
 Maquette d'une affiche illustrée : une route relie une date de début à une date de fin, et chaque souvenir est dessiné le long du chemin. Style visé : carte ancienne douce.
 
 - `index.html` : page unique (HTML, CSS, JS) avec le parcours en 7 étapes (occasion, pour qui, dates, personnages, format, souvenirs, style et commande) et l'aperçu de l'affiche en direct.
@@ -24,7 +28,7 @@ Animations (motion design) : l'affiche se dessine (route tracée, souvenirs et a
 
 Les textes et les dates sont écrits par le code, jamais par une IA d'images.
 
-Test local : `cd souvenirs && python3 -m http.server 8000`.
+Test local : `python3 -m http.server 8000`, puis http://localhost:8000/ (créateur) et http://localhost:8000/precommande.html.
 
 ## Page de précommande
 

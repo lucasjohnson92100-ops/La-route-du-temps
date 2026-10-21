@@ -1,4 +1,4 @@
-# Site « La route du temps » : à déployer comme un site Netlify distinct, avec "souvenirs" comme dossier de base.
+# Site « La route du temps » : à la racine du dépôt (pas de dossier de base sur Netlify).
 [build]
   publish = "."
   functions = "functions"

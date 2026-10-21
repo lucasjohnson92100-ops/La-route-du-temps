@@ -349,7 +349,7 @@ figcaption span{{font-size:.92rem;opacity:.75;font-style:italic}}
 <h1>Planche de vignettes</h1>
 <p class="lead">Style carte ancienne douce : trait d'encre sépia légèrement tremblé, lavis d'aquarelle décalés, fond transparent.</p>
 <main class="grid">{"".join(cards)}</main>
-<p class="note">Dessins vectoriels : nets à toutes les tailles, couleurs modifiables, cohérents entre eux. Les fichiers individuels sont dans <code>souvenirs/vignettes/</code>.</p>
+<p class="note">Dessins vectoriels : nets à toutes les tailles, couleurs modifiables, cohérents entre eux. Les fichiers individuels sont dans <code>vignettes/</code>.</p>
 </body>
 </html>
 '''
