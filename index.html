@@ -158,7 +158,7 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(154
 .tcard .tv{margin-bottom:6px}
 .tcard b{font:1.08rem var(--serif);font-weight:400}.tcard small{color:var(--muted);font-size:.84rem}.tcard .go{color:var(--acc);font-size:.85rem;margin-top:4px}
 .tcard:hover .arr{transform:translateX(4px)}.tcard .arr{display:inline-block;transition:transform .2s}
-.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}.draws{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));margin-bottom:4px}.draws b{font-size:.8rem;line-height:1.2}
 .tpl{border:1px solid var(--line);border-radius:10px;padding:5px 5px 7px;background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:transform .15s,border-color .2s,box-shadow .2s}
 .tpl b{font:400 .8rem/1.2 var(--serif)}
 .tpl:hover{transform:translateY(-2px);border-color:var(--acc)}
@@ -353,7 +353,37 @@ const SPECIFIC = {
     { id: 'schoolname', label: "Nom de l'école ou de la ville", type: 'text', ph: 'École Jules Ferry', en: 'School name' },
     color('building', 'Couleur du bâtiment', ['rose', 'creme', 'bleu', 'gris'], '#d49a7f', 'Building color')] },
 };
-const STYLE_PROMPT = 'Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.';
+// Styles de dessin proposés au client : nom, description, consigne pour l'illustrateur ou le modèle d'images.
+// Les mêmes consignes servent aux tests de tests-ia/generer_styles.py.
+const DRAW = {
+  carte: { label: 'Carte ancienne douce', desc: 'encre sépia et aquarelle passée, comme les ornements d\'une carte ancienne',
+    people: 'small, simple, stylised characters with minimal faces, never photorealistic',
+    prompt: 'Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.' },
+  trait: { label: 'Trait minimaliste noir et blanc', desc: 'un trait d\'encre noire fin, sans couleur, avec beaucoup de blanc',
+    people: 'small, simple characters drawn with a few lines, minimal faces, never photorealistic',
+    prompt: 'Minimalist black and white line art style: a single fine black ink line, no colour at all, no shading, lots of empty space, on a plain white or transparent background, subject centered, no text, no letters.' },
+  aquarelle: { label: 'Aquarelle lumineuse', desc: 'lavis légers et transparents, couleurs fraîches et beaucoup de lumière',
+    people: 'small, simple, stylised characters with minimal faces, never photorealistic',
+    prompt: 'Loose bright watercolor painting style: soft wet-on-wet washes, visible paper grain, light pencil underdrawing, fresh pastel colours with luminous whites, on a plain white or transparent background, subject centered, no text, no letters.' },
+  bd: { label: 'BD réaliste en couleurs', desc: 'contours encrés nets, couleurs franches, proportions réalistes',
+    people: 'characters with realistic proportions and expressive faces, clearly drawn as a comic illustration, never photorealistic',
+    prompt: 'Realistic comic book style in full colour (European "ligne claire"): clean confident black ink outlines, flat vivid colours with simple cel shading, realistic proportions, on a plain white or transparent background, subject centered, no speech bubbles, no text, no letters.' },
+  enfant: { label: 'Livre pour enfants', desc: 'formes rondes, crayons de couleur et gouache, ambiance tendre',
+    people: 'small, cute, rounded characters with simple friendly faces, never photorealistic',
+    prompt: "Children's picture book style: rounded cute shapes, colored pencil and gouache texture, warm cheerful colours, gentle hatching, on a plain cream or transparent background, subject centered, no text, no letters." },
+};
+const drawOf = (s) => (DRAW[s.draw] ? s.draw : 'carte');
+// Filtre SVG qui donne une idée du style dans l'aperçu (les dessins de l'aperçu restent nos vignettes).
+function drawFilter(fid, k) {
+  const ch = (f) => ['R', 'G', 'B'].map((c) => `<feFunc${c} ${f}/>`).join('');
+  const F = {
+    trait: `<feColorMatrix type="matrix" values="0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 -.2125 -.7154 -.0721 0 1"/><feComponentTransfer result="l"><feFuncA type="table" tableValues="0 0 1 1"/></feComponentTransfer><feComposite in="l" in2="SourceAlpha" operator="in"/>`, // traits noirs seuls, aplats retirés
+    aquarelle: `<feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.8" result="h"/><feColorMatrix in="d" type="saturate" values="1.6" result="s"/><feMerge result="m"><feMergeNode in="h"/><feMergeNode in="s"/></feMerge><feComponentTransfer in="m">${ch('type="linear" slope=".78" intercept=".24"')}</feComponentTransfer>`, // couleurs qui bavent, très lumineuses
+    bd: `<feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="o"/><feFlood flood-color="#1d1a17"/><feComposite in2="o" operator="in" result="ol"/><feColorMatrix in="SourceGraphic" type="saturate" values="1.7" result="s"/><feComponentTransfer in="s" result="c">${ch('type="linear" slope="1.2" intercept="-.08"')}</feComponentTransfer><feMerge><feMergeNode in="ol"/><feMergeNode in="c"/></feMerge>`,
+    enfant: `<feTurbulence type="turbulence" baseFrequency=".6" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="saturate" values="1.5" result="s"/><feColorMatrix in="s" type="matrix" values="1.08 0 0 0 .04 0 1.04 0 0 .03 0 0 .96 0 0 0 0 0 1 0"/>`,
+  }[k];
+  return F ? `<filter id="${fid}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">${F}</filter>` : '';
+}
 const allQ = (k) => [...(SPECIFIC[k] ? SPECIFIC[k].q : []), ...COMMON];
 const ansOf = (e) => e.a || (e.a = {});
 const totalQ = (e) => allQ(vigKey(e.icon)).length + 1; // + la liste des personnages
@@ -379,7 +409,9 @@ function brief(e) {
   }
   const ppl = eventPeople(e).map((p) => personDesc(p, e.date));
   if (ppl.length) lines.unshift(['Personnages', ppl.map((d) => `${d.name} (${d.fr})`).join(' ; ')]);
-  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as small, simple, stylised characters with minimal faces, never photorealistic: ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''} ${STYLE_PROMPT}`;
+  const D = DRAW[drawOf(S)];
+  lines.unshift(['Style de dessin', D.label]);
+  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as ' + D.people + ': ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''} ${D.prompt}`;
   return { lines, prompt };
 }
 
@@ -630,7 +662,7 @@ const personThumb = (p, date) => `<svg viewBox="0 0 240 240" aria-hidden="true">
 let personSeq = 0;
 const newPerson = (a = {}) => ({ id: 'p' + ++personSeq, a, photos: [], consent: false, open: true });
 
-const blank = () => ({ people: [], measures: [], step: 0, occ: '', tpl: '', names: '', title: '', titleEdited: false, start: '', end: '', events: [], theme: 'parchemin', format: '30x40', frame: false });
+const blank = () => ({ people: [], measures: [], step: 0, occ: '', tpl: '', names: '', title: '', titleEdited: false, start: '', end: '', events: [], theme: 'parchemin', draw: 'carte', format: '30x40', frame: false });
 let S = blank();
 
 const SAMPLE = () => {
@@ -825,6 +857,12 @@ const tint = (body, pre, ink, paper, repl = []) => {
 };
 const vigKey = (k) => (VIG[k] ? k : 'ship');
 let thumbId = 0;
+function drawSample(k) {
+  const e = shownEvents(S)[0], p = S.people[0], n = thumbId++, fid = 'ds' + n, bg = THEMES[S.theme].bg, ink = THEMES[S.theme].ink, flt = drawFilter(fid, k);
+  const vig = tint(VIG[vigKey(e ? e.icon : OCC[S.occ]?.ic || 'house')].body, `ds${n}-`, ink, bg, e ? recolor(e) : []);
+  const per = p ? `<svg x="104" y="104" width="124" height="124" viewBox="0 0 240 240">${personBody(p, catAt(p, e?.date || todayStr()) || 'adulte', `dp${n}-`, ink, bg)}</svg>` : '';
+  return `<svg viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" fill="${bg}"/>${flt ? `<defs>${flt}</defs>` : ''}<g${flt ? ` filter="url(#${fid})"` : ''}><svg width="240" height="240" viewBox="0 0 240 240">${vig}</svg>${per}</g></svg>`;
+}
 const thumb = (e) => `<svg viewBox="0 0 240 240" aria-hidden="true">${tint(VIG[vigKey(e.icon)].body, 't' + thumbId++ + '-', '#5a432b', '#f4e8c8', recolor(e))}</svg>`;
 
 function poster(s, o = {}) {
@@ -851,6 +889,8 @@ function poster(s, o = {}) {
   const crowd = evs.map((e) => eventPeople(e).map((p) => { const cat = catAt(p, e.date) || 'adulte'; return { sid: pvid(p, cat), z: ZS[cat] }; }));
   let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
   g += `<rect width="${W}" height="${H}" fill="${th.bg}"/>`;
+  const dfl = drawFilter(`${id}-df`, drawOf(s)), fa = dfl ? ` filter="url(#${id}-df)"` : ''; // style de dessin choisi
+  if (dfl) g += `<defs>${dfl}</defs>`;
   const c = { W, H, CX, ink, th, tk, id, at, s, evs, evU, n, delay, u0, Y0, starts: toise ? [RX - 110, RX + 110] : [CX - W * 0.24, CX + W * 0.24] };
   g += tplFrame(c);
   if (toise) g += toiseRuler(s, W, H, ink, th);
@@ -871,9 +911,9 @@ function poster(s, o = {}) {
     g += `<g class="m-ev${pop.has(e.id) ? ' pop' : ''}" style="--d:${delay(evU((i + 1) / (n + 1)))}">`;
     g += `<path d="M${rx.toFixed(1)} ${y.toFixed(1)}L${ex} ${y.toFixed(1)}" stroke="${ink}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".8"/>`;
     g += `<circle cx="${p.x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${th.road}" stroke="${ink}" stroke-width="1.6"/>`;
-    g += `<use href="#${ids[i]}" x="${cx - VSIZE / 2}" y="${(y - VSIZE / 2).toFixed(1)}" width="${VSIZE}" height="${VSIZE}"/>`;
+    g += `<use href="#${ids[i]}" x="${cx - VSIZE / 2}" y="${(y - VSIZE / 2).toFixed(1)}" width="${VSIZE}" height="${VSIZE}"${fa}/>`;
     const offs = [[], [28], [-28, 28], [-33, 0, 33]][crowd[i].length];
-    crowd[i].forEach(({ sid, z }, k) => { const w = PF * z; g += `<use href="#${sid}" x="${(cx + offs[k] - w / 2).toFixed(1)}" y="${(y + 30 - w * 0.86).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"/>`; });
+    crowd[i].forEach(({ sid, z }, k) => { const w = PF * z; g += `<use href="#${sid}" x="${(cx + offs[k] - w / 2).toFixed(1)}" y="${(y + 30 - w * 0.86).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
     g += `<text x="${cx}" y="${(y + 49).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
     lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + 62 + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
     g += '</g>';
@@ -964,7 +1004,9 @@ function renderJourney() {
       <p class="count" id="count"></p><button type="button" class="btn ghost" id="addEv">+ Ajouter un souvenir</button>`;
   } else {
     const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0);
-    h += `<h2>Style et finition</h2><label>Modèle</label><div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div>
+    const dk = drawOf(S);
+    h += `<h2>Style et finition</h2><label>Style de dessin</label><div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${dk === k}"><span class="tv">${drawSample(k)}</span><b>${d.label}</b></button>`).join('')}</div>
+      <p class="hint">${DRAW[dk].label} : ${DRAW[dk].desc}. L'aperçu donne une idée du rendu ; chaque dessin est ensuite réalisé dans ce style et relu avant impression. Même prix pour tous les styles.</p><label>Modèle</label><div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div>
       <p class="hint">${TPL[tplOf(S)].label} : ${TPL[tplOf(S)].desc}. Les couleurs du modèle s'appliquent, vous pouvez les changer.</p><label>Couleurs</label><div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>
       <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Avec cadre (+ ${FRAME_PRICE} €)</span></label>
       <p class="hint">${FORMATS[S.format].label}, ${S.events.length} souvenir${S.events.length > 1 ? 's' : ''}.</p><div class="total"><span>Total</span><span>${price} €</span></div>`;
@@ -1118,6 +1160,7 @@ function wire() {
     if (i >= 0) sel.splice(i, 1); else if (sel.length < 3) sel.push(b.dataset.ep);
     renderEvents(); wire(); update();
   }));
+  j.querySelectorAll('[data-draw]').forEach((b) => (b.onclick = () => { S.draw = b.dataset.draw; renderJourney(); update({ swap: true }); }));
   j.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => { S.theme = b.dataset.theme; renderJourney(); update({ swap: true }); }));
   j.querySelectorAll('[name=fmt]').forEach((r) => (r.onchange = () => { S.format = r.value; renderJourney(); update({ intro: true }); }));
   on('#addMeasure', 'click', () => { S.measures.push({ date: '', cm: '' }); renderJourney(); j.querySelector('.mrow:last-child [data-mk=date]')?.focus(); });
