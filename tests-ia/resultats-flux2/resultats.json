@@ -1,0 +1,40 @@
+{
+  "a-berceau": {
+    "model": "@cf/black-forest-labs/flux-2-dev",
+    "taille": "768x768",
+    "steps": 20,
+    "references": [
+      "style-berceau",
+      "perso-lea",
+      "perso-maman"
+    ],
+    "prompt": "Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, plain parchment background, subject centered and small like a map ornament, small simple stylised characters with minimal faces, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look in every scene): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images: input image 0 shows our illustration style (match its linework, colours and parchment background); input image 1 shows Léa; input image 2 shows Maman.\nScene: Maman holds baby Léa in her arms, standing in front of a wooden cradle. Only these two people.\nSquare image, single small vignette centred on plain parchment.",
+    "fichier": "tests-ia/resultats-flux2/a-berceau.png"
+  },
+  "b-chapelle": {
+    "model": "@cf/black-forest-labs/flux-2-dev",
+    "taille": "768x768",
+    "steps": 20,
+    "references": [
+      "style-maison",
+      "perso-lea",
+      "perso-maman",
+      "perso-papa"
+    ],
+    "prompt": "Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, plain parchment background, subject centered and small like a map ornament, small simple stylised characters with minimal faces, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look in every scene): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images: input image 0 shows our illustration style (match its linework, colours and parchment background); input image 1 shows Léa; input image 2 shows Maman; input image 3 shows Papa. Match the characters' hair, glasses, beard and clothing colours.\nScene: Papa and Maman standing side by side in front of a small chapel, Léa held in Papa's arms. Exactly three people.\nSquare image, single small vignette centred on plain parchment.",
+    "fichier": "tests-ia/resultats-flux2/b-chapelle.png"
+  },
+  "c-maison": {
+    "model": "@cf/black-forest-labs/flux-2-dev",
+    "taille": "768x768",
+    "steps": 20,
+    "references": [
+      "style-maison",
+      "perso-lea",
+      "perso-maman",
+      "perso-papa"
+    ],
+    "prompt": "Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, plain parchment background, subject centered and small like a map ornament, small simple stylised characters with minimal faces, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look in every scene): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images: input image 0 shows our illustration style (match its linework, colours and parchment background); input image 1 shows Léa; input image 2 shows Maman; input image 3 shows Papa. Match the characters' hair, glasses, beard and clothing colours.\nScene: Papa, Maman and Léa (held in Maman's arms) in front of a small yellow house. Exactly three people.\nSquare image, single small vignette centred on plain parchment.",
+    "fichier": "tests-ia/resultats-flux2/c-maison.png"
+  }
+}
