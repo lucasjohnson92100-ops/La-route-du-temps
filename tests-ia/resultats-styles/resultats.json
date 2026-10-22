@@ -1,0 +1,62 @@
+{
+  "carte": {
+    "style": "Carte ancienne douce",
+    "model": "@cf/black-forest-labs/flux-2-klein-9b",
+    "taille": "768x768",
+    "references": [
+      "perso-lea",
+      "perso-maman",
+      "perso-papa"
+    ],
+    "prompt": "Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters. small simple stylised characters, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images (character design only, ignore their drawing style): input image 0 shows Léa; input image 1 shows Maman; input image 2 shows Papa. Match their hair, glasses, beard and clothing colours.\nScene: Papa, Maman and Léa (held in Maman's arms) standing in front of a small yellow house. Exactly three people, full body.\nSquare image, single small vignette.",
+    "fichier": "tests-ia/resultats-styles/carte.png"
+  },
+  "trait": {
+    "style": "Trait minimaliste noir et blanc",
+    "model": "@cf/black-forest-labs/flux-2-klein-9b",
+    "taille": "768x768",
+    "references": [
+      "perso-lea",
+      "perso-maman",
+      "perso-papa"
+    ],
+    "prompt": "Minimalist black and white line art style: a single fine black ink line, no colour at all, no shading, lots of empty space, on a plain white or transparent background, subject centered, no text, no letters. small simple stylised characters, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images (character design only, ignore their drawing style): input image 0 shows Léa; input image 1 shows Maman; input image 2 shows Papa. Match their hair, glasses, beard and clothing colours.\nScene: Papa, Maman and Léa (held in Maman's arms) standing in front of a small yellow house. Exactly three people, full body.\nSquare image, single small vignette.",
+    "fichier": "tests-ia/resultats-styles/trait.png"
+  },
+  "aquarelle": {
+    "style": "Aquarelle lumineuse",
+    "model": "@cf/black-forest-labs/flux-2-klein-9b",
+    "taille": "768x768",
+    "references": [
+      "perso-lea",
+      "perso-maman",
+      "perso-papa"
+    ],
+    "prompt": "Loose bright watercolor painting style: soft wet-on-wet washes, visible paper grain, light pencil underdrawing, fresh pastel colours with luminous whites, on a plain white or transparent background, subject centered, no text, no letters. small simple stylised characters, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images (character design only, ignore their drawing style): input image 0 shows Léa; input image 1 shows Maman; input image 2 shows Papa. Match their hair, glasses, beard and clothing colours.\nScene: Papa, Maman and Léa (held in Maman's arms) standing in front of a small yellow house. Exactly three people, full body.\nSquare image, single small vignette.",
+    "fichier": "tests-ia/resultats-styles/aquarelle.png"
+  },
+  "bd": {
+    "style": "BD réaliste en couleurs",
+    "model": "@cf/black-forest-labs/flux-2-klein-9b",
+    "taille": "768x768",
+    "references": [
+      "perso-lea",
+      "perso-maman",
+      "perso-papa"
+    ],
+    "prompt": "Realistic comic book style in full colour (European \"ligne claire\"): clean confident black ink outlines, flat vivid colours with simple cel shading, realistic proportions, on a plain white or transparent background, subject centered, no speech bubbles, no text, no letters. small simple stylised characters, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images (character design only, ignore their drawing style): input image 0 shows Léa; input image 1 shows Maman; input image 2 shows Papa. Match their hair, glasses, beard and clothing colours.\nScene: Papa, Maman and Léa (held in Maman's arms) standing in front of a small yellow house. Exactly three people, full body.\nSquare image, single small vignette.",
+    "fichier": "tests-ia/resultats-styles/bd.png"
+  },
+  "enfant": {
+    "style": "Livre pour enfants",
+    "model": "@cf/black-forest-labs/flux-2-klein-9b",
+    "taille": "768x768",
+    "references": [
+      "perso-lea",
+      "perso-maman",
+      "perso-papa"
+    ],
+    "prompt": "Children's picture book style: rounded cute shapes, colored pencil and gouache texture, warm cheerful colours, gentle hatching, on a plain cream or transparent background, subject centered, no text, no letters. small simple stylised characters, never photorealistic, no text, no letters, no numbers.\nCharacters (keep exactly the same look): Léa: a 3-month-old baby girl, fair skin, a few brown hairs, pink onesie. Maman: a woman of about 35, long chestnut hair, round glasses, blue sweater, grey trousers. Papa: a man of about 38, short brown hair, beard, glasses, grey sweater, brown trousers.\nReference images (character design only, ignore their drawing style): input image 0 shows Léa; input image 1 shows Maman; input image 2 shows Papa. Match their hair, glasses, beard and clothing colours.\nScene: Papa, Maman and Léa (held in Maman's arms) standing in front of a small yellow house. Exactly three people, full body.\nSquare image, single small vignette.",
+    "fichier": "tests-ia/resultats-styles/enfant.png"
+  }
+}
