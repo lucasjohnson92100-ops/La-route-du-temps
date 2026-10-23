@@ -1,0 +1,26 @@
+{
+  "1-chapelle-objet-lucid": {
+    "model": "@cf/leonardo/lucid-origin",
+    "taille": "1024x1024",
+    "steps": 25,
+    "references": [],
+    "prompt": "A small isolated vignette of a tiny stone chapel with a pale blue slate roof, a little bell tower with a cross, an arched wooden door, two golden wedding rings floating above and a few small flowers at its base, standing on a small patch of grass. No people. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-qualite/1-chapelle-objet-lucid.jpg"
+  },
+  "2-famille-maison-lucid": {
+    "model": "@cf/leonardo/lucid-origin",
+    "taille": "1024x1024",
+    "steps": 25,
+    "references": [],
+    "prompt": "A small isolated vignette: A family of exactly three: Maman, a slim woman of about 35 with long straight chestnut hair, round glasses, a blue sweater and grey trousers; Papa, a stocky man of about 38 with short brown hair, a short brown beard, round glasses, a grey sweater and brown trousers; Léa, a 3-month-old baby girl with a few brown hairs, in a pink onesie. No other people. Maman holds baby Léa securely against her chest with both arms, Léa's head resting on her shoulder; Papa stands close beside them with one arm around Maman's shoulders. Natural anatomy, five fingers per hand, both feet on the ground. They stand in front of a small yellow house with a pink tiled roof, a green door and a little chimney. Small stylised characters with simple friendly faces, full body, never photorealistic. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-qualite/2-famille-maison-lucid.jpg"
+  },
+  "3-famille-maison-phoenix": {
+    "model": "@cf/leonardo/phoenix-1.0",
+    "taille": "1024x1024",
+    "steps": 25,
+    "references": [],
+    "prompt": "A small isolated vignette: A family of exactly three: Maman, a slim woman of about 35 with long straight chestnut hair, round glasses, a blue sweater and grey trousers; Papa, a stocky man of about 38 with short brown hair, a short brown beard, round glasses, a grey sweater and brown trousers; Léa, a 3-month-old baby girl with a few brown hairs, in a pink onesie. No other people. Maman holds baby Léa securely against her chest with both arms, Léa's head resting on her shoulder; Papa stands close beside them with one arm around Maman's shoulders. Natural anatomy, five fingers per hand, both feet on the ground. They stand in front of a small yellow house with a pink tiled roof, a green door and a little chimney. Small stylised characters with simple friendly faces, full body, never photorealistic. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-qualite/3-famille-maison-phoenix.jpg"
+  }
+}
