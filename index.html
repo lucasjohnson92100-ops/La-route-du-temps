@@ -493,8 +493,9 @@ function personDesc(p, date) {
 
 // Personnage vectoriel dans le style des vignettes (240 x 240, pieds en bas) : encre tremblée, lavis décalé,
 // ombre à l'aquarelle côté droit (lumière venant de la gauche). Le bébé est assis, les autres debout.
+// o.carry : bébé porté dans les bras ; o.handL / o.handR : point {x, y} (repère 240) où la main gauche / droite tient celle d'un voisin.
 const FIG = { enfant: { hr: 24, th: 46, lh: 42, sw: 22 }, ado: { hr: 22, th: 54, lh: 62, sw: 25 }, adulte: { hr: 21, th: 58, lh: 72, sw: 28 }, senior: { hr: 21, th: 56, lh: 66, sw: 27 } };
-function personBody(p, cat, pre, ink, paper) {
+function personBody(p, cat, pre, ink, paper, o = {}) {
   cat = cat || 'adulte';
   const r = pa(p), sex = sexOf(p), baby = cat === 'bebe', adult = cat === 'adulte' || cat === 'senior';
   r.hairstyle = hairstyleOf(p, cat);
@@ -503,6 +504,8 @@ function personBody(p, cat, pre, ink, paper) {
   const out = [], F = `filter="url(#${pre}h)"`;
   let clips = 0;
   const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`;
+  const rell = (x, y, rx, ry, deg) => { const t = (deg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t); // ellipse inclinée
+    return 'M' + Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * 2 * Math.PI, px = rx * Math.cos(a), py = ry * Math.sin(a); return `${(x + px * c - py * s).toFixed(1)} ${(y + px * s + py * c).toFixed(1)}`; }).join('L') + 'Z'; };
   // forme : fond papier (masque), lavis décalé, ombre côté droit, trait d'encre
   const sh = (d, fill, o = {}) => {
     const { sw = 1.5, line = true, op = 0.85, mask = true, shadeX = null, shadeOp = 0.42 } = o;
@@ -567,19 +570,25 @@ function personBody(p, cat, pre, ink, paper) {
       }
       const lc = X(((dress ? Hp * 0.55 : Hp * 0.72) + 4) / 2) + sg * 2.5;
       sh(`M${lc - 8} ${footY - 2}C${lc - 8} ${footY - 9} ${lc + 8} ${footY - 9} ${lc + 8} ${footY - 2}Q${lc + 8} ${footY + 1} ${lc + 4} ${footY + 1}H${lc - 4}Q${lc - 8} ${footY + 1} ${lc - 8} ${footY - 2}Z`, '#6a4e3a', { sw: 1.2 });
+      line(`M${lc - 7} ${footY - 1}H${lc + 7}`, 0.7, '#fffaf0', 0.5); // semelle
     }
     // haut (pull, chemise…) puis jupe
     sh(`M${cx - S * 0.5} ${shY - 2}Q${cx} ${shY + 7} ${cx + S * 0.5} ${shY - 2}C${cx + S * 0.88} ${shY - 2} ${cx + S} ${shY + 3} ${cx + S} ${shY + 12}C${cx + S * 0.98} ${waistY - 12} ${cx + Wd} ${waistY - 6} ${cx + Wd} ${waistY}C${cx + Wd} ${waistY + 8} ${cx + Hp} ${hipY - 10} ${cx + Hp} ${hipY}L${cx - Hp} ${hipY}C${cx - Hp} ${hipY - 10} ${cx - Wd} ${waistY + 8} ${cx - Wd} ${waistY}C${cx - Wd} ${waistY - 6} ${cx - S * 0.98} ${waistY - 12} ${cx - S} ${shY + 12}C${cx - S} ${shY + 3} ${cx - S * 0.88} ${shY - 2} ${cx - S * 0.5} ${shY - 2}Z`, top, { shadeX: cx + S * 0.35 });
     line(`M${cx - S * 0.42} ${shY + 1}Q${cx} ${shY + 9.5} ${cx + S * 0.42} ${shY + 1}`, 0.9, ink, 0.7);
     if (!dress) line(`M${cx - Hp + 2} ${hipY - 4}H${cx + Hp - 2}`, 0.8, ink, 0.6);
+    for (let i = -3; i <= 3; i++) line(`M${cx + (i * Wd) / 3.6} ${hipY - (dress ? 0 : 4)}v-4`, 0.6, ink, 0.45); // bas du pull côtelé
     if (dress) {
       sh(`M${cx - Wd - 1} ${waistY}L${cx + Wd + 1} ${waistY}C${cx + Wd + 6} ${waistY + 12} ${cx + Hp * 1.35} ${kneeY - 12} ${cx + Hp * 1.45} ${kneeY}Q${cx} ${kneeY + 9} ${cx - Hp * 1.45} ${kneeY}C${cx - Hp * 1.35} ${kneeY - 12} ${cx - Wd - 6} ${waistY + 12} ${cx - Wd - 1} ${waistY}Z`, bot, { shadeX: cx + Hp * 0.5 });
       for (const sg of [-1, 1]) line(`M${cx + sg * Hp * 0.4} ${waistY + 12}Q${cx + sg * Hp * 0.62} ${kneeY - 10} ${cx + sg * Hp * 0.75} ${kneeY + 3}`, 0.8, ink, 0.55);
     }
-    // bras et mains
-    const wristY = shY + A.th * 0.78;
+    // bras et mains : posture libre, main tendue vers un voisin, ou bébé porté (dessiné plus bas, après le cou)
+    const wristY = shY + A.th * 0.78, aw = Math.max(7, S * 0.33);
+    const limb = (pts) => { const d = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L'); out.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${aw + 2.6}" stroke-linecap="round" stroke-linejoin="round" ${F}/><path d="${d}" fill="none" stroke="${top}" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`); };
+    const hand = (x, y) => sh(ell(x, y, 4.4, 5), skin, { sw: 1.1 });
     for (const sg of [-1, 1]) {
-      const X = (d) => cx + sg * d;
+      const X = (d) => cx + sg * d, tg = sg < 0 ? o.handL : o.handR;
+      if (o.carry) continue;
+      if (tg) { const sx = X(S - 3), sy = shY + 7; limb([[sx, sy], [(sx + tg.x) / 2 + sg * 3, (sy + tg.y) / 2 + 4], [tg.x - sg * 2, tg.y - 2.5]]); hand(tg.x, tg.y); continue; }
       sh(`M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 18} ${X(S + 10)} ${shY + A.th * 0.42}C${X(S + 10.5)} ${wristY - 14} ${X(S + 9)} ${wristY - 4} ${X(S + 8.5)} ${wristY}L${X(S + 0.5)} ${wristY}C${X(S + 1)} ${wristY - 10} ${X(S + 1.5)} ${shY + A.th * 0.5} ${X(S - 1)} ${shY + 20}Z`, top, { sw: 1.3, shadeX: sg > 0 ? X(S + 5) : 999 });
       line(`M${X(S + 0.8)} ${wristY - 3}L${X(S + 8.6)} ${wristY - 3}`, 0.8, ink, 0.6);
       sh(ell(X(S + 4.6), wristY + 4.6, 4.6, 5.3), skin, { sw: 1.1 });
@@ -590,6 +599,21 @@ function personBody(p, cat, pre, ink, paper) {
       line(`M${cx + S * 0.18} ${shY + A.th * 0.3}h9M${cx + S * 0.18} ${shY + A.th * 0.38}h9`, 0.8, '#fffaf0');
     }
     sh(`M${cx - hr * 0.27} ${hy + hr * 0.7}V${shY + 3}Q${cx} ${shY + 7} ${cx + hr * 0.27} ${shY + 3}V${hy + hr * 0.7}Z`, skin, { shadeX: cx + 2, sw: 1.2 });
+    if (o.carry) {
+      // bébé emmailloté dans les bras : tête contre l'épaule gauche, bras droit sous le lange
+      const b = pa(o.carry), T = A.th, bx = cx - S * 0.5, by = shY + T * 0.27, rb = hr * 0.6;
+      limb([[cx - S + 3, shY + 7], [cx - S - 5, shY + T * 0.5], [bx - rb * 0.3, by + rb * 0.9]]);
+      hand(bx - rb * 0.3, by + rb * 0.95);
+      sh(rell(cx + S * 0.08, shY + T * 0.5, S * 0.8, S * 0.42, 24), COLORS[b.top][1], { shadeX: cx + S * 0.3 });
+      line(`M${cx - S * 0.25} ${shY + T * 0.42}Q${cx + S * 0.1} ${shY + T * 0.62} ${cx + S * 0.55} ${shY + T * 0.66}`, 0.8, ink, 0.55);
+      sh(ell(bx, by, rb), SKINS[b.skin][1], { shadeX: bx + rb * 0.45, shadeOp: 0.25 });
+      if (b.hairstyle !== 'Chauve') line(`M${bx - rb * 0.3} ${by - rb * 0.92}C${bx + rb * 0.2} ${by - rb * 1.25} ${bx + rb * 0.5} ${by - rb * 0.75} ${bx + rb * 0.05} ${by - rb * 0.72}`, 1.6, shade(HAIRC[b.haircolor][1], 0.75));
+      for (const sg of [-1, 1]) sh(ell(bx + sg * rb * 0.5, by + rb * 0.38, rb * 0.2, rb * 0.12), '#d98f8f', { line: false, op: 0.45, mask: false });
+      line(`M${bx - rb * 0.5} ${by + rb * 0.05}q${rb * 0.17} ${rb * 0.16} ${rb * 0.34} 0M${bx + rb * 0.16} ${by + rb * 0.05}q${rb * 0.17} ${rb * 0.16} ${rb * 0.34} 0`, 1);
+      line(`M${bx - rb * 0.14} ${by + rb * 0.45}q${rb * 0.14} ${rb * 0.12} ${rb * 0.28} 0`, 0.9);
+      limb([[cx + S - 3, shY + 7], [cx + S + 6, shY + T * 0.6], [cx - S * 0.15, shY + T * 0.72]]);
+      hand(cx - S * 0.22, shY + T * 0.71);
+    }
   }
 
   // ---- tête et visage ----
@@ -921,20 +945,19 @@ function poster(s, o = {}) {
   const ink = th.ink, variants = new Map(); // une définition par dessin et par jeu de couleurs
   const vid = (e) => { const k = vigKey(e.icon), r = recolor(e), sig = k + JSON.stringify(r); if (!variants.has(sig)) variants.set(sig, { k, r, n: variants.size }); return `${id}-v${variants.get(sig).n}`; };
   const ids = evs.map(vid);
-  const pvars = new Map(); // un personnage par tranche d'âge
-  const pvid = (p, cat) => { const sig = p.id + cat + JSON.stringify(pa(p)); if (!pvars.has(sig)) pvars.set(sig, { p, cat, n: pvars.size }); return `${id}-q${pvars.get(sig).n}`; };
-  const ZS = { bebe: 0.6, enfant: 0.8, ado: 0.93, adulte: 1, senior: 0.97 }; // tailles relatives sur l'affiche
-  const crowd = evs.map((e) => eventPeople(e).map((p) => { const cat = catAt(p, e.date) || 'adulte'; return { sid: pvid(p, cat), z: ZS[cat] }; }));
-  let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
+  const pvars = new Map(); // un personnage par tranche d'âge et par pose
+  const pvid = (p, cat, o = {}) => { const sig = p.id + cat + JSON.stringify(pa(p)) + JSON.stringify([o.carry && [o.carry.id, pa(o.carry)], o.handL, o.handR]); if (!pvars.has(sig)) pvars.set(sig, { p, cat, o, n: pvars.size }); return `${id}-q${pvars.get(sig).n}`; };
+  // Souvenirs plus grands quand la route laisse de la place (texte compris, sans toucher le souvenir suivant du même côté).
+  const gap = ((Y0 - Y1) * (1 - u0)) / (n + 1), vmax = Math.min(140, 2 * Math.min(colL - 30, W - colR - 30));
+  const V = Math.round(Math.max(VSIZE, Math.min(vmax, 2 * gap - 40))), kz = V / VSIZE;
+  const crowd = evs.map((e) => groupOf(e, kz).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) })));
+  let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg, v.o)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
   g += `<rect width="${W}" height="${H}" fill="${th.bg}"/>`;
   const dfl = drawFilter(`${id}-df`, dk), fa = dfl ? ` filter="url(#${id}-df)"` : ''; // style de dessin choisi : dessins et personnages
   const fd = dfl && dk !== 'trait' ? fa : ''; // route, cadre et décors (en noir et blanc, les couleurs suffisent)
   if (dfl) g += `<defs>${dfl}</defs>`;
   const c = { W, H, CX, ink, th, tk, id, at, s, evs, evU, n, delay, u0, Y0, starts: toise ? [RX - 110, RX + 110] : [CX - W * 0.24, CX + W * 0.24] };
   g += `<g${fd}>${tplFrame(c)}</g>`;
-  // Souvenirs plus grands quand la route laisse de la place (texte compris, sans toucher le souvenir suivant du même côté).
-  const gap = ((Y0 - Y1) * (1 - u0)) / (n + 1), vmax = Math.min(140, 2 * Math.min(colL - 30, W - colR - 30));
-  const V = Math.round(Math.max(VSIZE, Math.min(vmax, 2 * gap - 40))), kz = V / VSIZE;
   if (toise) g += toiseRuler(s, W, H, ink, th);
   g += '<g class="m-ttl">';
   g += `<text x="${CX}" y="86" text-anchor="middle" font-family="${SERIF}" font-size="${ts.toFixed(1)}" fill="${ink}">${esc(title)}</text>`;
@@ -953,9 +976,11 @@ function poster(s, o = {}) {
     g += `<g class="m-ev${pop.has(e.id) ? ' pop' : ''}" style="--d:${delay(evU((i + 1) / (n + 1)))}">`;
     g += `<path d="M${rx.toFixed(1)} ${y.toFixed(1)}L${ex} ${y.toFixed(1)}" stroke="${ink}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".8"/>`;
     g += `<circle cx="${p.x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${th.road}" stroke="${ink}" stroke-width="1.6"/>`;
-    g += `<use href="#${ids[i]}" x="${cx - V / 2}" y="${(y - V / 2).toFixed(1)}" width="${V}" height="${V}"${fa}/>`;
-    const offs = [[], [28], [-28, 28], [-33, 0, 33]][crowd[i].length];
-    crowd[i].forEach(({ sid, z }, k) => { const w = PF * z * kz; g += `<use href="#${sid}" x="${(cx + offs[k] * kz - w / 2).toFixed(1)}" y="${(y + 30 * kz - w * 0.86).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
+    // avec des personnages : le dessin se décale vers la route, le groupe se place à côté, vers l'extérieur
+    const grp = crowd[i], out = left ? -1 : 1, has = grp.length > 0, vs = has ? V * 0.9 : V, vx = cx - (has ? out * V * 0.12 : 0), vy = y - (has ? V * 0.05 : 0);
+    g += `<use href="#${ids[i]}" x="${(vx - vs / 2).toFixed(1)}" y="${(vy - vs / 2).toFixed(1)}" width="${vs.toFixed(1)}" height="${vs.toFixed(1)}"${fa}/>`;
+    const ext = has ? Math.max(...grp.map((m) => Math.abs(m.dx) + m.w * 0.24)) : 0, gx = Math.max(28 + ext, Math.min(W - 28 - ext, cx + out * V * 0.24));
+    grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + 30 * kz - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
     g += `<text x="${cx}" y="${(y + V / 2 + 9).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
     lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + V / 2 + 22 + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
     g += '</g>';
@@ -967,6 +992,34 @@ function poster(s, o = {}) {
   g += `<text x="${CX}" y="${Y1 - 22}" text-anchor="middle" font-family="${SERIF}" font-size="15" fill="${ink}">${esc(oc.end)}${s.end ? ' · ' + esc(fmt(s.end)) : ''}</text>`;
   if (dk === 'carte') g += `<rect width="${W}" height="${H}" fill="url(#${id})"/>`; // bords vieillis (carte ancienne), par-dessus tout
   return `<svg viewBox="0 0 ${W} ${H}" class="${o.intro ? 'intro' : ''}" role="img" aria-label="Aperçu de l'affiche : ${esc(title)}">${g}</svg>`;
+}
+
+// Personnages d'un souvenir : un bébé de moins d'un an (ou « Dans les bras ») est porté par le premier adulte ou ado ;
+// avec « Main dans la main », les voisins debout se tiennent la main. Renvoie, pour chacun, sa taille w et son décalage dx
+// par rapport au centre du groupe (unités de l'affiche), et ses options de dessin o (repère 240 du personnage).
+const PFOOT = 0.86; // haut du personnage = pieds - 0,86 × sa taille
+function monthsAt(p, date) { if (!p.a.birth || !date) return 0; const b = new Date(p.a.birth), d = new Date(date); return (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth(); }
+function groupOf(e, kz) {
+  const ZS = { bebe: 0.6, enfant: 0.8, ado: 0.93, adulte: 1, senior: 0.97 }, pose = ansOf(e).pose || '';
+  let ms = eventPeople(e).map((p) => ({ p, cat: catAt(p, e.date) || 'adulte', o: {} }));
+  const holder = ms.find((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), baby = ms.find((m) => m.cat === 'bebe');
+  if (holder && baby && vigKey(e.icon) !== 'steps' && (pose === 'Dans les bras' || monthsAt(baby.p, e.date) < 12)) { holder.o.carry = baby.p; ms = ms.filter((m) => m !== baby); }
+  ms.forEach((m) => (m.w = PF * 1.15 * ZS[m.cat] * kz)); // un peu plus grands, puisqu'ils sont à côté du dessin et non devant
+  const linked = (a, b) => pose === 'Main dans la main' && !a.o.carry && !b.o.carry && a.cat !== 'bebe' && b.cat !== 'bebe';
+  const REACH = 50; // distance de la main au centre du personnage, repère 240
+  let x = 0;
+  ms.forEach((m, k) => { if (k) { const a = ms[k - 1]; x += linked(a, m) ? (REACH * (a.w + m.w)) / 240 : (0.62 * (a.w + m.w)) / 2; } m.x = x; });
+  // mains jointes : point commun à mi-chemin, à la hauteur moyenne des deux mains au repos
+  const handY = (m) => { const A = FIG[m.cat] || FIG.adulte; return 204 - A.lh - A.th + A.th * 0.78 + 4.6; };
+  ms.forEach((m, k) => {
+    const b = ms[k + 1];
+    if (!b || !linked(m, b)) return;
+    const tx = (m.x + b.x) / 2, ty = ((handY(m) / 240 - PFOOT) * m.w + (handY(b) / 240 - PFOOT) * b.w) / 2; // par rapport aux pieds
+    const to = (q) => ({ x: +(120 + ((tx - q.x) / q.w) * 240).toFixed(1), y: +((ty / q.w + PFOOT) * 240).toFixed(1) });
+    m.o.handR = to(m); b.o.handL = to(b);
+  });
+  const mid = ms.length ? ms[ms.length - 1].x / 2 : 0;
+  return ms.map((m) => ({ p: m.p, cat: m.cat, o: m.o, w: m.w, dx: m.x - mid }));
 }
 
 function photoBlock(p) {
