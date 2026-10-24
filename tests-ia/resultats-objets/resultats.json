@@ -1,0 +1,37 @@
+{
+  "berceau": {
+    "model": "@cf/leonardo/lucid-origin",
+    "taille": "1024x1024",
+    "steps": 25,
+    "prompt": "A small isolated vignette of a small wooden rocking cradle with a soft blue blanket and a little grey toy rabbit inside, a crescent moon and a few small stars above, standing on a small patch of grass or ground. No people, no hands, no faces, no animals other than those described. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-objets/berceau.jpg"
+  },
+  "voilier": {
+    "model": "@cf/leonardo/lucid-origin",
+    "taille": "1024x1024",
+    "steps": 25,
+    "prompt": "A small isolated vignette of a small wooden sailing ship with two red sails on gentle blue-green waves, a small compass star and two seagulls in the sky, standing on a small patch of grass or ground. No people, no hands, no faces, no animals other than those described. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-objets/voilier.jpg"
+  },
+  "chiot": {
+    "model": "@cf/leonardo/lucid-origin",
+    "taille": "1024x1024",
+    "steps": 25,
+    "prompt": "A small isolated vignette of a friendly sitting brown puppy with one white patch on its ear, a small red ball and a food bowl beside it, standing on a small patch of grass or ground. No people, no hands, no faces, no animals other than those described. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-objets/chiot.jpg"
+  },
+  "maison": {
+    "model": "@cf/leonardo/lucid-origin",
+    "taille": "1024x1024",
+    "steps": 25,
+    "prompt": "A small isolated vignette of a small yellow house with a pink tiled roof, a green door, a little chimney with a curl of smoke, and a decorated Christmas tree in the front garden, standing on a small patch of grass or ground. No people, no hands, no faces, no animals other than those described. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-objets/maison.jpg"
+  },
+  "premiers-pas": {
+    "model": "@cf/leonardo/lucid-origin",
+    "taille": "1024x1024",
+    "steps": 25,
+    "prompt": "A small isolated vignette of a pink wooden pull-along duck toy on little wheels with a string, on a patch of wooden floor, with a few tiny footprints, standing on a small patch of grass or ground. No people, no hands, no faces, no animals other than those described. Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.",
+    "fichier": "tests-ia/resultats-objets/premiers-pas.jpg"
+  }
+}
