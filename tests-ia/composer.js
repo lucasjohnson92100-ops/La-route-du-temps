@@ -19,8 +19,8 @@ const size = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16), 
     personBody = (p, cat, pre, ink, paper, o = {}) => { // même image du personnage partout, pieds en bas de la case
       const n = (p.a.name || '').toLowerCase(), key = o.carry ? `${n}-porte-lea` : n === 'léa' ? 'lea-bebe' : n;
       const im = P[key] || P[n]; if (!im) return '';
-      const h = key === 'lea-bebe' ? 120 : 226, w = (h * im.wh[0]) / im.wh[1];
-      return `<image href="${im.u}" x="${120 - w / 2}" y="${232 - h}" width="${w}" height="${h}"/>`;
+      const h = key === 'lea-bebe' ? 134 : 182, w = (h * im.wh[0]) / im.wh[1];
+      return `<image href="${im.u}" x="${120 - w / 2}" y="${206 - h}" width="${w}" height="${h}"/>`;
     };
     S = SAMPLE(); S.step = 6; S.maxStep = 6; renderJourney(); update({});
   }, [O, P]);

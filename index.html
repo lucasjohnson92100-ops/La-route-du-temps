@@ -950,7 +950,7 @@ function poster(s, o = {}) {
   // Souvenirs plus grands quand la route laisse de la place (texte compris, sans toucher le souvenir suivant du même côté).
   const gap = ((Y0 - Y1) * (1 - u0)) / (n + 1), vmax = Math.min(140, 2 * Math.min(colL - 30, W - colR - 30));
   const V = Math.round(Math.max(VSIZE, Math.min(vmax, 2 * gap - 40))), kz = V / VSIZE;
-  const crowd = evs.map((e) => groupOf(e, kz).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) })));
+  const avail = 0.78 * 2 * Math.min(colL - 28, W - colR - 28), crowd = evs.map((e) => groupOf(e, V, avail).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) })));
   let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg, v.o)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
   g += `<rect width="${W}" height="${H}" fill="${th.bg}"/>`;
   const dfl = drawFilter(`${id}-df`, dk), fa = dfl ? ` filter="url(#${id}-df)"` : ''; // style de dessin choisi : dessins et personnages
@@ -977,10 +977,10 @@ function poster(s, o = {}) {
     g += `<path d="M${rx.toFixed(1)} ${y.toFixed(1)}L${ex} ${y.toFixed(1)}" stroke="${ink}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".8"/>`;
     g += `<circle cx="${p.x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${th.road}" stroke="${ink}" stroke-width="1.6"/>`;
     // avec des personnages : le dessin se décale vers la route, le groupe se place à côté, vers l'extérieur
-    const grp = crowd[i], out = left ? -1 : 1, has = grp.length > 0, vs = has ? V * 0.9 : V, vx = cx - (has ? out * V * 0.12 : 0), vy = y - (has ? V * 0.05 : 0);
+    const grp = crowd[i], out = left ? -1 : 1, has = grp.length > 0, vs = has ? V * 0.8 : V, vx = cx - (has ? out * V * 0.2 : 0), vy = y - (has ? V * 0.1 : 0);
     g += `<use href="#${ids[i]}" x="${(vx - vs / 2).toFixed(1)}" y="${(vy - vs / 2).toFixed(1)}" width="${vs.toFixed(1)}" height="${vs.toFixed(1)}"${fa}/>`;
-    const ext = has ? Math.max(...grp.map((m) => Math.abs(m.dx) + m.w * 0.24)) : 0, gx = Math.max(28 + ext, Math.min(W - 28 - ext, cx + out * V * 0.24));
-    grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + 30 * kz - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
+    const ext = has ? Math.max(...grp.map((m) => Math.abs(m.dx) + m.w * 0.17)) : 0, gx = Math.max(28 + ext, Math.min(W - 28 - ext, cx + out * V * 0.26));
+    grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + V * 0.4 - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
     g += `<text x="${cx}" y="${(y + V / 2 + 9).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
     lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + V / 2 + 22 + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
     g += '</g>';
@@ -999,16 +999,20 @@ function poster(s, o = {}) {
 // par rapport au centre du groupe (unités de l'affiche), et ses options de dessin o (repère 240 du personnage).
 const PFOOT = 0.86; // haut du personnage = pieds - 0,86 × sa taille
 function monthsAt(p, date) { if (!p.a.birth || !date) return 0; const b = new Date(p.a.birth), d = new Date(date); return (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth(); }
-function groupOf(e, kz) {
+function groupOf(e, V, avail) {
   const ZS = { bebe: 0.6, enfant: 0.8, ado: 0.93, adulte: 1, senior: 0.97 }, pose = ansOf(e).pose || '';
   let ms = eventPeople(e).map((p) => ({ p, cat: catAt(p, e.date) || 'adulte', o: {} }));
   const holder = ms.find((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), baby = ms.find((m) => m.cat === 'bebe');
   if (holder && baby && vigKey(e.icon) !== 'steps' && (pose === 'Dans les bras' || monthsAt(baby.p, e.date) < 12)) { holder.o.carry = baby.p; ms = ms.filter((m) => m !== baby); }
-  ms.forEach((m) => (m.w = PF * 1.15 * ZS[m.cat] * kz)); // un peu plus grands, puisqu'ils sont à côté du dessin et non devant
+  // taille : un adulte mesure environ 80 % de la hauteur du dessin (il occupe 76 % de sa case de 240) ; groupe serré
+  ms.forEach((m) => (m.w = ((V * 0.8) / 0.76) * ZS[m.cat]));
   const linked = (a, b) => pose === 'Main dans la main' && !a.o.carry && !b.o.carry && a.cat !== 'bebe' && b.cat !== 'bebe';
   const REACH = 50; // distance de la main au centre du personnage, repère 240
   let x = 0;
-  ms.forEach((m, k) => { if (k) { const a = ms[k - 1]; x += linked(a, m) ? (REACH * (a.w + m.w)) / 240 : (0.62 * (a.w + m.w)) / 2; } m.x = x; });
+  ms.forEach((m, k) => { if (k) { const a = ms[k - 1]; x += linked(a, m) ? (REACH * (a.w + m.w)) / 240 : (0.4 * (a.w + m.w)) / 2; } m.x = x; });
+  // si le groupe ne tient pas dans la colonne, on le réduit d'un bloc (tailles et écarts)
+  const span = ms.length ? ms[ms.length - 1].x + 0.34 * (ms[0].w + ms[ms.length - 1].w) / 2 : 0, fit = span > avail ? avail / span : 1;
+  ms.forEach((m) => { m.w *= fit; m.x *= fit; });
   // mains jointes : point commun à mi-chemin, à la hauteur moyenne des deux mains au repos
   const handY = (m) => { const A = FIG[m.cat] || FIG.adulte; return 204 - A.lh - A.th + A.th * 0.78 + 4.6; };
   ms.forEach((m, k) => {
