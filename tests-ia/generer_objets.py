@@ -26,8 +26,9 @@ os.makedirs(OUT, exist_ok=True)
 log = json.load(open(logf)) if os.path.exists(logf) else {}
 for k, desc in OBJETS.items():
     if os.path.exists(OUT + k + ".jpg"): print("déjà fait", k); continue
-    prompt = f"A small isolated vignette of {desc}, standing on a small patch of grass or ground. {NOPEOPLE} No text, no letters, no numbers, no symbols, no signature anywhere. {STYLE}"
-    body = json.dumps({"prompt": prompt, "width": 1024, "height": 1024, "num_steps": 25, "seed": 7}).encode()
+    ground = "" if k == "voilier" else ", standing on a small patch of grass or ground"  # le voilier est sur la mer
+    prompt = f"A small isolated vignette of {desc}{ground}. {NOPEOPLE} No text, no letters, no numbers, no symbols, no signature anywhere. {STYLE}"
+    body = json.dumps({"prompt": prompt, "width": 1024, "height": 1024, "num_steps": 25, "seed": 8}).encode()
     req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{MODEL}", data=body,
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
     try:
