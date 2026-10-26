@@ -13,12 +13,12 @@ def site_prompt(key):  # consigne du style, lue dans DRAW (index.html)
 
 STYLE = site_prompt("carte")
 NOPEOPLE = "No people, no hands, no faces, no animals other than those described."
-OBJETS = {  # mêmes détails que l'exemple de Léa (SAMPLE dans index.html)
- "berceau": "a small wooden rocking cradle with a soft blue blanket and a little grey toy rabbit inside, a crescent moon and a few small stars above",
- "voilier": "a small wooden sailing ship with two red sails on gentle blue-green waves, a small compass star and two seagulls in the sky",
+OBJETS = {  # mêmes détails que l'exemple de Léa (SAMPLE dans index.html) ; v2 du 26/10 pour berceau, voilier et canard (anciens : *-v1.jpg)
+ "berceau": "a small wooden rocking cradle with a soft blue blanket; a tiny grey plush toy rabbit, much smaller than the cradle, lies inside under the blanket; a crescent moon and a few small stars above",
+ "voilier": "a small wooden sailing ship with two plain red sails floating on gentle blue-green sea waves, no land and no grass around it, a small compass star and two seagulls in the sky; the sails, hull and sky carry no writing, no letters, no symbols",
  "chiot": "a friendly sitting brown puppy with one white patch on its ear, a small red ball and a food bowl beside it",
  "maison": "a small yellow house with a pink tiled roof, a green door, a little chimney with a curl of smoke, and a decorated Christmas tree in the front garden",
- "premiers-pas": "a pink wooden pull-along duck toy on little wheels with a string, on a patch of wooden floor, with a few tiny footprints",
+ "premiers-pas": "a pink wooden pull-along duck toy on four little wheels, its single pull string lying in a neat straight line in front of it, standing on a small patch of light wooden floorboards, no stones, no pebbles",
 }
 acc, tok = os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"]
 logf = OUT + "resultats.json"
@@ -26,7 +26,7 @@ os.makedirs(OUT, exist_ok=True)
 log = json.load(open(logf)) if os.path.exists(logf) else {}
 for k, desc in OBJETS.items():
     if os.path.exists(OUT + k + ".jpg"): print("déjà fait", k); continue
-    prompt = f"A small isolated vignette of {desc}, standing on a small patch of grass or ground. {NOPEOPLE} {STYLE}"
+    prompt = f"A small isolated vignette of {desc}, standing on a small patch of grass or ground. {NOPEOPLE} No text, no letters, no numbers, no symbols, no signature anywhere. {STYLE}"
     body = json.dumps({"prompt": prompt, "width": 1024, "height": 1024, "num_steps": 25, "seed": 7}).encode()
     req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{MODEL}", data=body,
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
