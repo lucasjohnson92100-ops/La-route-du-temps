@@ -1005,7 +1005,9 @@ function groupOf(e, V, avail) {
   const holder = ms.find((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), baby = ms.find((m) => m.cat === 'bebe');
   if (holder && baby && vigKey(e.icon) !== 'steps' && (pose === 'Dans les bras' || monthsAt(baby.p, e.date) < 12)) { holder.o.carry = baby.p; ms = ms.filter((m) => m !== baby); }
   // taille : un adulte mesure environ 80 % de la hauteur du dessin (il occupe 76 % de sa case de 240) ; groupe serré
-  ms.forEach((m) => (m.w = ((V * 0.8) / 0.76) * ZS[m.cat]));
+  // un bébé ou un enfant sans adulte à côté est dessiné plus grand (sinon il paraît minuscule à côté du dessin)
+  const alone = !ms.some((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), zs = (c) => (alone && c === 'bebe' ? 1.05 : alone && c === 'enfant' ? 1 : c === 'bebe' ? 0.72 : ZS[c]);
+  ms.forEach((m) => (m.w = ((V * 0.8) / 0.76) * zs(m.cat)));
   const linked = (a, b) => pose === 'Main dans la main' && !a.o.carry && !b.o.carry && a.cat !== 'bebe' && b.cat !== 'bebe';
   const REACH = 50; // distance de la main au centre du personnage, repère 240
   let x = 0;
