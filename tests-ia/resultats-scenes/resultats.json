@@ -1,0 +1,39 @@
+{
+  "model": "@cf/leonardo/lucid-origin",
+  "taille": "2304x1536",
+  "steps": 30,
+  "seed": 21,
+  "prompt": "Six small illustrated scenes for a keepsake poster, arranged in a clean grid of 3 columns and 2 rows on plain white paper, with wide white margins between them. Each scene is a complete little tableau painted as a soft rounded vignette whose edges fade gently into the white paper, no frames, no borders, no text, no captions, no numbers, no signature. The same family appears in the scenes and must look exactly identical every time (same faces, hair, glasses, beard, clothes, proportions). Maman: a slim woman of about 35, long straight chestnut-brown hair past her shoulders, round thin-rimmed glasses, soft blue cable-knit sweater, grey trousers, brown ankle boots. Papa: a stocky man of about 38, short brown hair, short neat brown beard, round thin-rimmed glasses, grey knitted sweater, brown trousers, brown shoes. Léa: their baby girl, a few wisps of light brown hair, chubby cheeks, pink onesie. Only the people named in a scene appear in it, nobody else. Scene 1 (top row, left): night in a cosy nursery: Maman stands beside a wooden rocking cradle with a soft blue blanket, holding one-month-old Léa in her arms; Léa gives her very first smile; a small grey plush rabbit sits in the cradle; moonlight and a crescent moon through the window. Scene 2 (top row, middle): a sunny June morning in front of the open wooden door of a small stone chapel with a pale blue roof and a little bell tower: Maman holds three-month-old Léa, dressed in a white christening gown, Papa stands close beside them with his arm around Maman; flowers along the path. Scene 3 (top row, right): summer on the deck of a small wooden sailing boat with two red sails, arriving in Lisbon: Papa holds four-month-old Léa in a little sun hat, both looking at the hills of Lisbon with orange roofs and a yellow tram in the distance; seagulls in the sky. Scene 4 (bottom row, left): an autumn afternoon in the neighbour's garden with falling orange leaves: eight-month-old Léa sits on the grass and reaches out a hand to Moka, a friendly brown puppy with one white patch on its ear, who sniffs her hand; a small red ball nearby. Scene 5 (bottom row, middle): a snowy Christmas day in front of a small yellow house with a pink roof and a green door: a decorated Christmas tree with lights in the front garden; Maman holds nine-month-old Léa, who wears a pink knitted bonnet, Papa beside them; light snowflakes falling. Scene 6 (bottom row, right): a bright living room with a wooden floor: eleven-month-old Léa, standing on her own, takes her very first steps holding the string of a pink wooden pull-along duck toy; Maman kneels a little further away with open arms and a delighted smile. Style: soft antique map illustration, fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, warm and tender, slightly stylised natural proportions, simple friendly faces with small eyes and rosy cheeks, babies held securely and naturally, neat hands with five fingers, one consistent drawing style for all six scenes.",
+  "scenes": [
+    {
+      "icone": "cradle",
+      "titre": "Premier sourire, 20 avril 2025",
+      "scene": "night in a cosy nursery: Maman stands beside a wooden rocking cradle with a soft blue blanket, holding one-month-old Léa in her arms; Léa gives her very first smile; a small grey plush rabbit sits in the cradle; moonlight and a crescent moon through the window"
+    },
+    {
+      "icone": "chapel",
+      "titre": "Baptême, 8 juin 2025",
+      "scene": "a sunny June morning in front of the open wooden door of a small stone chapel with a pale blue roof and a little bell tower: Maman holds three-month-old Léa, dressed in a white christening gown, Papa stands close beside them with his arm around Maman; flowers along the path"
+    },
+    {
+      "icone": "ship",
+      "titre": "Premier voyage à Lisbonne, 14 juillet 2025",
+      "scene": "summer on the deck of a small wooden sailing boat with two red sails, arriving in Lisbon: Papa holds four-month-old Léa in a little sun hat, both looking at the hills of Lisbon with orange roofs and a yellow tram in the distance; seagulls in the sky"
+    },
+    {
+      "icone": "puppy",
+      "titre": "Rencontre avec Moka, 8 novembre 2025",
+      "scene": "an autumn afternoon in the neighbour's garden with falling orange leaves: eight-month-old Léa sits on the grass and reaches out a hand to Moka, a friendly brown puppy with one white patch on its ear, who sniffs her hand; a small red ball nearby"
+    },
+    {
+      "icone": "house",
+      "titre": "Premier Noël, 25 décembre 2025",
+      "scene": "a snowy Christmas day in front of a small yellow house with a pink roof and a green door: a decorated Christmas tree with lights in the front garden; Maman holds nine-month-old Léa, who wears a pink knitted bonnet, Papa beside them; light snowflakes falling"
+    },
+    {
+      "icone": "steps",
+      "titre": "Premiers pas, 14 février 2026",
+      "scene": "a bright living room with a wooden floor: eleven-month-old Léa, standing on her own, takes her very first steps holding the string of a pink wooden pull-along duck toy; Maman kneels a little further away with open arms and a delighted smile"
+    }
+  ]
+}

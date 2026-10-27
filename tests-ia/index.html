@@ -26,6 +26,13 @@ Scene: Papa, Maman and Léa (held in Maman&#x27;s arms) in front of a small yell
 Square image, single small vignette centred on plain parchment.</pre></details></td></tr>
 </table>
 
+
+<h2>Tableaux complets en une seule génération (Lucid Origin) : échec</h2>
+<p>Généré le 27/10/2026 par <code>python3 tests-ia/generer_scenes.py</code> : une seule image Lucid Origin (2304 × 1536) devant contenir 6 tableaux en contexte (chambre la nuit, chapelle, voilier à Lisbonne, Moka au jardin, Noël sous la neige, premiers pas).</p>
+<p><a href="resultats-scenes/planche.jpg"><img src="resultats-scenes/planche.jpg" alt="Planche de tableaux ratée" style="width:100%;max-width:900px"></a></p>
+<p><b>Avis : inutilisable.</b> La grille n'est pas respectée (4 colonnes, la dernière coupée, au lieu de 3), chaque tableau a une fausse légende illisible (« Scene 1 », « Lério 8 »…), et un seul tableau correspond à sa consigne (Maman et Léa près du berceau, la nuit). Les autres sont inventés : Papa devant une armoire, une famille avec deux bébés, une chapelle vide, une petite fille avec un homme sans barbe ; ni voilier, ni Moka, ni neige, ni premiers pas. La famille change d'un tableau à l'autre. Le découpage automatique (prévu pour 3 colonnes) a été abandonné.</p>
+<p>Conclusion : Lucid Origin ne sait pas composer plusieurs scènes précises dans une même image. Il faut une scène par génération, et pour garder la même famille, un modèle qui accepte la fiche de famille en référence (Nano Banana Pro).</p>
+
 <h2>Modèle payant : Nano Banana Pro (Gemini 3 Pro Image, via ElevenLabs)</h2>
 <p>Généré le 26/10/2026 avec l'outil d'images ElevenLabs (crédits du compte ElevenLabs, offre gratuite). Étape 1 : une fiche de la famille (Maman, Léa, Papa) en une seule image, environ 0,12 $. Étape 2 : « Maman porte Léa » avec la fiche en référence, environ 0,18 $. « Papa porte Léa » n'a pas pu être généré : limite quotidienne d'images de l'offre gratuite ElevenLabs atteinte. Personnages fictifs décrits par le texte, aucune photo.</p>
 <p><img src="resultats-payant/fiche-famille.png" alt="Fiche de la famille" style="width:100%;max-width:700px"><br><img src="resultats-payant/maman-porte-lea.png" alt="Maman porte Léa" style="width:100%;max-width:700px"></p>
