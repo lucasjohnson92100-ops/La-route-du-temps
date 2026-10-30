@@ -473,16 +473,16 @@ const PQ = [
   { sec: 'Visage', id: 'eyes', label: 'Couleur des yeux', type: 'color', palette: EYES },
   { sec: 'Visage', id: 'brows', label: 'Sourcils', type: 'choice', vis: true, options: ['Fins', 'Moyens', 'Épais'] },
   { sec: 'Visage', id: 'glasses', label: 'Lunettes', type: 'choice', vis: true, options: ['Non', 'Rondes', 'Rectangulaires', 'Papillon', 'Solaires'] },
-  { sec: 'Visage', id: 'beard', label: 'Barbe ou moustache', type: 'choice', vis: true, options: ['Non', 'Trois jours', 'Courte', 'Longue', 'Bouc', 'Moustache'] },
+  { sec: 'Visage', id: 'beard', label: 'Barbe ou moustache', type: 'choice', vis: true, options: ['Non', 'Trois jours', 'Courte', 'Longue', 'Collier de barbe', 'Favoris', 'Bouc', 'Moustache', 'Moustache guidon'] },
   { sec: 'Visage', id: 'mark', label: 'Signe visible', type: 'choice', options: ['Aucun', 'Taches de rousseur', 'Grain de beauté', 'Fossettes'] },
-  { sec: 'Cheveux', id: 'hairstyle', label: 'Coiffure', type: 'choice', vis: true, options: ['Très courts', 'Courts', 'Mi-longs', 'Longs', 'Bouclés', 'Frisés', 'Tresses', 'Queue de cheval', 'Chignon', 'Dégarni', 'Chauve'] },
+  { sec: 'Cheveux', id: 'hairstyle', label: 'Coiffure', type: 'choice', vis: true, options: ['Très courts', 'En brosse', 'Courts', 'Raie sur le côté', 'Coupe garçonne', 'Carré court', 'Mi-longs', 'Longs', 'Ondulés', 'Bouclés', 'Frisés', 'Dreadlocks', 'Tresses', 'Natte', 'Couettes', 'Queue de cheval', 'Chignon', 'Dégarni', 'Chauve'] },
   { sec: 'Cheveux', id: 'fringe', label: 'Frange', type: 'choice', vis: true, options: ['Non', 'Oui'] },
   { sec: 'Cheveux', id: 'haircolor', label: 'Couleur des cheveux', type: 'color', palette: HAIRC },
-  { sec: 'Tenue', id: 'topkind', label: 'Haut', type: 'choice', options: ['Pull', 'T-shirt', 'Chemise', 'Veste', 'Sweat à capuche'] },
+  { sec: 'Tenue', id: 'topkind', label: 'Haut', type: 'choice', vis: true, options: ['Pull', 'Col roulé', 'Marinière', 'T-shirt', 'Débardeur', 'Polo', 'Chemise', 'Gilet', 'Veste', 'Costume', 'Sweat à capuche', 'Doudoune', 'Manteau'] },
   { sec: 'Tenue', id: 'top', label: 'Couleur du haut', type: 'color', colors: DRESSY },
-  { sec: 'Tenue', id: 'outfit', label: 'Bas', type: 'choice', options: ['Pantalon', 'Jean', 'Short', 'Jupe', 'Robe'] },
+  { sec: 'Tenue', id: 'outfit', label: 'Bas', type: 'choice', vis: true, options: ['Pantalon', 'Jean', 'Jogging', 'Short', 'Salopette', 'Jupe', 'Jupe longue', 'Robe', 'Robe longue'] },
   { sec: 'Tenue', id: 'bottom', label: 'Couleur du bas (pour une robe : celle du haut)', type: 'color', colors: DRESSY },
-  { sec: 'Tenue', id: 'shoes', label: 'Chaussures', type: 'choice', options: ['Baskets', 'Bottines', 'Ville', 'Sandales'] },
+  { sec: 'Tenue', id: 'shoes', label: 'Chaussures', type: 'choice', vis: true, options: ['Baskets', 'Bottines', 'Bottes', 'Ville', 'Escarpins', 'Sandales'] },
   { sec: 'Tenue', id: 'shoecolor', label: 'Couleur des chaussures', type: 'color', colors: ['marron', 'noir', 'blanc', 'rouge', 'bleu', 'gris', 'jaune', 'rose'] },
   { sec: 'Accessoires', id: 'accessory', label: 'Sur la tête ou au cou', type: 'choice', vis: true, options: ['Aucun', 'Chapeau', 'Bonnet', 'Casquette', 'Nœud', 'Écharpe'] },
   { sec: 'Accessoires', id: 'jewel', label: 'Autre accessoire', type: 'choice', options: ['Aucun', "Boucles d'oreilles", 'Collier', 'Montre', 'Sac'] },
@@ -493,6 +493,10 @@ const EN = { Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short'
   Ovale: 'oval', Rond: 'round', Carré: 'square', Allongé: 'long', Fins: 'thin', Moyens: 'medium', Épais: 'thick', Rondes: 'round', Rectangulaires: 'rectangular', Papillon: 'cat-eye', Solaires: 'sun',
   'Trois jours': 'stubble', Courte: 'short beard', Longue: 'long beard', Bouc: 'goatee', Pull: 'knitted sweater', 'T-shirt': 't-shirt', Chemise: 'shirt', Veste: 'open jacket over a light t-shirt', 'Sweat à capuche': 'hoodie',
   Pantalon: 'trousers', Jean: 'jeans', Short: 'shorts', Jupe: 'skirt', Robe: 'dress', Baskets: 'sneakers', Bottines: 'ankle boots', Ville: 'leather shoes', Sandales: 'sandals', Casquette: 'cap',
+  'Collier de barbe': 'chinstrap beard', Favoris: 'long sideburns', 'Moustache guidon': 'handlebar moustache',
+  'En brosse': 'spiky', 'Raie sur le côté': 'side-parted short', 'Coupe garçonne': 'pixie-cut', 'Carré court': 'chin-length bob', Ondulés: 'long wavy', Dreadlocks: 'dreadlocked',
+  'Col roulé': 'turtleneck sweater', Marinière: 'Breton striped top', Débardeur: 'tank top', Polo: 'polo shirt', Gilet: 'buttoned cardigan', Costume: 'suit jacket, white shirt and tie', Doudoune: 'puffer jacket', Manteau: 'long coat',
+  Jogging: 'jogging bottoms', Salopette: 'dungarees', 'Jupe longue': 'long skirt', 'Robe longue': 'long dress', Bottes: 'knee-high boots', Escarpins: 'low-heeled pumps',
   "Boucles d'oreilles": 'earrings', Collier: 'necklace', Montre: 'wristwatch', Sac: 'shoulder bag',
   'Taches de rousseur': 'freckles', 'Grain de beauté': 'beauty mark', Fossettes: 'dimples', Pantalon: 'trousers', 'Robe ou jupe': 'dress or skirt', Chapeau: 'hat', Bonnet: 'beanie', Nœud: 'hair bow', Écharpe: 'scarf',
   bebe: 'baby', enfant: 'child', ado: 'teenager', adulte: 'adult', senior: 'senior' };
@@ -508,20 +512,30 @@ const hairstyleOf = (p, cat) => p.a.hairstyle || (sexOf(p) === 'f' && cat !== 'b
 const SKIN_WORDS = { s1: ['très claire', 'very fair'], s2: ['claire', 'fair'], s3: ['mate claire', 'light olive'], s4: ['mate', 'tan'], s5: ['brune', 'brown'], s6: ['foncée', 'dark brown'] };
 const PLUR = { vert: 'verts', bleu: 'bleus', noir: 'noirs', brun: 'bruns', 'châtain': 'châtains', blond: 'blonds', blanc: 'blancs' };
 const plur = (w) => PLUR[w] || w;
+// accord des couleurs avec le vêtement (« veste bleue », « baskets blanches »)
+const FEMW = ['Chemise', 'Veste', 'Marinière', 'Doudoune', 'Salopette', 'Robe', 'Robe longue', 'Jupe', 'Jupe longue', 'Bottines', 'Bottes', 'Baskets', 'Sandales', 'Ville'];
+const FEMC = { bleu: 'bleue', vert: 'verte', gris: 'grise', noir: 'noire', violet: 'violette', blanc: 'blanche' };
+const accord = (k, f, pl) => { const w = COLORS[k][0].toLowerCase(); if (w === 'marron' || w === 'crème') return w; const g = f ? FEMC[k] || w : w; return pl && !g.endsWith('s') ? g + 's' : g; };
+const BEARD_FR = { Moustache: 'moustache', 'Moustache guidon': 'moustache en guidon', Bouc: 'bouc', 'Collier de barbe': 'collier de barbe', Favoris: 'favoris', 'Trois jours': 'barbe de trois jours' };
+// cheveux en toutes lettres : c = couleur au pluriel (FR) ou en anglais
+const hairFr = (st, c) => ({ 'Raie sur le côté': `cheveux courts ${c} avec raie sur le côté`, 'Coupe garçonne': `coupe garçonne, cheveux ${c}`, 'Carré court': `cheveux ${c} en carré court`,
+  Natte: `cheveux ${c} en natte sur l'épaule`, Couettes: `cheveux ${c} en couettes`, 'Queue de cheval': `cheveux ${c} en queue de cheval`, Chignon: `cheveux ${c} en chignon`,
+  Tresses: `cheveux ${c} en tresses`, Dreadlocks: `cheveux ${c} en dreadlocks`, 'En brosse': `cheveux ${c} en brosse`, Ondulés: `cheveux longs ondulés ${c}` }[st] || `cheveux ${st.toLowerCase()} ${c}`);
+const hairEn = (st, c) => ({ Natte: `${c} hair in a single braid over the shoulder`, Couettes: `${c} hair in two pigtails`, 'Queue de cheval': `${c} hair in a ponytail`, Chignon: `${c} hair in a bun` }[st] || `${en(st)} ${c} hair`);
 function personDesc(p, date) {
   const r = pa(p), cat = catAt(p, date) || 'adulte', name = p.a.name || 'Sans nom', baby = cat === 'bebe', grown = !['bebe', 'enfant'].includes(cat);
   r.hairstyle = hairstyleOf(p, cat);
   const low = (v) => v.toLowerCase(), col = (k) => low(COLORS[r[k]][0]), colEn = (k) => COLORS[r[k]][2];
-  const hair = r.hairstyle === 'Chauve' ? 'chauve' : `cheveux ${low(r.hairstyle)} ${plur(low(HAIRC[r.haircolor][0]))}${r.fringe === 'Oui' ? ' avec frange' : ''}`;
-  const dress = r.outfit === 'Robe';
+  const hair = r.hairstyle === 'Chauve' ? 'chauve' : hairFr(r.hairstyle, plur(low(HAIRC[r.haircolor][0]))) + (r.fringe === 'Oui' ? ' avec frange' : '');
+  const dress = r.outfit.startsWith('Robe'), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
   const fr = [whoWord(p, cat, 0), r.height !== 'Moyenne' && !baby && `${low(r.height)} taille`, `silhouette ${low(r.build)}`, `peau ${SKIN_WORDS[r.skin][0]}`, r.face !== 'Ovale' && `visage ${low(r.face)}`,
-    `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && r.beard !== 'Non' && (r.beard === 'Moustache' ? 'moustache' : r.beard === 'Bouc' ? 'bouc' : `barbe ${low(r.beard)}`),
-    r.mark !== 'Aucun' && low(r.mark), !baby && (dress ? `robe ${col('top')}` : `${low(r.topkind)} ${col('top')}`), !baby && !dress && `${low(r.outfit)} ${col('bottom')}`, !baby && `${low(r.shoes === 'Ville' ? 'chaussures de ville' : r.shoes)} ${col('shoecolor')}`,
+    `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
+    r.mark !== 'Aucun' && low(r.mark), !baby && (dress ? wear(r.outfit, 'top') : wear(r.topkind, 'top')), !baby && !dress && wear(r.outfit, 'bottom'), !baby && wear(r.shoes, 'shoecolor'),
     baby && `grenouillère ${col('top')}`, r.accessory !== 'Aucun' && low(r.accessory), r.jewel !== 'Aucun' && low(r.jewel), p.a.notes].filter(Boolean).join(', ');
   const enl = [`${name}${p.a.link ? ' (' + p.a.link + ')' : ''}: a ${whoWord(p, cat, 1)}`, r.height !== 'Moyenne' && !baby && en(r.height), `${en(r.build)} build`, `${SKIN_WORDS[r.skin][1]} skin`, r.face !== 'Ovale' && `${en(r.face)} face`,
-    `${EYES[r.eyes][2]} eyes`, r.brows !== 'Moyens' && `${en(r.brows)} eyebrows`, r.hairstyle === 'Chauve' ? 'bald' : `${en(r.hairstyle)} ${en(r.haircolor)} hair${r.fringe === 'Oui' ? ' with a fringe' : ''}`,
+    `${EYES[r.eyes][2]} eyes`, r.brows !== 'Moyens' && `${en(r.brows)} eyebrows`, r.hairstyle === 'Chauve' ? 'bald' : hairEn(r.hairstyle, en(r.haircolor)) + (r.fringe === 'Oui' ? ' with a fringe' : ''),
     r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
-    baby ? `${colEn('top')} onesie` : dress ? `${colEn('top')} dress` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
+    baby ? `${colEn('top')} onesie` : dress ? `${colEn('top')} ${en(r.outfit)}` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
     r.accessory !== 'Aucun' && en(r.accessory), r.jewel !== 'Aucun' && en(r.jewel), p.a.notes].filter(Boolean).join(', ');
   return { name, fr, en: enl };
 }
@@ -582,16 +596,30 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     const Wd = S * waistF * (1 + (c - 1) * 0.8), Hp = S * hipF * (1 + (c - 1) * 0.6);
     const footY = 204, hipY = footY - A.lh, legBot = footY - 7;
     shY = hipY - A.th; hr = A.hr; hy = shY - 6 - hr; rx = hr * 0.94;
-    const waistY = shY + A.th * 0.6, kneeY = hipY + A.lh * 0.42, dress = r.outfit === 'Jupe' || r.outfit === 'Robe', bt = r.outfit === 'Robe' ? top : bot, shortY = hipY + A.lh * 0.32;
+    const waistY = shY + A.th * 0.6, kneeY = hipY + A.lh * 0.42, dress = ['Jupe', 'Robe', 'Jupe longue', 'Robe longue'].includes(r.outfit), bt = r.outfit.startsWith('Robe') ? top : bot, shortY = hipY + A.lh * 0.32;
+    const longW = r.outfit.endsWith('longue'), hemY = longW ? legBot - 13 : kneeY, tk = r.topkind;
+    const halfW = (y) => (y < waistY ? S + (Wd - S) * Math.min(1, Math.max(0, (y - shY - 10) / (waistY - shY - 10))) : Wd + (Hp - Wd) * Math.min(1, (y - waistY) / (hipY - waistY))) - 2.2; // demi-largeur du buste
     sh(ell(cx, footY + 2, Hp + 20, 5), '#8f7a5a', { line: false, op: 0.3, mask: false });
     // cheveux longs ou bouclés : partie arrière, derrière le corps
     if (r.hairstyle === 'Frisés') sh(ell(cx, hy - hr * 0.2, rx * 1.5, hr * 1.28), hair, { shadeX: cx + rx * 0.5 });
     if (r.hairstyle === 'Queue de cheval') sh(`M${cx + rx * 0.5} ${hy - hr * 0.8}C${cx + rx + 10} ${hy - hr * 0.6} ${cx + rx + 12} ${hy + hr * 0.6} ${cx + rx + 6} ${shY + 14}C${cx + rx + 2} ${shY + 6} ${cx + rx + 3} ${hy + hr * 0.2} ${cx + rx * 0.6} ${hy - hr * 0.2}Z`, hair, { shadeX: cx + rx + 4 });
     if (r.hairstyle === 'Tresses') for (const sg of [-1, 1]) { for (let i = 0; i < 6; i++) sh(ell(cx + sg * (rx + 2), hy + hr * 0.35 + i * hr * 0.36, hr * 0.2, hr * 0.22), hair, { sw: 1 }); sh(ell(cx + sg * (rx + 2), hy + hr * 0.35 + 6 * hr * 0.36, 2.4), top, { sw: 0.9 }); }
-    if (r.hairstyle === 'Longs' || r.hairstyle === 'Mi-longs') {
-      const e = r.hairstyle === 'Longs' ? shY + A.th * 0.46 : shY + 3;
+    if (r.hairstyle === 'Dreadlocks') for (let i = -5; i <= 5; i++) {
+      const x0 = cx + i * rx * 0.2, x1 = cx + i * (rx * 0.27 + 1.5), y1 = shY + A.th * (0.3 + 0.05 * ((i * 7 + 11) % 3)), d = `M${x0} ${hy - hr * 0.5}C${x0 + i * 2.2} ${hy + hr * 0.4} ${x1 - 2} ${shY - 6} ${x1} ${y1}`;
+      line(d, 6.4); line(d, 4.4, hair); line(d, 0.6, hairD, 0.8);
+    }
+    if (r.hairstyle === 'Couettes') for (const sg of [-1, 1]) {
+      const X = (d) => cx + sg * d;
+      sh(`M${X(rx * 0.7)} ${hy - hr * 0.75}C${X(rx + hr * 0.75)} ${hy - hr * 0.95} ${X(rx + hr * 1.05)} ${hy + hr * 0.2} ${X(rx + hr * 0.7)} ${hy + hr * 0.75}C${X(rx + hr * 0.55)} ${hy + hr * 0.35} ${X(rx + hr * 0.2)} ${hy - hr * 0.2} ${X(rx * 0.75)} ${hy - hr * 0.3}Z`, hair, { shadeX: sg > 0 ? X(rx + hr * 0.4) : 999 });
+      line(`M${X(rx + hr * 0.25)} ${hy - hr * 0.5}Q${X(rx + hr * 0.7)} ${hy - hr * 0.3} ${X(rx + hr * 0.68)} ${hy + hr * 0.45}`, 0.8, hairD);
+      sh(ell(X(rx + hr * 0.08), hy - hr * 0.52, 3, 3.4), top, { sw: 1 });
+    }
+    if (['Longs', 'Mi-longs', 'Ondulés', 'Carré court'].includes(r.hairstyle)) {
+      const e = { Longs: shY + A.th * 0.46, Ondulés: shY + A.th * 0.5, 'Carré court': hy + hr * 1.02 }[r.hairstyle] ?? shY + 3;
       sh(`M${cx - rx - 2} ${hy - hr * 0.2}C${cx - rx - 8} ${hy + hr * 0.8} ${cx - rx - 9} ${e - 10} ${cx - rx - 4} ${e}Q${cx - rx * 0.2} ${e + 6} ${cx} ${e}Q${cx + rx * 0.2} ${e + 6} ${cx + rx + 4} ${e}C${cx + rx + 9} ${e - 10} ${cx + rx + 8} ${hy + hr * 0.8} ${cx + rx + 2} ${hy - hr * 0.2}C${cx + rx} ${hy - hr * 1.3} ${cx - rx} ${hy - hr * 1.3} ${cx - rx - 2} ${hy - hr * 0.2}Z`, hair, { shadeX: cx + rx * 0.4 });
-      for (const sg of [-1, 1]) line(`M${cx + sg * (rx + 3)} ${hy + hr * 0.6}Q${cx + sg * (rx + 6)} ${shY + 8} ${cx + sg * (rx + 2)} ${e - 4}`, 0.9, hairD);
+      for (const sg of [-1, 1]) line(r.hairstyle === 'Ondulés'
+        ? `M${cx + sg * (rx + 3)} ${hy + hr * 0.4}q${sg * 5} ${(e - hy) * 0.15} 0 ${(e - hy) * 0.3}t0 ${(e - hy) * 0.3}`
+        : `M${cx + sg * (rx + 3)} ${hy + hr * 0.6}Q${cx + sg * (rx + 6)} ${Math.min(shY + 8, e - 6)} ${cx + sg * (rx + 2)} ${e - 4}`, 0.9, hairD);
     }
     if (r.hairstyle === 'Courts' && sex === 'f') sh(`M${cx - rx - 3} ${hy - hr * 0.3}C${cx - rx - 5} ${hy + hr * 0.5} ${cx - rx - 2} ${hy + hr * 0.78} ${cx - rx * 0.5} ${hy + hr * 0.8}L${cx + rx * 0.5} ${hy + hr * 0.8}C${cx + rx + 2} ${hy + hr * 0.78} ${cx + rx + 5} ${hy + hr * 0.5} ${cx + rx + 3} ${hy - hr * 0.3}Z`, hair);
     if (r.hairstyle === 'Bouclés') {
@@ -609,12 +637,15 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       else {
         sh(`M${X(1.2)} ${hipY - 3}L${X(Hp - 0.5)} ${hipY - 3}C${X(Hp + 0.5)} ${hipY + A.lh * 0.35} ${X(Hp * 0.8)} ${legBot - 16} ${X(Hp * 0.72)} ${legBot}L${X(3.5)} ${legBot}C${X(3)} ${legBot - 20} ${X(1.5)} ${hipY + A.lh * 0.4} ${X(1.2)} ${hipY - 3}Z`, bot, { shadeX: sg > 0 ? cx + Hp * 0.45 : 999 });
         line(`M${X(Hp * 0.5)} ${hipY + A.lh * 0.45}q${sg * 2} 4 0 8`, 0.8, ink, 0.6);
+        if (r.outfit === 'Jogging') { line(`M${X(Hp - 0.8)} ${hipY}C${X(Hp)} ${hipY + A.lh * 0.35} ${X(Hp * 0.8)} ${legBot - 16} ${X(Hp * 0.73)} ${legBot - 6}`, 1.5, '#fffaf0', 0.9); sh(`M${X(3.6)} ${legBot - 6}L${X(Hp * 0.74)} ${legBot - 6}L${X(Hp * 0.72)} ${legBot}L${X(3.5)} ${legBot}Z`, shade(bot, 0.85), { sw: 1 }); }
         if (r.outfit === 'Jean') line(`M${X(Hp * 0.62)} ${hipY + 2}C${X(Hp * 0.6)} ${hipY + A.lh * 0.4} ${X(Hp * 0.55)} ${legBot - 14} ${X(Hp * 0.52)} ${legBot - 2}`, 0.7, '#f3e6c4', 0.9); // couture du jean
       }
       const lc = X(((dress ? Hp * 0.55 : r.outfit === 'Short' ? Hp * 0.68 : Hp * 0.72) + 4) / 2) + sg * 2.5, shc = shade(COLORS[r.shoecolor][1], r.shoecolor === 'blanc' ? 0.95 : 0.8);
       const shoe = `M${lc - 8} ${footY - 2}C${lc - 8} ${footY - 9} ${lc + 8} ${footY - 9} ${lc + 8} ${footY - 2}Q${lc + 8} ${footY + 1} ${lc + 4} ${footY + 1}H${lc - 4}Q${lc - 8} ${footY + 1} ${lc - 8} ${footY - 2}Z`;
-      if (r.shoes === 'Sandales') { sh(shoe, skin, { sw: 1.1 }); line(`M${lc - 6} ${footY - 5}H${lc + 6}M${lc - 7} ${footY - 1}H${lc + 7}`, 1.6, shc); }
+      if (r.shoes === 'Escarpins') { sh(shoe, skin, { sw: 1.1 }); sh(`M${lc - 8.5} ${footY - 3}Q${lc} ${footY - 7} ${lc + 8.5} ${footY - 3}Q${lc + 8.5} ${footY + 1} ${lc + 4} ${footY + 1}H${lc - 4}Q${lc - 8.5} ${footY + 1} ${lc - 8.5} ${footY - 3}Z`, shc, { sw: 1.1 }); }
+      else if (r.shoes === 'Sandales') { sh(shoe, skin, { sw: 1.1 }); line(`M${lc - 6} ${footY - 5}H${lc + 6}M${lc - 7} ${footY - 1}H${lc + 7}`, 1.6, shc); }
       else {
+        if (r.shoes === 'Bottes') { sh(`M${lc - 6.8} ${footY - A.lh * 0.5}H${lc + 6.8}V${footY - 4}H${lc - 6.8}Z`, shc, { sw: 1.1, shadeX: sg > 0 ? lc + 2 : 999 }); line(`M${lc - 6.8} ${footY - A.lh * 0.5 + 3}H${lc + 6.8}`, 0.7, ink, 0.6); }
         if (r.shoes === 'Bottines') sh(`M${lc - 6} ${footY - 15}H${lc + 6}V${footY - 4}H${lc - 6}Z`, shc, { sw: 1.1 });
         sh(shoe, shc, { sw: 1.2 });
         if (r.shoes === 'Baskets') { sh(`M${lc - 8.5} ${footY - 2.5}H${lc + 8.5}V${footY + 1}H${lc - 8.5}Z`, '#fbf6ea', { sw: 1 }); for (const dx of [-3, 0, 3]) dot(lc + dx, footY - 6, 0.7, '#fffaf0'); }
@@ -625,19 +656,46 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     sh(`M${cx - S * 0.5} ${shY - 2}Q${cx} ${shY + 7} ${cx + S * 0.5} ${shY - 2}C${cx + S * 0.88} ${shY - 2} ${cx + S} ${shY + 3} ${cx + S} ${shY + 12}C${cx + S * 0.98} ${waistY - 12} ${cx + Wd} ${waistY - 6} ${cx + Wd} ${waistY}C${cx + Wd} ${waistY + 8} ${cx + Hp} ${hipY - 10} ${cx + Hp} ${hipY}L${cx - Hp} ${hipY}C${cx - Hp} ${hipY - 10} ${cx - Wd} ${waistY + 8} ${cx - Wd} ${waistY}C${cx - Wd} ${waistY - 6} ${cx - S * 0.98} ${waistY - 12} ${cx - S} ${shY + 12}C${cx - S} ${shY + 3} ${cx - S * 0.88} ${shY - 2} ${cx - S * 0.5} ${shY - 2}Z`, top, { shadeX: cx + S * 0.35 });
     line(`M${cx - S * 0.42} ${shY + 1}Q${cx} ${shY + 9.5} ${cx + S * 0.42} ${shY + 1}`, 0.9, ink, 0.7);
     if (!dress) line(`M${cx - Hp + 2} ${hipY - 4}H${cx + Hp - 2}`, 0.8, ink, 0.6);
-    const tk = r.topkind;
+    if (tk === 'Marinière') { const sc = ['blanc', 'creme', 'jaune', 'gris'].includes(r.top) ? '#46628a' : '#fffaf0'; for (let y = shY + 9; y < hipY - 5; y += 6) line(`M${cx - halfW(y)} ${y}H${cx + halfW(y)}`, 1.7, sc, 0.9); }
+    if (tk === 'Doudoune') { for (let y = shY + 12; y < hipY - 3; y += 9) line(`M${cx - halfW(y)} ${y}Q${cx} ${y + 2} ${cx + halfW(y)} ${y}`, 0.8, ink, 0.55); line(`M${cx + 1} ${shY + 4}V${hipY - 1}`, 1, ink, 0.7); }
+    if (tk === 'Débardeur') {
+      for (const sg of [-1, 1]) sh(`M${cx + sg * S * 0.52} ${shY - 2}C${cx + sg * S * 0.88} ${shY - 2} ${cx + sg * S} ${shY + 3} ${cx + sg * S} ${shY + 12}L${cx + sg * S * 0.97} ${shY + 17}C${cx + sg * S * 0.8} ${shY + 15} ${cx + sg * S * 0.64} ${shY + 7} ${cx + sg * S * 0.58} ${shY - 1}Z`, skin, { sw: 1.1 });
+      sh(`M${cx - S * 0.4} ${shY - 1}Q${cx} ${shY + 15} ${cx + S * 0.4} ${shY - 1}Z`, skin, { sw: 1.1 });
+    }
+    if (tk === 'Polo') { for (const sg of [-1, 1]) sh(`M${cx} ${shY + 3}L${cx + sg * S * 0.4} ${shY - 2}L${cx + sg * S * 0.34} ${shY + 7}Z`, shade(top, 1.15), { sw: 1 }); line(`M${cx} ${shY + 3}V${shY + 15}`, 0.9); dot(cx + 1.6, shY + 7.5, 0.9, ink); dot(cx + 1.6, shY + 12, 0.9, ink); }
+    if (tk === 'Gilet') { sh(`M${cx - S * 0.34} ${shY}L${cx} ${waistY + 2}L${cx + S * 0.34} ${shY}Q${cx} ${shY + 6} ${cx - S * 0.34} ${shY}Z`, '#f6efe0', { sw: 1 }); line(`M${cx} ${waistY + 2}V${hipY - 1}`, 1); for (let y = waistY - 2; y < hipY - 4; y += 7) dot(cx + 2.6, y, 1.1, '#d8c39a'); }
+    if (tk === 'Costume' || tk === 'Manteau') {
+      const vy = tk === 'Costume' ? waistY + 2 : waistY - 8, tie = r.top === 'rouge' ? '#46628a' : '#9c4740';
+      sh(`M${cx - S * 0.3} ${shY}L${cx} ${vy}L${cx + S * 0.3} ${shY}Q${cx} ${shY + 6} ${cx - S * 0.3} ${shY}Z`, tk === 'Costume' ? '#fbf6ea' : shade(top, 0.82), { sw: 1 });
+      if (tk === 'Costume') sh(`M${cx - 2} ${shY + 4}H${cx + 2}L${cx + 3.4} ${vy - 6}L${cx} ${vy - 1}L${cx - 3.4} ${vy - 6}Z`, tie, { sw: 0.9 });
+      for (const sg of [-1, 1]) line(`M${cx + sg * S * 0.46} ${shY - 1}L${cx + sg * S * 0.22} ${shY + A.th * 0.3}L${cx + sg * 1.5} ${vy}`, 1, ink, 0.85);
+      line(`M${cx + 1} ${vy}V${hipY - 1}`, 0.9); for (const y of [vy + 6, vy + 14]) if (y < hipY - 3) dot(cx + 3.2, y, 1.2, ink);
+    }
     if (tk === 'Pull' || tk === 'Sweat à capuche') for (let i = -3; i <= 3; i++) line(`M${cx + (i * Wd) / 3.6} ${hipY - (dress ? 0 : 4)}v-4`, 0.6, ink, 0.45); // bas côtelé
     if (tk === 'Chemise') { for (const sg of [-1, 1]) sh(`M${cx} ${shY + 4}L${cx + sg * S * 0.42} ${shY - 1}L${cx + sg * S * 0.3} ${shY + 9}Z`, shade(top, 1.18), { sw: 1 }); for (let y = shY + 12; y < hipY - 6; y += 9) dot(cx, y, 1.1, ink); }
     if (tk === 'Veste') { sh(`M${cx - S * 0.2} ${shY + 2}L${cx + S * 0.2} ${shY + 2}L${cx + S * 0.16} ${hipY}L${cx - S * 0.16} ${hipY}Z`, '#f6efe0', { sw: 1 }); for (const sg of [-1, 1]) line(`M${cx + sg * S * 0.45} ${shY}L${cx + sg * S * 0.2} ${waistY - 4}`, 1, ink, 0.8); }
     if (tk === 'Sweat à capuche') { sh(`M${cx - S * 0.62} ${shY + 1}Q${cx} ${shY - 12} ${cx + S * 0.62} ${shY + 1}Q${cx} ${shY + 10} ${cx - S * 0.62} ${shY + 1}Z`, shade(top, 0.85), { sw: 1.1 }); sh(`M${cx - S * 0.45} ${waistY + 2}H${cx + S * 0.45}L${cx + S * 0.55} ${hipY - 5}H${cx - S * 0.55}Z`, top, { sw: 0.9 }); for (const sg of [-1, 1]) line(`M${cx + sg * 4} ${shY + 4}v12`, 0.8, '#fffaf0'); }
+    if (r.outfit === 'Salopette') {
+      const by = shY + A.th * 0.34;
+      for (const sg of [-1, 1]) { const d = `M${cx + sg * S * 0.36} ${by + 2}L${cx + sg * S * 0.58} ${shY - 1}`; line(d, 4); line(d, 2.4, bot); }
+      sh(`M${cx - S * 0.4} ${by}H${cx + S * 0.4}L${cx + Hp * 0.92} ${hipY}H${cx - Hp * 0.92}Z`, bot, { shadeX: cx + S * 0.25 });
+      line(`M${cx - S * 0.2} ${by + 5}h${S * 0.4}v${A.th * 0.16}h${-S * 0.4}Z`, 0.8, ink, 0.6);
+      for (const sg of [-1, 1]) dot(cx + sg * S * 0.33, by + 2.6, 1.3, '#d8a85c');
+    }
     if (dress) {
-      sh(`M${cx - Wd - 1} ${waistY}L${cx + Wd + 1} ${waistY}C${cx + Wd + 6} ${waistY + 12} ${cx + Hp * 1.35} ${kneeY - 12} ${cx + Hp * 1.45} ${kneeY}Q${cx} ${kneeY + 9} ${cx - Hp * 1.45} ${kneeY}C${cx - Hp * 1.35} ${kneeY - 12} ${cx - Wd - 6} ${waistY + 12} ${cx - Wd - 1} ${waistY}Z`, bt, { shadeX: cx + Hp * 0.5 });
-      for (const sg of [-1, 1]) line(`M${cx + sg * Hp * 0.4} ${waistY + 12}Q${cx + sg * Hp * 0.62} ${kneeY - 10} ${cx + sg * Hp * 0.75} ${kneeY + 3}`, 0.8, ink, 0.55);
+      const fl = longW ? 1.6 : 1.45;
+      sh(`M${cx - Wd - 1} ${waistY}L${cx + Wd + 1} ${waistY}C${cx + Wd + 6} ${waistY + 12} ${cx + Hp * 1.35} ${hemY - 12} ${cx + Hp * fl} ${hemY}Q${cx} ${hemY + 9} ${cx - Hp * fl} ${hemY}C${cx - Hp * 1.35} ${hemY - 12} ${cx - Wd - 6} ${waistY + 12} ${cx - Wd - 1} ${waistY}Z`, bt, { shadeX: cx + Hp * 0.5 });
+      for (const sg of [-1, 1]) line(`M${cx + sg * Hp * 0.4} ${waistY + 12}Q${cx + sg * Hp * 0.62} ${hemY - 10} ${cx + sg * Hp * 0.75} ${hemY + 3}`, 0.8, ink, 0.55);
+    }
+    if (tk === 'Manteau') {
+      const cy2 = hipY + A.lh * 0.5;
+      sh(`M${cx - Hp - 1} ${hipY - 8}H${cx + Hp + 1}L${cx + Hp * 1.22} ${cy2}Q${cx} ${cy2 + 4} ${cx - Hp * 1.22} ${cy2}Z`, top, { shadeX: cx + Hp * 0.4 });
+      line(`M${cx + 1} ${hipY - 8}V${cy2 + 1}`, 0.9); line(`M${cx - Hp - 1} ${hipY - 6}H${cx + Hp + 1}`, 2.2, shade(top, 0.75));
     }
     // bras et mains : posture libre, main tendue vers un voisin, ou bébé porté (dessiné plus bas, après le cou)
     const wristY = shY + A.th * 0.78, aw = Math.max(7, S * 0.33);
-    const tee = r.topkind === 'T-shirt', path = (pts) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
-    const limb = (pts) => { const d = path(pts), [a, b] = pts; out.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${aw + 2.6}" stroke-linecap="round" stroke-linejoin="round" ${F}/><path d="${tee ? path([a, [a[0] + (b[0] - a[0]) * 0.45, a[1] + (b[1] - a[1]) * 0.45]]) : d}" fill="none" stroke="${top}" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`); if (tee) out.push(`<path d="${path([[a[0] + (b[0] - a[0]) * 0.45, a[1] + (b[1] - a[1]) * 0.45], ...pts.slice(1)])}" fill="none" stroke="${skin}" stroke-width="${aw - 1.5}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`); };
+    const tee = ['T-shirt', 'Polo', 'Débardeur'].includes(tk), bare = tk === 'Débardeur', path = (pts) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+    const limb = (pts) => { const d = path(pts), [a, b] = pts; out.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${aw + 2.6}" stroke-linecap="round" stroke-linejoin="round" ${F}/><path d="${tee ? path([a, [a[0] + (b[0] - a[0]) * (bare ? 0.05 : 0.45), a[1] + (b[1] - a[1]) * (bare ? 0.05 : 0.45)]]) : d}" fill="none" stroke="${bare ? skin : top}" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`); if (tee) out.push(`<path d="${path([[a[0] + (b[0] - a[0]) * 0.45, a[1] + (b[1] - a[1]) * 0.45], ...pts.slice(1)])}" fill="none" stroke="${skin}" stroke-width="${aw - 1.5}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`); };
     const hand = (x, y) => sh(ell(x, y, 4.4, 5), skin, { sw: 1.1 });
     for (const sg of [-1, 1]) {
       const X = (d) => cx + sg * d, tg = sg < 0 ? o.handL : o.handR;
@@ -645,7 +703,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       if (tg) { const sx = X(S - 3), sy = shY + 7; limb([[sx, sy], [(sx + tg.x) / 2 + sg * 3, (sy + tg.y) / 2 + 4], [tg.x - sg * 2, tg.y - 2.5]]); hand(tg.x, tg.y); continue; }
       const arm = `M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 18} ${X(S + 10)} ${shY + A.th * 0.42}C${X(S + 10.5)} ${wristY - 14} ${X(S + 9)} ${wristY - 4} ${X(S + 8.5)} ${wristY}L${X(S + 0.5)} ${wristY}C${X(S + 1)} ${wristY - 10} ${X(S + 1.5)} ${shY + A.th * 0.5} ${X(S - 1)} ${shY + 20}Z`;
       sh(arm, tee ? skin : top, { sw: 1.3, shadeX: sg > 0 ? X(S + 5) : 999 });
-      if (tee) sh(`M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 14} ${X(S + 10.5)} ${shY + A.th * 0.3}L${X(S + 0.5)} ${shY + A.th * 0.34}C${X(S)} ${shY + 18} ${X(S - 1)} ${shY + 12} ${X(S - 5)} ${shY + 3}Z`, top, { sw: 1.2 });
+      if (tee && !bare) sh(`M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 14} ${X(S + 10.5)} ${shY + A.th * 0.3}L${X(S + 0.5)} ${shY + A.th * 0.34}C${X(S)} ${shY + 18} ${X(S - 1)} ${shY + 12} ${X(S - 5)} ${shY + 3}Z`, top, { sw: 1.2 });
       else line(`M${X(S + 0.8)} ${wristY - 3}L${X(S + 8.6)} ${wristY - 3}`, 0.8, ink, 0.6);
       if (r.jewel === 'Montre' && sg < 0) sh(`M${X(S + 0.6)} ${wristY - 2.5}H${X(S + 8.8)}V${wristY + 0.5}H${X(S + 0.6)}Z`, '#d8a85c', { sw: 0.8 });
       sh(ell(X(S + 4.6), wristY + 4.6, 4.6, 5.3), skin, { sw: 1.1 });
@@ -656,7 +714,8 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       line(`M${cx + S * 0.18} ${shY + A.th * 0.3}h9M${cx + S * 0.18} ${shY + A.th * 0.38}h9`, 0.8, '#fffaf0');
     }
     sh(`M${cx - hr * 0.27} ${hy + hr * 0.7}V${shY + 3}Q${cx} ${shY + 7} ${cx + hr * 0.27} ${shY + 3}V${hy + hr * 0.7}Z`, skin, { shadeX: cx + 2, sw: 1.2 });
-    if (r.jewel === 'Collier') line(`M${cx - hr * 0.3} ${shY + 1}Q${cx} ${shY + 9} ${cx + hr * 0.3} ${shY + 1}`, 1.2, '#d8a85c');
+    if (tk === 'Col roulé' || tk === 'Doudoune') { sh(`M${cx - hr * 0.4} ${hy + hr * 0.92}H${cx + hr * 0.4}L${cx + hr * 0.46} ${shY + 5}Q${cx} ${shY + 9} ${cx - hr * 0.46} ${shY + 5}Z`, tk === 'Doudoune' ? shade(top, 0.88) : top, { sw: 1.2 }); line(`M${cx - hr * 0.38} ${hy + hr * 0.92 + 3}H${cx + hr * 0.38}M${cx - hr * 0.42} ${shY}H${cx + hr * 0.42}`, 0.7, ink, 0.5); }
+    if (r.jewel === 'Collier' && tk !== 'Col roulé') line(`M${cx - hr * 0.3} ${shY + 1}Q${cx} ${shY + 9} ${cx + hr * 0.3} ${shY + 1}`, 1.2, '#d8a85c');
     if (r.jewel === 'Sac' && !o.carry) { line(`M${cx + S * 0.55} ${shY + 1}L${cx - S * 0.75} ${hipY - 6}`, 1.6, '#7a5236'); sh(`M${cx - S - 6} ${hipY - 12}H${cx - S + 8}V${hipY + 4}H${cx - S - 6}Z`, '#a9714b', { sw: 1.1 }); }
     if (o.carry) {
       // bébé emmailloté dans les bras : tête contre l'épaule gauche, bras droit sous le lange
@@ -687,15 +746,33 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   if (r.mark === 'Taches de rousseur') for (const [dx, dy] of [[-0.52, 0.3], [-0.38, 0.38], [-0.26, 0.28], [0.26, 0.28], [0.38, 0.38], [0.52, 0.3]]) dot(cx + dx * hr, hy + dy * hr, 0.85, '#a8643f');
   if (r.mark === 'Grain de beauté') dot(cx + hr * 0.42, hy + hr * 0.5, 1.2, ink);
   if (r.mark === 'Fossettes') line(`M${cx - hr * 0.36} ${hy + hr * 0.56}q-1.6 1.6 0 3.2M${cx + hr * 0.36} ${hy + hr * 0.56}q1.6 1.6 0 3.2`, 0.8);
-  const chin = r.beard === 'Longue' ? 1.62 : 1.24, grown = adult || cat === 'ado';
-  if (grown && r.beard === 'Trois jours') for (let i = 0; i < 26; i++) { const t = Math.PI * (0.12 + 0.76 * ((i * 0.618) % 1)), d = 0.62 + 0.3 * ((i * 0.37) % 1); dot(cx + Math.cos(t) * rx * d, hy + hr * 0.2 + Math.sin(t) * hr * 0.85 * d, 0.55, shade(hair, 0.8)); }
-  if (grown && r.beard === 'Bouc') sh(ell(cx, hy + hr * 0.9, hr * 0.2, hr * 0.17), hair, { mask: false, sw: 1 });
-  if (adult && (r.beard === 'Courte' || r.beard === 'Longue')) {
-    sh(`M${cx - rx * 0.95} ${hy + hr * 0.15}C${cx - rx} ${hy + hr * 0.95} ${cx - rx * 0.5} ${hy + hr * chin} ${cx} ${hy + hr * (chin + 0.02)}C${cx + rx * 0.5} ${hy + hr * chin} ${cx + rx} ${hy + hr * 0.95} ${cx + rx * 0.95} ${hy + hr * 0.15}C${cx + rx * 0.7} ${hy + hr * 0.55} ${cx + hr * 0.3} ${hy + hr * 0.5} ${cx} ${hy + hr * 0.66}C${cx - hr * 0.3} ${hy + hr * 0.5} ${cx - rx * 0.7} ${hy + hr * 0.55} ${cx - rx * 0.95} ${hy + hr * 0.15}Z`, hair, { mask: false, shadeX: cx + rx * 0.4 });
-    line(`M${cx - hr * 0.5} ${hy + hr * 0.8}l1 3M${cx - hr * 0.2} ${hy + hr * 0.95}l0.5 3M${cx + hr * 0.2} ${hy + hr * 0.95}l-0.5 3M${cx + hr * 0.5} ${hy + hr * 0.8}l-1 3`, 0.7, hairD);
+  // barbe : une seule forme qui suit la mâchoire et laisse la bouche visible, moustache par-dessus, quelques poils dessinés
+  const grown = adult || cat === 'ado', bd = grown ? r.beard : 'Non';
+  const jaw = (inX, inY, outY, top = -0.02) => {
+    const side = (sg) => `${cx + sg * rx * 0.99} ${hy + hr * top}`, mid = hy + hr * (0.55 + outY * 0.2);
+    return `M${side(-1)}C${cx - rx * 1.03} ${mid} ${cx - rx * 0.6} ${hy + hr * outY} ${cx} ${hy + hr * outY}C${cx + rx * 0.6} ${hy + hr * outY} ${cx + rx * 1.03} ${mid} ${side(1)}`
+      + `L${cx + rx * inX} ${hy + hr * top}C${cx + rx * inX} ${hy + hr * 0.42} ${cx + hr * 0.42} ${hy + hr * inY} ${cx} ${hy + hr * inY}C${cx - hr * 0.42} ${hy + hr * inY} ${cx - rx * inX} ${hy + hr * 0.42} ${cx - rx * inX} ${hy + hr * top}Z`;
+  };
+  const stache = `M${cx} ${hy + hr * 0.47}C${cx - hr * 0.16} ${hy + hr * 0.41} ${cx - hr * 0.4} ${hy + hr * 0.49} ${cx - hr * 0.45} ${hy + hr * 0.7}C${cx - hr * 0.32} ${hy + hr * 0.62} ${cx - hr * 0.14} ${hy + hr * 0.59} ${cx} ${hy + hr * 0.6}C${cx + hr * 0.14} ${hy + hr * 0.59} ${cx + hr * 0.32} ${hy + hr * 0.62} ${cx + hr * 0.45} ${hy + hr * 0.7}C${cx + hr * 0.4} ${hy + hr * 0.49} ${cx + hr * 0.16} ${hy + hr * 0.41} ${cx} ${hy + hr * 0.47}Z`;
+  const beardC = shade(hair, 1.06), strands = (pts) => line(pts.map(([x, y, l]) => `M${cx + x * hr} ${hy + y * hr}l${x * 0.6} ${l}`).join(''), 0.7, hairD, 0.8);
+  if (bd === 'Trois jours') {
+    sh(jaw(0.7, 0.86, 1.06, 0.12), hair, { line: false, mask: false, op: 0.26 });
+    sh(stache, hair, { line: false, mask: false, op: 0.26 });
+    for (let i = 0; i < 18; i++) { const t = Math.PI * (0.1 + 0.8 * ((i * 0.618) % 1)), d = 0.74 + 0.2 * ((i * 0.37) % 1); dot(cx + Math.cos(t) * rx * d, hy + hr * 0.3 + Math.sin(t) * hr * 0.72 * d, 0.38, hairD); }
   }
-  line(baby ? `M${cx - 4.5} ${hy + hr * 0.52}Q${cx} ${hy + hr * 0.68} ${cx + 4.5} ${hy + hr * 0.52}` : `M${cx - hr * 0.2} ${hy + hr * 0.58}Q${cx} ${hy + hr * 0.74} ${cx + hr * 0.2} ${hy + hr * 0.58}`, 1.3);
-  if (!baby && cat !== 'enfant' && (r.beard === 'Moustache' || r.beard === 'Bouc')) sh(`M${cx - hr * 0.32} ${hy + hr * 0.56}Q${cx - hr * 0.1} ${hy + hr * 0.42} ${cx} ${hy + hr * 0.5}Q${cx + hr * 0.1} ${hy + hr * 0.42} ${cx + hr * 0.32} ${hy + hr * 0.56}Q${cx} ${hy + hr * 0.6} ${cx - hr * 0.32} ${hy + hr * 0.56}Z`, hair, { mask: false, sw: 1 });
+  if (bd === 'Courte' || bd === 'Longue') {
+    const outY = bd === 'Longue' ? 1.72 : 1.16;
+    sh(jaw(0.78, 0.86, outY), beardC, { mask: false, sw: 1.1, shadeX: cx + rx * 0.35, shadeOp: 0.3 });
+    strands([[-0.62, 0.62, 2.6], [-0.42, 0.9, 2.8], [-0.14, 1.0, 2.6], [0.14, 1.0, 2.6], [0.42, 0.9, 2.8], [0.62, 0.62, 2.6]]);
+    if (bd === 'Longue') { line(`M${cx - hr * 0.3} ${hy + hr * 1.15}q${hr * 0.1} ${hr * 0.25} 0 ${hr * 0.42}M${cx} ${hy + hr * 1.12}q${hr * 0.1} ${hr * 0.3} 0 ${hr * 0.5}M${cx + hr * 0.3} ${hy + hr * 1.15}q${hr * 0.1} ${hr * 0.25} 0 ${hr * 0.42}`, 0.8, hairD, 0.85); }
+  }
+  if (bd === 'Collier de barbe') sh(jaw(0.88, 1.0, 1.13, 0.05), beardC, { mask: false, sw: 1 });
+  if (bd === 'Favoris') for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.99} ${hy - hr * 0.1}C${cx + sg * rx * 1.01} ${hy + hr * 0.25} ${cx + sg * rx * 0.96} ${hy + hr * 0.5} ${cx + sg * rx * 0.86} ${hy + hr * 0.62}L${cx + sg * rx * 0.68} ${hy + hr * 0.5}C${cx + sg * rx * 0.74} ${hy + hr * 0.3} ${cx + sg * rx * 0.76} ${hy + hr * 0.1} ${cx + sg * rx * 0.76} ${hy - hr * 0.1}Z`, beardC, { mask: false, sw: 1 });
+  if (bd === 'Bouc') sh(`M${cx - hr * 0.42} ${hy + hr * 0.66}C${cx - hr * 0.44} ${hy + hr * 0.92} ${cx - hr * 0.24} ${hy + hr * 1.1} ${cx} ${hy + hr * 1.12}C${cx + hr * 0.24} ${hy + hr * 1.1} ${cx + hr * 0.44} ${hy + hr * 0.92} ${cx + hr * 0.42} ${hy + hr * 0.66}L${cx + hr * 0.3} ${hy + hr * 0.68}C${cx + hr * 0.28} ${hy + hr * 0.84} ${cx + hr * 0.16} ${hy + hr * 0.88} ${cx} ${hy + hr * 0.88}C${cx - hr * 0.16} ${hy + hr * 0.88} ${cx - hr * 0.28} ${hy + hr * 0.84} ${cx - hr * 0.3} ${hy + hr * 0.68}Z`, beardC, { mask: false, sw: 1 });
+  const hasStache = ['Courte', 'Longue', 'Bouc', 'Moustache'].includes(bd), my = hy + hr * (hasStache || bd === 'Moustache guidon' ? 0.69 : 0.58);
+  line(baby ? `M${cx - 4.5} ${hy + hr * 0.52}Q${cx} ${hy + hr * 0.68} ${cx + 4.5} ${hy + hr * 0.52}` : `M${cx - hr * 0.18} ${my}Q${cx} ${my + hr * 0.14} ${cx + hr * 0.18} ${my}`, 1.3);
+  if (hasStache) { sh(stache, beardC, { mask: false, sw: 1 }); line(`M${cx - hr * 0.3} ${hy + hr * 0.55}l1.2 1.6M${cx - hr * 0.12} ${hy + hr * 0.52}l0.6 1.8M${cx + hr * 0.12} ${hy + hr * 0.52}l-0.6 1.8M${cx + hr * 0.3} ${hy + hr * 0.55}l-1.2 1.6`, 0.6, hairD, 0.8); }
+  if (bd === 'Moustache guidon') for (const sg of [-1, 1]) { const d = `M${cx} ${hy + hr * 0.53}C${cx + sg * hr * 0.2} ${hy + hr * 0.47} ${cx + sg * hr * 0.42} ${hy + hr * 0.62} ${cx + sg * hr * 0.56} ${hy + hr * 0.5}q${sg * hr * 0.06} ${-hr * 0.1} ${-sg * hr * 0.04} ${-hr * 0.14}`; line(d, 4.2); line(d, 2.6, beardC); }
   line(`M${cx - 0.5} ${hy + hr * 0.26}Q${cx - 2.6} ${hy + hr * 0.4} ${cx + 1} ${hy + hr * 0.42}`, 1);
   for (const sg of [-1, 1]) {
     const x = cx + sg * ex;
@@ -725,12 +802,22 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     }
   } else if (st === 'Très courts') {
     sh(`M${cx - rx} ${hy - hr * 0.05}C${cx - rx - 1} ${hy - hr * 0.85} ${cx - rx * 0.4} ${hy - hr * 1.1} ${cx} ${hy - hr * 1.08}C${cx + rx * 0.4} ${hy - hr * 1.1} ${cx + rx + 1} ${hy - hr * 0.85} ${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.8} ${hy - hr * 0.45} ${cx + rx * 0.4} ${hy - hr * 0.62} ${cx} ${hy - hr * 0.6}C${cx - rx * 0.4} ${hy - hr * 0.62} ${cx - rx * 0.8} ${hy - hr * 0.45} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { op: 0.9, shadeX: cx + rx * 0.45 });
+  } else if (st === 'En brosse') {
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const t = Math.PI * (1.08 + (0.84 * i) / 12), k = i % 2 ? 1.0 : 1.24; pts.push(`${cx + Math.cos(t) * rx * (i % 2 ? 1.0 : 1.08)} ${hy - hr * 0.15 + Math.sin(t) * hr * k}`); }
+    sh(`M${cx - rx} ${hy - hr * 0.05}L${pts.join('L')}L${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.8} ${hy - hr * 0.45} ${cx + rx * 0.4} ${hy - hr * 0.6} ${cx} ${hy - hr * 0.58}C${cx - rx * 0.4} ${hy - hr * 0.6} ${cx - rx * 0.8} ${hy - hr * 0.45} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { shadeX: cx + rx * 0.45, sw: 1.2 });
+  } else if (st === 'Raie sur le côté') {
+    sh(`M${cx - rx - 1} ${hy + hr * 0.1}C${cx - rx - 3} ${hy - hr * 0.9} ${cx - rx * 0.5} ${hy - hr * 1.32} ${cx + hr * 0.1} ${hy - hr * 1.26}C${cx + rx * 0.95} ${hy - hr * 1.24} ${cx + rx + 3} ${hy - hr * 0.7} ${cx + rx + 1} ${hy + hr * 0.1}C${cx + rx * 0.9} ${hy - hr * 0.35} ${cx + rx * 0.6} ${hy - hr * 0.56} ${cx + rx * 0.2} ${hy - hr * 0.6}C${cx - rx * 0.15} ${hy - hr * 0.62} ${cx - rx * 0.38} ${hy - hr * 0.76} ${cx - rx * 0.42} ${hy - hr * 0.9}C${cx - rx * 0.6} ${hy - hr * 0.7} ${cx - rx * 0.88} ${hy - hr * 0.4} ${cx - rx - 1} ${hy + hr * 0.1}Z`, hair, { shadeX: cx + rx * 0.45 });
+    line(`M${cx - rx * 0.42} ${hy - hr * 0.9}L${cx - rx * 0.36} ${hy - hr * 1.24}M${cx - rx * 0.2} ${hy - hr * 1.0}Q${cx + rx * 0.3} ${hy - hr * 1.05} ${cx + rx * 0.75} ${hy - hr * 0.6}M${cx - rx * 0.1} ${hy - hr * 1.14}Q${cx + rx * 0.5} ${hy - hr * 1.12} ${cx + rx * 0.88} ${hy - hr * 0.5}`, 0.9, hairD);
+  } else if (st === 'Coupe garçonne') {
+    sh(`M${cx - rx} ${hy - hr * 0.05}C${cx - rx - 2} ${hy - hr * 0.95} ${cx - rx * 0.4} ${hy - hr * 1.22} ${cx + hr * 0.05} ${hy - hr * 1.18}C${cx + rx * 0.8} ${hy - hr * 1.15} ${cx + rx + 2} ${hy - hr * 0.7} ${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.9} ${hy - hr * 0.3} ${cx + rx * 0.75} ${hy - hr * 0.3} ${cx + rx * 0.62} ${hy - hr * 0.24}L${cx + rx * 0.35} ${hy - hr * 0.4}L${cx + rx * 0.1} ${hy - hr * 0.32}L${cx - rx * 0.2} ${hy - hr * 0.48}L${cx - rx * 0.5} ${hy - hr * 0.46}C${cx - rx * 0.75} ${hy - hr * 0.6} ${cx - rx * 0.9} ${hy - hr * 0.35} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { shadeX: cx + rx * 0.45 });
+    line(`M${cx - rx * 0.6} ${hy - hr * 0.95}Q${cx - rx * 0.1} ${hy - hr * 0.8} ${cx + rx * 0.35} ${hy - hr * 0.45}M${cx - rx * 0.2} ${hy - hr * 1.08}Q${cx + rx * 0.3} ${hy - hr * 0.9} ${cx + rx * 0.6} ${hy - hr * 0.3}`, 0.9, hairD);
   } else if (st === 'Frisés') {
     for (let a = 195; a <= 345; a += 15) { const t = (a * Math.PI) / 180; sh(ell(cx + Math.cos(t) * rx * 0.95, hy - hr * 0.15 + Math.sin(t) * hr * 0.95, hr * 0.24), hair, { sw: 0.9 }); }
   } else if (st === 'Dégarni' && !baby) {
     for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.92} ${hy - hr * 0.55}Q${cx + sg * (rx + 3)} ${hy - hr * 0.1} ${cx + sg * (rx + 1)} ${hy + hr * 0.25}Q${cx + sg * rx * 0.8} ${hy} ${cx + sg * rx * 0.92} ${hy - hr * 0.55}Z`, hair, { sw: 1 });
     line(`M${cx - hr * 0.3} ${hy - hr * 0.98}q${hr * 0.15} -3 ${hr * 0.3} 0M${cx + hr * 0.05} ${hy - hr * 1.0}q${hr * 0.15} -3 ${hr * 0.3} 0`, 1, hairD);
-  } else if (['Courts', 'Longs', 'Mi-longs', 'Tresses', 'Queue de cheval'].includes(st)) {
+  } else if (['Courts', 'Longs', 'Mi-longs', 'Tresses', 'Queue de cheval', 'Carré court', 'Ondulés', 'Natte', 'Couettes', 'Dreadlocks'].includes(st)) {
     const part = st !== 'Courts' || sex === 'f';
     sh(part
       ? `M${cx - rx - 1.5} ${hy + hr * 0.3}C${cx - rx - 3} ${hy - hr * 0.9} ${cx - rx * 0.3} ${hy - hr * 1.22} ${cx} ${hy - hr * 1.15}C${cx + rx * 0.3} ${hy - hr * 1.22} ${cx + rx + 3} ${hy - hr * 0.9} ${cx + rx + 1.5} ${hy + hr * 0.3}C${cx + rx * 0.7} ${hy - hr * 0.2} ${cx + hr * 0.25} ${hy - hr * 0.62} ${cx} ${hy - hr * 0.86}C${cx - hr * 0.25} ${hy - hr * 0.62} ${cx - rx * 0.7} ${hy - hr * 0.2} ${cx - rx - 1.5} ${hy + hr * 0.3}Z`
@@ -738,9 +825,15 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       hair, { shadeX: cx + rx * 0.45 });
     if (part) line(`M${cx - hr * 0.5} ${hy - hr * 0.9}Q${cx - hr * 0.2} ${hy - hr * 0.8} ${cx - hr * 0.05} ${hy - hr * 1.05}M${cx + hr * 0.5} ${hy - hr * 0.9}Q${cx + hr * 0.2} ${hy - hr * 0.8} ${cx + hr * 0.05} ${hy - hr * 1.05}`, 0.9, hairD);
     else line(`M${cx - hr * 0.4} ${hy - hr * 0.95}Q${cx - hr * 0.1} ${hy - hr * 0.75} ${cx + hr * 0.1} ${hy - hr * 0.5}M${cx + hr * 0.1} ${hy - hr * 1.05}Q${cx + hr * 0.4} ${hy - hr * 0.85} ${cx + hr * 0.55} ${hy - hr * 0.55}`, 0.9, hairD);
-    if (st === 'Longs' || st === 'Mi-longs') for (const sg of [-1, 1]) {
-      const X = (d) => cx + sg * d, end = st === 'Longs' ? shY + 10 : shY - 2;
-      sh(`M${X(rx * 0.8)} ${hy - hr * 0.3}C${X(rx + 3)} ${hy + hr * 0.4} ${X(rx + 3)} ${hy + hr * 1.1} ${X(rx + 1)} ${end}L${X(rx + 6.5)} ${end + 2}C${X(rx + 7.5)} ${hy + hr * 1.0} ${X(rx + 5)} ${hy + hr * 0.2} ${X(rx + 1.5)} ${hy - hr * 0.55}Z`, hair, { sw: 1.2 });
+    if (['Longs', 'Mi-longs', 'Ondulés', 'Carré court'].includes(st)) for (const sg of [-1, 1]) {
+      const X = (d) => cx + sg * d, end = { Longs: shY + 10, Ondulés: shY + 12, 'Carré court': hy + hr * 0.98 }[st] ?? shY - 2;
+      sh(`M${X(rx * 0.8)} ${hy - hr * 0.3}C${X(rx + 3)} ${hy + hr * 0.4} ${X(rx + 3)} ${hy + hr * 1.1} ${X(rx + 1)} ${end}L${X(rx + 6.5)} ${end + 2}C${X(rx + 7.5)} ${hy + hr * 1.0} ${X(rx + 5)} ${hy + hr * 0.2} ${X(rx + 1.5)} ${hy - hr * 0.55}Z`, hair, { sw: 1.2, mask: false, op: 1 });
+    }
+    if (st === 'Ondulés') for (const sg of [-1, 1]) for (const dx of [2, 6.5]) { const y0 = hy + hr * 0.15, L = shY + 12 - y0, d = `M${cx + sg * (rx + dx)} ${y0}q${sg * 5} ${L / 6} 0 ${L / 3}t0 ${L / 3}t0 ${L / 3}`; line(d, 5.4); line(d, 3.6, hair); }
+    if (st === 'Dreadlocks') for (const sg of [-1, 1]) for (const dx of [0.62, 0.92]) { const d = `M${cx + sg * rx * dx} ${hy - hr * 0.55}C${cx + sg * (rx * dx + 2)} ${hy} ${cx + sg * (rx * dx + 3)} ${hy + hr * 0.4} ${cx + sg * (rx * dx + 4)} ${hy + hr * (dx > 0.8 ? 1.0 : 0.25)}`; line(d, 5.6); line(d, 3.8, hair); }
+    if (st === 'Natte') {
+      for (let i = 0; i < 8; i++) { const t = i / 7; sh(rell(cx + rx * (1.04 + 0.06 * Math.sin(t * 3)), hy + hr * 0.75 + t * (shY + hr * 1.3 - hy - hr * 0.75), hr * 0.2, hr * 0.15, 70), hair, { sw: 1 }); }
+      sh(ell(cx + rx * 1.06, shY + hr * 1.45, 2.6), top, { sw: 0.9 });
     }
   } else if (st === 'Bouclés') {
     for (const t of [-1, -0.33, 0.33, 1]) sh(ell(cx + t * hr * 0.5, hy - hr * 0.78, hr * 0.27), hair, { sw: 1.1 });
@@ -755,7 +848,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     line(`M${cx - hr * 0.45} ${hy - hr * 0.75}Q${cx - hr * 0.25} ${hy - hr * 0.9} ${cx - hr * 0.05} ${hy - hr * 0.92}`, 1.6, '#fffaf0', 0.7);
   }
 
-  if (r.fringe === 'Oui' && !baby && !['Chauve', 'Dégarni'].includes(st)) sh(`M${cx - rx * 0.88} ${hy - hr * 0.3}C${cx - rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.88} ${hy - hr * 0.3}Q${cx + rx * 0.6} ${hy - hr * 0.42} ${cx + rx * 0.35} ${hy - hr * 0.3}Q${cx + rx * 0.1} ${hy - hr * 0.44} ${cx - rx * 0.15} ${hy - hr * 0.3}Q${cx - rx * 0.45} ${hy - hr * 0.44} ${cx - rx * 0.88} ${hy - hr * 0.3}Z`, hair, { sw: 1.1, shadeX: cx + rx * 0.4 });
+  if (r.fringe === 'Oui' && !baby && !['Chauve', 'Dégarni', 'Dreadlocks', 'En brosse'].includes(st)) sh(`M${cx - rx * 0.88} ${hy - hr * 0.3}C${cx - rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.88} ${hy - hr * 0.3}Q${cx + rx * 0.6} ${hy - hr * 0.42} ${cx + rx * 0.35} ${hy - hr * 0.3}Q${cx + rx * 0.1} ${hy - hr * 0.44} ${cx - rx * 0.15} ${hy - hr * 0.3}Q${cx - rx * 0.45} ${hy - hr * 0.44} ${cx - rx * 0.88} ${hy - hr * 0.3}Z`, hair, { sw: 1.1, shadeX: cx + rx * 0.4 });
 
   // ---- accessoires ----
   const acc = r.accessory;
@@ -1129,7 +1222,8 @@ function photoBlock(p) {
 const HEADY = { bebe: 42, enfant: 32, ado: 6, adulte: 0, senior: 0 }; // cadrage de l'aperçu sur la tête selon l'âge
 function visChip(p, q, o, v) {
   const cat = catAt(p, todayStr()) || 'adulte', face = q.sec === 'Visage', y0 = (HEADY[cat] ?? 0) + (face ? 10 : 0); // visage : cadrage serré sur la tête
-  const svg = `<svg viewBox="${face ? '80 ' + y0 + ' 80 70' : '62 ' + y0 + ' 116 100'}" aria-hidden="true">${personBody({ ...p, a: { ...p.a, [q.id]: o } }, cat, 'v' + figId++ + '-', '#5a432b', '#f4e8c8')}</svg>`;
+  const box = face ? `80 ${y0} 80 70` : { topkind: `68 ${y0 + 40} 104 90`, outfit: `20 ${y0 + 28} 200 174`, shoes: '78 168 84 40' }[q.id] || `62 ${y0} 116 100`;
+  const svg = `<svg viewBox="${box}" aria-hidden="true">${personBody({ ...p, a: { ...p.a, [q.id]: o } }, cat, 'v' + figId++ + '-', '#5a432b', '#f4e8c8')}</svg>`;
   return `<button type="button" class="vchip" data-pq="${q.id}" data-v="${esc(o)}" aria-pressed="${v === o}"><span>${svg}</span>${o}</button>`;
 }
 function avatarForm(p) {
@@ -1149,6 +1243,7 @@ function randomLook(p) {
     p.a[k] = ['glasses', 'beard', 'mark', 'accessory', 'jewel', 'fringe'].includes(k) && Math.random() < 0.6 ? opts[0] : pick(opts);
   }
   if (sexOf(p) === 'f') p.a.beard = 'Non';
+  if (sexOf(p) === 'm') { if (['Jupe', 'Jupe longue', 'Robe', 'Robe longue'].includes(p.a.outfit)) p.a.outfit = pick(['Pantalon', 'Jean', 'Jogging', 'Short']); if (p.a.shoes === 'Escarpins') p.a.shoes = 'Baskets'; if (['Couettes', 'Natte'].includes(p.a.hairstyle)) p.a.hairstyle = 'Courts'; }
 }
 
 function peopleStepHTML() {
