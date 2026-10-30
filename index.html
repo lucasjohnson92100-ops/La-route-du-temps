@@ -529,12 +529,12 @@ function personDesc(p, date) {
   const hair = r.hairstyle === 'Chauve' ? 'chauve' : hairFr(r.hairstyle, plur(low(HAIRC[r.haircolor][0]))) + (r.fringe === 'Oui' ? ' avec frange' : '');
   const dress = r.outfit.startsWith('Robe'), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
   const fr = [whoWord(p, cat, 0), r.height !== 'Moyenne' && !baby && `${low(r.height)} taille`, `silhouette ${low(r.build)}`, `peau ${SKIN_WORDS[r.skin][0]}`, r.face !== 'Ovale' && `visage ${low(r.face)}`,
-    `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
+    `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
     r.mark !== 'Aucun' && low(r.mark), !baby && (dress ? wear(r.outfit, 'top') : wear(r.topkind, 'top')), !baby && !dress && wear(r.outfit, 'bottom'), !baby && wear(r.shoes, 'shoecolor'),
     baby && `grenouillère ${col('top')}`, r.accessory !== 'Aucun' && low(r.accessory), r.jewel !== 'Aucun' && low(r.jewel), p.a.notes].filter(Boolean).join(', ');
   const enl = [`${name}${p.a.link ? ' (' + p.a.link + ')' : ''}: a ${whoWord(p, cat, 1)}`, r.height !== 'Moyenne' && !baby && en(r.height), `${en(r.build)} build`, `${SKIN_WORDS[r.skin][1]} skin`, r.face !== 'Ovale' && `${en(r.face)} face`,
     `${EYES[r.eyes][2]} eyes`, r.brows !== 'Moyens' && `${en(r.brows)} eyebrows`, r.hairstyle === 'Chauve' ? 'bald' : hairEn(r.hairstyle, en(r.haircolor)) + (r.fringe === 'Oui' ? ' with a fringe' : ''),
-    r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
+    r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
     baby ? `${colEn('top')} onesie` : dress ? `${colEn('top')} ${en(r.outfit)}` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
     r.accessory !== 'Aucun' && en(r.accessory), r.jewel !== 'Aucun' && en(r.jewel), p.a.notes].filter(Boolean).join(', ');
   return { name, fr, en: enl };
@@ -747,7 +747,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   if (r.mark === 'Grain de beauté') dot(cx + hr * 0.42, hy + hr * 0.5, 1.2, ink);
   if (r.mark === 'Fossettes') line(`M${cx - hr * 0.36} ${hy + hr * 0.56}q-1.6 1.6 0 3.2M${cx + hr * 0.36} ${hy + hr * 0.56}q1.6 1.6 0 3.2`, 0.8);
   // barbe : une seule forme qui suit la mâchoire et laisse la bouche visible, moustache par-dessus, quelques poils dessinés
-  const grown = adult || cat === 'ado', bd = grown ? r.beard : 'Non';
+  const grown = adult || cat === 'ado', bd = grown && sex !== 'f' ? r.beard : 'Non'; // pas de barbe pour une femme (question masquée)
   const jaw = (inX, inY, outY, top = -0.02) => {
     const side = (sg) => `${cx + sg * rx * 0.99} ${hy + hr * top}`, mid = hy + hr * (0.55 + outY * 0.2);
     return `M${side(-1)}C${cx - rx * 1.03} ${mid} ${cx - rx * 0.6} ${hy + hr * outY} ${cx} ${hy + hr * outY}C${cx + rx * 0.6} ${hy + hr * outY} ${cx + rx * 1.03} ${mid} ${side(1)}`
@@ -1231,7 +1231,7 @@ function avatarForm(p) {
   const val = (q) => (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? p.a[q.id] || '' : r[q.id]);
   const next = PSECS[PSECS.indexOf(tab) + 1];
   return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
-    + PQ.filter((q) => q.sec === tab).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
+    + PQ.filter((q) => q.sec === tab && !(q.id === 'beard' && sexOf(p) === 'f')).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
     + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
 }
 // tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
