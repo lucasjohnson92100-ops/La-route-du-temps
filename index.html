@@ -427,8 +427,10 @@ function elemDetails(e, poster) {
       const v = x.a[q.id]; if (!v) continue;
       if (x.k === 'sign' && q.id === 'text') { signs.push(v); if (poster) { pe.push('leave the sign blank, with no lettering at all'); pf.push(`${q.label.toLowerCase()} : ${v}`); continue; } }
       pf.push(`${q.label.toLowerCase()} : ${q.type === 'color' ? COLORS[v][0].toLowerCase() : v}`);
-      pe.push(`${q.en}: ${q.type === 'color' ? COLORS[v][2] : q.tr?.[v] || v}`);
+      // tableau entier : une planche blanche ou crème se confondrait avec les étiquettes vierges, que le code repère par leur papier crème
+      pe.push(`${q.en}: ${q.type === 'color' ? (poster && x.k === 'sign' && ['blanc', 'creme'].includes(v) ? 'sand yellow' : COLORS[v][2]) : q.tr?.[v] || v}`);
     }
+    if (poster && x.k === 'sign') pe.push('the board is a plain flat rectangle seen straight from the front, upright on two posts, with a thin ink border and one solid flat colour, never cream or white');
     if (x.k === 'monument' && x.a.city && !x.a.landmark) pe.push(`Landmark: the most iconic historic monument of ${x.a.city}, the one that stands as the symbol of the city`);
     lines.push([E.label, pf.join(' ; ') || "à la discrétion de l'illustrateur"]);
     en.push(`${E.en}${pe.length ? ' (' + pe.join('; ') + ')' : ''}`);
@@ -565,7 +567,7 @@ function tableauSpec(s) {
   ].filter(Boolean).join('\n\n');
   const titre = (s.title || OCC[s.occ].title.replace('{n}', s.names.trim())).trim();
   return { format: s.format, aspect, style: dk, prompt,
-    panneaux: evs.flatMap((e) => elemDetails(e).signs.map((t) => ({ souvenir: e.title.trim(), texte: t }))), // noms à poser sur les panneaux laissés vierges
+    panneaux: evs.flatMap((e, i) => elemDetails(e).signs.map((t) => ({ index: i, souvenir: e.title.trim(), texte: t }))), // noms à poser sur les panneaux laissés vierges (index = rang du souvenir, de 0)
     textes: { titre, sous_titre: s.start && s.end ? `${fmt(s.start)} – ${fmt(s.end)}` : '', souvenirs: evs.map((e) => ({ date: fmt(e.date), titre: e.title.trim() })) } };
 }
 

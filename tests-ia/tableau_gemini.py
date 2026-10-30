@@ -15,7 +15,7 @@ if arg.endswith(".json"):
     spec = json.load(open(arg, encoding="utf-8"))
     nom, prompt, aspect = os.path.basename(arg)[:-5], spec["prompt"], spec.get("aspect", "3:4")
     textes = f"{OUT}{nom}-textes.json"
-    json.dump(spec["textes"], open(textes, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump({**spec["textes"], "panneaux": spec.get("panneaux", [])}, open(textes, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 else:
     nom, aspect, textes = arg, "3:4", f"tests-ia/prompts/{arg}.json"
     md = open(f"tests-ia/prompts/{nom}.md", encoding="utf-8").read()
