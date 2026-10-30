@@ -48,3 +48,5 @@ Test local : `python3 -m http.server 8000`, puis http://localhost:8000/ (créate
 - En artefact claude.ai : les réponses vont dans la base de l'artefact (`precommandes/<id de la personne>`), et un tableau des résultats n'est visible que par le propriétaire. Seules les personnes de l'organisation peuvent y écrire : pour le public, utiliser la version Netlify.
 - Les affiches de la page viennent de `assets/`, régénérés par `export_posters.js` (`NODE_PATH=$(npm root -g) node export_posters.js`) après un changement du dessin.
 - `python3 build_artifact.py precommande.html` fabrique la version artefact dans `.artifact/`.
+
+Planches en noir et blanc, trait fin : `planches/planche-vignettes.png`, `planche-personnages.png`, `planche-coiffures-barbes.png` et `planche-tenues.png` (3000 × 4000 px, 30 × 40 cm à 250 dpi). Elles sont rendues par le moteur de dessin du site (aucune IA) avec un filtre qui ne garde que le trait noir et l'amincit ; `NODE_PATH=$(npm root -g) node planches/rendre_planches.js [rayon]` les régénère, et elles suivent donc toute nouvelle vignette ou option d'avatar ajoutée au code.
