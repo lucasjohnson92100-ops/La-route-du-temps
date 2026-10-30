@@ -61,6 +61,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .q label{font-size:.88rem;margin:12px 0 5px}
 .sws{display:flex;gap:8px;flex-wrap:wrap}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .brief{margin-top:14px;font-size:.9rem;border-top:1px solid var(--line);padding-top:10px}.brief ul{margin:6px 0;padding-left:18px}.brief summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+.elems{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.elems h4{margin:0 0 4px}.elem{border:1px solid var(--line);border-radius:12px;padding:8px 12px 4px;margin:8px 0;background:var(--card)}.elh{display:flex;justify-content:space-between;align-items:center}.mini{margin:10px 0 4px;font-size:.78rem;color:var(--muted)}
 .brief pre{white-space:pre-wrap;font:.76rem/1.45 ui-monospace,monospace;background:var(--card);padding:8px;border-radius:8px;border:1px solid var(--line);margin:6px 0 0}
 .meter{height:4px;background:var(--line);border-radius:4px;margin:6px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
 .pcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(154,91,60,.04)}
@@ -357,6 +358,84 @@ const SPECIFIC = {
     { id: 'schoolname', label: "Nom de l'école ou de la ville", type: 'text', ph: 'École Jules Ferry', en: 'School name' },
     color('building', 'Couleur du bâtiment', ['rose', 'creme', 'bleu', 'gris'], '#d49a7f', 'Building color')] },
 };
+// Éléments du décor qu'on peut ajouter à un souvenir (panneau avec un nom, monument, météo…). Chaque élément pose ses propres questions ;
+// `tr` donne la traduction anglaise de chaque choix pour le prompt. Ils sont ajoutés dans e.els = [{ k, a: { réponses } }].
+const tx = (id, label, ph, en) => ({ id, label, type: 'text', ph, en });
+const co = (id, label, en) => ({ id, label, type: 'color', colors: ['rose', 'rouge', 'bleu', 'vert', 'jaune', 'violet', 'marron', 'noir', 'gris', 'blanc', 'creme'], en });
+const ch = (id, label, en, pairs) => ({ id, label, type: 'choice', options: pairs.map((p) => p[0]), tr: Object.fromEntries(pairs), en });
+const MAX_ELEMS = 4;
+const ELEMS = {
+  sign: { label: 'Panneau avec un nom', en: 'a sign', q: [
+    tx('text', 'Nom écrit sur le panneau', 'Lisbonne', 'Name written on the sign'),
+    ch('kind', 'Type de panneau', 'Sign type', [['Entrée de ville', 'a roadside town-entrance sign'], ['Panneau en bois', 'a wooden signpost'], ['Gare', 'a railway station name board'], ['Plaque de rue', 'a street name plate'], ['Enseigne', 'a shop sign'], ['Écriteau fait main', 'a hand-painted board']]),
+    co('color', 'Couleur du panneau', 'Sign color'),
+    ch('spot', 'Où se trouve-t-il ?', 'Position', [['Au premier plan', 'in the foreground'], ['À côté des personnages', 'right beside the people'], ['Au bord de la route', 'at the roadside'], ['Au loin', 'in the distance']]),
+    ch('with', 'Les personnages…', 'People and the sign', [['Posent à côté', 'pose next to it'], ['Le montrent du doigt', 'point at it'], ['Passent sans le regarder', 'walk past it']])] },
+  monument: { label: 'Ville et monument symbole', en: 'a recognisable city view', q: [
+    tx('city', 'Ville', 'Lisbonne', 'City'),
+    tx('landmark', 'Monument ou lieu qui en est le symbole', 'Tour de Belém (vide : le plus emblématique de la ville)', 'Landmark'),
+    ch('arch', "Architecture autour", 'Architecture', [['Maisons colorées et toits de tuiles', 'colourful houses with tiled roofs'], ['Pierre et ardoise', 'old stone buildings with slate roofs'], ['Immeubles haussmanniens', 'cream Haussmann-style buildings with iron balconies'], ['Maisons à colombages', 'half-timbered houses'], ['Gratte-ciel', 'skyscrapers'], ['Village de montagne', 'a mountain village with wooden chalets'], ['Blanc et bleu méditerranéen', 'whitewashed Mediterranean houses with blue doors'], ['Moderne et verre', 'modern glass architecture']]),
+    ch('place', 'Place du monument', 'Landmark placement', [['Grand, au centre de la scène', 'large, the centrepiece of the scene'], ['Au fond, derrière les personnages', 'in the background behind the people'], ['Vu de loin, sur une colline', 'seen from afar on a hill']]),
+    ch('light', 'Lumière', 'Lighting', [['Plein jour', 'in bright daylight'], ['Coucher de soleil', 'at sunset'], ['Nuit illuminée', 'at night, lit up'], ['Brume matinale', 'in morning mist']])] },
+  sky: { label: 'Ciel et météo', en: 'sky and weather', q: [
+    ch('weather', 'Météo', 'Weather', [['Grand soleil', 'bright sun'], ['Quelques nuages', 'a few clouds'], ['Pluie', 'rain with umbrellas'], ['Neige', 'falling snow'], ['Brume', 'soft mist'], ['Arc-en-ciel', 'a rainbow'], ['Orage au loin', 'a distant storm']]),
+    ch('moment', 'Moment de la journée', 'Time of day', [['Aube', 'dawn'], ['Matin', 'morning'], ['Midi', 'midday'], ['Coucher de soleil', 'sunset'], ['Nuit étoilée', 'starry night']]),
+    ch('season', 'Saison', 'Season', [['Printemps', 'spring'], ['Été', 'summer'], ['Automne', 'autumn'], ['Hiver', 'winter']])] },
+  landscape: { label: 'Paysage', en: 'a landscape', q: [
+    ch('kind', 'Type de paysage', 'Landscape', [['Mer et plage', 'sea and beach'], ['Montagne', 'mountains'], ['Campagne', 'countryside'], ['Forêt', 'forest'], ['Lac', 'a lake'], ['Désert', 'desert dunes'], ['Vignes', 'vineyards'], ['Champs de fleurs', 'flower fields'], ['Rue de ville', 'a city street']]),
+    tx('features', "Ce qu'on y voit", 'Des falaises, un phare, des mouettes', 'What is in it'),
+    co('dominant', 'Couleur dominante', 'Dominant colour')] },
+  vehicle: { label: 'Véhicule', en: 'a vehicle', q: [
+    ch('kind', 'Quel véhicule ?', 'Vehicle', [['Voiture ancienne', 'a vintage car'], ['Vélo', 'bicycles'], ['Train', 'a steam train'], ['Avion', 'a small propeller plane'], ['Bateau', 'a boat'], ['Moto', 'a motorbike'], ['Scooter', 'a Vespa scooter'], ['Camping-car', 'a camper van'], ['Montgolfière', 'a hot-air balloon']]),
+    co('color', 'Couleur', 'Colour'), tx('detail', 'Un détail', 'Un autocollant de fleur sur le capot', 'Detail')] },
+  meal: { label: 'Repas ou table', en: 'a meal', q: [
+    ch('kind', 'Quel repas ?', 'Meal', [['Pique-nique', 'a picnic on the grass'], ['Dîner aux chandelles', 'a candlelit dinner'], ['Repas de famille', 'a long family table'], ['Apéritif', 'an aperitif with drinks'], ['Petit-déjeuner', 'a breakfast'], ['Terrasse de café', 'a café terrace'], ['Barbecue', 'a barbecue']]),
+    tx('dishes', 'Plat ou boisson', 'Pizza et spritz', 'Food and drinks'),
+    ch('decor', 'Décor de la table', 'Table decoration', [['Nappe à carreaux', 'a gingham tablecloth'], ['Bougies', 'candles'], ['Guirlandes lumineuses', 'fairy lights above'], ['Fleurs sur la table', 'flowers on the table'], ['Vaisselle dépareillée', 'mismatched crockery']])] },
+  gift: { label: 'Cadeau ou objet symbolique', en: 'a gift or symbolic object', q: [
+    tx('object', 'Quel objet ?', 'Une bague dans un écrin', 'Object'),
+    co('color', "Couleur de l'emballage", 'Wrapping colour'),
+    ch('wrap', 'Emballage', 'Wrapping', [['Papier kraft et ficelle', 'kraft paper and string'], ['Ruban', 'a big ribbon'], ['Boîte', 'a box'], ['Sans emballage', 'unwrapped']]),
+    tx('from', 'Offert par qui ?', 'Mamie', 'Given by')] },
+  party: { label: 'Fête et décoration', en: 'festive decoration', q: [
+    ch('kind', 'Décoration', 'Decoration', [['Guirlandes lumineuses', 'strings of fairy lights'], ['Ballons', 'balloons'], ['Confettis', 'confetti'], ["Feux d'artifice", 'fireworks'], ['Bougies', 'candles'], ['Lanternes', 'paper lanterns'], ['Banderole sans texte', 'a blank bunting banner']]),
+    co('color', 'Couleur principale', 'Main colour'), tx('detail', 'Un détail', 'Un chapeau pointu pour chaque invité', 'Detail')] },
+  animal: { label: 'Animal', en: 'an animal', q: [
+    ch('species', 'Animal', 'Animal', [['Chien', 'a dog'], ['Chat', 'a cat'], ['Lapin', 'a rabbit'], ['Cheval', 'a horse'], ['Oiseau', 'a bird'], ['Poisson', 'a goldfish'], ['Autre', 'a pet']]),
+    tx('name', 'Nom', 'Moka', 'Name'), co('coat', 'Couleur du pelage', 'Coat colour'),
+    ch('doing', 'Que fait-il ?', 'Doing', [['Dort', 'sleeping'], ['Joue', 'playing'], ['Court', 'running'], ['Regarde les personnages', 'looking at the people'], ['Dans les bras', 'held in someone’s arms']])] },
+  flowers: { label: 'Fleurs et plantes', en: 'flowers and plants', q: [
+    tx('kind', 'Lesquelles ?', 'Pivoines, lavande', 'Which'),
+    ch('where', 'Comment ?', 'Arrangement', [['Bouquet tenu à la main', 'a bouquet held in hand'], ['Dans un vase', 'in a vase'], ['Au bord du chemin', 'along the path'], ['Couronne de fleurs', 'a flower crown'], ['Arbre en fleurs', 'a blossoming tree']]),
+    co('color', 'Couleur', 'Colour')] },
+  place: { label: 'Bâtiment ou lieu', en: 'a place', q: [
+    ch('kind', 'Quel lieu ?', 'Place', [['Café', 'a café'], ['Restaurant', 'a restaurant'], ['Hôtel', 'a hotel'], ['Gare', 'a railway station'], ['Aéroport', 'an airport'], ['Marché', 'a market'], ['Librairie', 'a bookshop'], ['Jardin public', 'a public garden'], ['Chalet', 'a mountain chalet']]),
+    tx('name', 'Son nom', 'Le Petit Bistrot', 'Name'),
+    ch('mood', 'Ambiance', 'Mood', [['Animée', 'lively and busy'], ['Calme', 'quiet and calm'], ['Intime', 'intimate and cosy']])] },
+};
+// Éléments proposés en premier selon le dessin du souvenir.
+const ELEM_SUG = { ship: ['sign', 'monument', 'landscape', 'vehicle', 'sky', 'meal'], chapel: ['flowers', 'party', 'gift', 'sky', 'meal'], cradle: ['gift', 'flowers', 'animal'], steps: ['flowers', 'animal', 'gift'],
+  heart: ['place', 'meal', 'flowers', 'gift', 'sky'], house: ['place', 'flowers', 'animal', 'gift', 'meal'], cake: ['party', 'gift', 'meal', 'animal'], cap: ['place', 'gift', 'party', 'sign'],
+  music: ['party', 'place', 'sky', 'sign'], school: ['place', 'sign', 'gift', 'animal'], puppy: ['animal', 'landscape', 'flowers', 'place'] };
+// Détails d'un élément pour le brief (français) et le prompt (anglais). poster = prompt du tableau entier : un panneau y reste vierge.
+function elemDetails(e, poster) {
+  const lines = [], en = [], signs = [];
+  for (const x of e.els || []) {
+    const E = ELEMS[x.k]; if (!E) continue;
+    const pf = [], pe = [];
+    for (const q of E.q) {
+      const v = x.a[q.id]; if (!v) continue;
+      if (x.k === 'sign' && q.id === 'text') { signs.push(v); if (poster) { pe.push('leave the sign blank, with no lettering at all'); pf.push(`${q.label.toLowerCase()} : ${v}`); continue; } }
+      pf.push(`${q.label.toLowerCase()} : ${q.type === 'color' ? COLORS[v][0].toLowerCase() : v}`);
+      pe.push(`${q.en}: ${q.type === 'color' ? COLORS[v][2] : q.tr?.[v] || v}`);
+    }
+    if (x.k === 'monument' && x.a.city && !x.a.landmark) pe.push(`Landmark: the most iconic historic monument of ${x.a.city}, the one that stands as the symbol of the city`);
+    lines.push([E.label, pf.join(' ; ') || "à la discrétion de l'illustrateur"]);
+    en.push(`${E.en}${pe.length ? ' (' + pe.join('; ') + ')' : ''}`);
+  }
+  return { lines, en, signs };
+}
+const detailsLabel = (e) => `${answeredCount(e)} / ${totalQ(e)} détails${(e.els || []).length ? ` · ${e.els.length} élément${e.els.length > 1 ? 's' : ''}` : ''}`;
 // Styles de dessin proposés au client : nom, description, consigne pour l'illustrateur ou le modèle d'images.
 // Les mêmes consignes servent aux tests de tests-ia/generer_styles.py.
 const DRAW = {
@@ -437,7 +516,10 @@ function brief(e) {
   if (ppl.length) lines.unshift(['Personnages', ppl.map((d) => `${d.name} (${d.fr})`).join(' ; ')]);
   const D = DRAW[drawOf(S)];
   lines.unshift(['Style de dessin', D.label]);
-  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as ' + D.people + ': ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''} ${D.prompt}`;
+  const el = elemDetails(e);
+  lines.push(...el.lines);
+  const exc = el.signs.length ? ` Exception to the no-text rule: ${el.signs.length > 1 ? 'the signs read' : 'the sign reads'} ${el.signs.map((t) => `"${t}"`).join(' and ')}, neatly lettered, and that is the only text in the picture.` : '';
+  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as ' + D.people + ': ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Scene elements to add around them: ' + el.en.join('; ') + '.' : ''} ${D.prompt}${exc}`;
   return { lines, prompt };
 }
 
@@ -470,7 +552,7 @@ function tableauSpec(s) {
   const scene = (e, i) => {
     const k = vigKey(e.icon), d = new Date(e.date + 'T12:00'), ppl = eventPeople(e).map((p) => { const c = catAt(p, e.date) || 'adulte', a = ['bebe', 'enfant', 'ado'].includes(c) ? ageEn(p, e.date) : ''; return `${p.a.name || 'someone'} (${a ? a + ' ' : ''}${whoWord(p, c, 1)})`; });
     return `${i + 1}. ${MONTHS_EN[d.getMonth()]} ${d.getFullYear()}, the memory called ${e.title.trim()} (do not write it): a small scene of this moment; elements that can help, keep only those that fit: ${SPECIFIC[k].base}.`
-      + (ppl.length ? ` People in the scene: ${ppl.join(', ')}.` : ' No people in this scene.') + (eventDetails(e).en.length ? ` Details: ${eventDetails(e).en.join('; ')}.` : '');
+      + (ppl.length ? ` People in the scene: ${ppl.join(', ')}.` : ' No people in this scene.') + (eventDetails(e).en.length ? ` Details: ${eventDetails(e).en.join('; ')}.` : '') + (elemDetails(e, true).en.length ? ` Scene elements: ${elemDetails(e, true).en.join('; ')}.` : '');
   };
   const sea = evs.some((e) => vigKey(e.icon) === 'ship');
   const prompt = [
@@ -483,6 +565,7 @@ function tableauSpec(s) {
   ].filter(Boolean).join('\n\n');
   const titre = (s.title || OCC[s.occ].title.replace('{n}', s.names.trim())).trim();
   return { format: s.format, aspect, style: dk, prompt,
+    panneaux: evs.flatMap((e) => elemDetails(e).signs.map((t) => ({ souvenir: e.title.trim(), texte: t }))), // noms à poser sur les panneaux laissés vierges
     textes: { titre, sous_titre: s.start && s.end ? `${fmt(s.start)} – ${fmt(s.end)}` : '', souvenirs: evs.map((e) => ({ date: fmt(e.date), titre: e.title.trim() })) } };
 }
 
@@ -943,7 +1026,9 @@ const SAMPLE = () => {
   return { ...blank(), people: [lea, maman, papa], step: 5, maxStep: 6, occ: 'naissance', names: 'Léa', title: 'La première aventure de Léa', start: '2025-03-12', end: '2026-03-12',
     events: [ev('2025-04-20', 'Premier sourire', 'cradle', { blanket: 'bleu', toy: 'Un lapin gris nommé Bunny', time: 'Nuit', pose: 'Dans les bras' }, [lea, maman]),
       ev('2025-06-08', 'Baptême', 'chapel', { venue: 'Église', roof: 'bleu', pose: 'Debout' }, [lea, maman, papa]),
-      ev('2025-07-14', 'Premier voyage', 'ship', { dest: 'Lisbonne', mode: 'Bateau', sails: 'rouge' }, [lea, papa]),
+      { ...ev('2025-07-14', 'Premier voyage', 'ship', { dest: 'Lisbonne', mode: 'Bateau', sails: 'rouge' }, [lea, papa]), els: [
+        { k: 'sign', a: { text: 'Lisbonne', kind: 'Entrée de ville', spot: 'À côté des personnages', with: 'Posent à côté' } },
+        { k: 'monument', a: { city: 'Lisbonne', landmark: 'Tour de Belém', arch: 'Maisons colorées et toits de tuiles', place: 'Au fond, derrière les personnages', light: 'Coucher de soleil' } }] },
       ev('2025-11-08', 'Rencontre avec Moka', 'puppy', { name: 'Moka', species: 'Chien', coat: 'marron', trait: "Une tache blanche sur l'oreille", where: 'Chez le voisin' }, [lea], true),
       ev('2025-12-25', 'Premier Noël', 'house', { wall: 'jaune', garden: 'Un sapin dans le jardin', pose: 'Debout' }, [lea, maman, papa]),
       ev('2026-02-14', 'Premiers pas', 'steps', { toycolor: 'rose', ground: 'Parquet' }, [lea, maman])] };
@@ -1409,7 +1494,15 @@ function detailHTML(e) {
       <p class="hint">Trois personnages au maximum par souvenir. Ils sont dessinés à l'âge qu'ils avaient ce jour-là.</p></div>`
     : '<p class="hint">Ajoutez des personnages à l\'étape précédente pour les faire apparaître dans vos souvenirs.</p>';
   return `<p class="hint">Plus vous précisez, plus le dessin vous ressemblera. Tout est facultatif.</p>${who}${allQ(k).map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, a[q.id] || '', 'q')}</div>`).join('')}
-    ${briefHTML(e)}`;
+    ${elemsHTML(e)}${briefHTML(e)}`;
+}
+// Éléments du décor : cartes de questions déjà ajoutées, puis boutons pour en ajouter (suggestions pour ce souvenir d'abord).
+function elemsHTML(e) {
+  const els = e.els || [], used = new Set(els.map((x) => x.k)), sug = ELEM_SUG[vigKey(e.icon)] || [], rest = Object.keys(ELEMS).filter((k) => !sug.includes(k));
+  const chip = (k) => `<button type="button" class="chip" data-addel="${k}" ${used.has(k) || els.length >= MAX_ELEMS ? 'disabled' : ''}>+ ${ELEMS[k].label}</button>`;
+  return `<div class="elems"><h4>Éléments du décor</h4><p class="hint">Ce que vous voulez voir autour de la scène : un panneau avec le nom de la ville, son monument, la météo… Chaque élément pose ses propres questions (${MAX_ELEMS} au maximum).</p>
+    ${els.map((x, i) => `<div class="elem" data-xi="${i}"><div class="elh"><b>${ELEMS[x.k].label}</b><button type="button" class="x" data-delel="${i}" aria-label="Retirer : ${esc(ELEMS[x.k].label)}">×</button></div>${ELEMS[x.k].q.map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, x.a[q.id] || '', 'x').replace(/data-x=/g, `data-xi="${i}" data-x=`)}</div>`).join('')}</div>`).join('')}
+    ${sug.length ? `<p class="mini">Suggérés pour ce souvenir</p><div class="chips">${sug.map(chip).join('')}</div>` : ''}<p class="mini">${sug.length ? 'Autres éléments' : 'Ajouter un élément'}</p><div class="chips">${rest.map(chip).join('')}</div></div>`;
 }
 
 function renderEvents() {
@@ -1417,7 +1510,7 @@ function renderEvents() {
   $('#evs').innerHTML = S.events.map((e, i) => `<div class="evw" data-i="${i}"><div class="ev ${e.date && (e.date < S.start || e.date > S.end) ? 'bad' : ''}" data-i="${i}"><span class="ei">${thumb(e)}</span>
     <input type="date" data-k="date" min="${S.start}" max="${S.end}" value="${e.date}" aria-label="Date"><input data-k="title" value="${esc(e.title)}" maxlength="40" placeholder="Titre" aria-label="Titre">
     <select data-k="icon" aria-label="Dessin">${opts(e.icon)}</select><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
-    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer' : 'Personnaliser le dessin'} · ${answeredCount(e)} / ${totalQ(e)} détails</button>
+    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer' : 'Personnaliser le dessin'} · ${detailsLabel(e)}</button>
     ${e.open ? `<div class="detail">${detailHTML(e)}</div>` : ''}</div>`).join('');
   const full = S.events.length >= maxEvents(S);
   const done = S.events.reduce((t, e) => t + answeredCount(e), 0), tot = S.events.reduce((t, e) => t + totalQ(e), 0);
@@ -1472,7 +1565,7 @@ function wire() {
       ansOf(e)[f.dataset.q] = f.value;
       w.querySelector('[data-brief]').outerHTML = briefHTML(e);
       animateMeters();
-      w.querySelector('[data-more]').textContent = `Masquer · ${answeredCount(e)} / ${totalQ(e)} détails`;
+      w.querySelector('[data-more]').textContent = `Masquer · ${detailsLabel(e)}`;
       w.querySelector('.ei').innerHTML = thumb(e);
       update();
     }));
@@ -1481,6 +1574,11 @@ function wire() {
       a[id] = a[id] === b.dataset.v ? '' : b.dataset.v;
       renderEvents(); wire(); update();
     }));
+    // éléments du décor
+    w.querySelectorAll('[data-addel]').forEach((b) => (b.onclick = () => { (e.els ||= []).push({ k: b.dataset.addel, a: {} }); renderEvents(); wire(); update(); }));
+    w.querySelectorAll('[data-delel]').forEach((b) => (b.onclick = () => { e.els.splice(+b.dataset.delel, 1); renderEvents(); wire(); update(); }));
+    w.querySelectorAll('input[data-x]').forEach((f) => (f.oninput = () => { e.els[+f.dataset.xi].a[f.dataset.x] = f.value; w.querySelector('[data-brief]').outerHTML = briefHTML(e); animateMeters(); }));
+    w.querySelectorAll('button[data-x]').forEach((b) => (b.onclick = () => { const a = e.els[+b.dataset.xi].a, id = b.dataset.x; a[id] = a[id] === b.dataset.v ? '' : b.dataset.v; renderEvents(); wire(); update(); }));
   });
   on('#addPerson', 'click', () => { S.people.forEach((p) => (p.open = false)); S.people.push(newPerson()); renderJourney(); });
   j.querySelectorAll('.pcard').forEach((card) => {
