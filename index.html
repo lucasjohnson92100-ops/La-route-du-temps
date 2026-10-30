@@ -420,20 +420,70 @@ function recolor(e) {
   return out;
 }
 // Brief lisible (français) et texte transmis à l'illustrateur ou au modèle d'images.
-function brief(e) {
-  const k = vigKey(e.icon), lines = [], en = [];
-  for (const q of allQ(k)) {
+const POSE_EN = { Debout: 'standing', Assis: 'sitting', 'Dans les bras': 'one holding the other in their arms', 'Main dans la main': 'holding hands', 'Ils trinquent': 'raising their glasses in a toast', 'Ils dansent': 'dancing together' };
+function eventDetails(e) {
+  const lines = [], en = [];
+  for (const q of allQ(vigKey(e.icon))) {
     const v = ansOf(e)[q.id];
     if (!v) continue;
     lines.push([q.label, q.type === 'color' ? COLORS[v][0].toLowerCase() : v]);
-    en.push(`${q.en}: ${q.type === 'color' ? COLORS[v][2] : v}`);
+    en.push(`${q.en}: ${q.type === 'color' ? COLORS[v][2] : q.id === 'pose' ? POSE_EN[v] || v : v}`);
   }
+  return { lines, en };
+}
+function brief(e) {
+  const k = vigKey(e.icon), { lines, en } = eventDetails(e);
   const ppl = eventPeople(e).map((p) => personDesc(p, e.date));
   if (ppl.length) lines.unshift(['Personnages', ppl.map((d) => `${d.name} (${d.fr})`).join(' ; ')]);
   const D = DRAW[drawOf(S)];
   lines.unshift(['Style de dessin', D.label]);
   const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as ' + D.people + ': ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''} ${D.prompt}`;
   return { lines, prompt };
+}
+
+// ---- Tableau complet généré d'un seul tenant (voir tests-ia/tableau_gemini.py) ----
+// Les personnes viennent du créateur d'avatar (personDesc), les scènes des souvenirs, le style et le format des choix du client.
+// Le modèle ne dessine aucun texte : il laisse un cartouche et des étiquettes vides, que tests-ia/poser_textes.py remplit ensuite.
+const POSTER_STYLE = {
+  carte: 'soft antique map illustration, fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on warm parchment paper with softly aged edges',
+  trait: 'minimalist black and white line art: fine black ink lines only, no colour at all, no shading, lots of white space, on plain white paper',
+  aquarelle: 'loose luminous watercolor painting: soft wet-on-wet washes, visible paper grain, light pencil underdrawing, fresh pastel colours with luminous whites, on white watercolor paper',
+  bd: 'realistic European "ligne claire" comic illustration in full colour: clean confident black ink outlines, flat vivid colours with simple cel shading, realistic proportions, on a light cream background, no speech bubbles',
+  enfant: "children's picture book illustration: rounded cute shapes, coloured pencil and gouache texture, warm cheerful colours, gentle hatching, on a soft cream background",
+};
+const OCC_EN = { naissance: "a baby's first adventures", couple: "a couple's story", anniversaire: 'the story of a life, for a birthday', mariage: "a couple's road to their wedding day", autre: 'a personal journey' };
+const RATIOS = [['2:3', 2 / 3], ['3:4', 3 / 4], ['4:5', 4 / 5], ['9:16', 9 / 16]]; // formats acceptés par les modèles d'images
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function ageEn(p, date) {
+  if (!p.a.birth || !date) return '';
+  const b = new Date(p.a.birth + 'T12:00'), d = new Date(date + 'T12:00');
+  const m = (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth() - (d.getDate() < b.getDate() ? 1 : 0);
+  return m < 0 ? '' : m < 1 ? 'newborn' : m < 24 ? `${m}-month-old` : `${Math.floor(m / 12)}-year-old`;
+}
+function tableauSpec(s) {
+  const f = FORMATS[s.format], evs = shownEvents(s), dk = drawOf(s), D = DRAW[dk];
+  const aspect = RATIOS.reduce((a, r) => (Math.abs(r[1] - f.w / f.h) < Math.abs(a[1] - f.w / f.h) ? r : a))[0];
+  // chaque personne est décrite une fois, à la date de sa première apparition, avec tout ce qui vient du créateur d'avatar
+  const cast = [];
+  for (const e of evs) for (const p of eventPeople(e)) if (!cast.some((c) => c.p === p)) cast.push({ p, date: e.date });
+  const kids = cast.some(({ p }) => p.a.birth && evs.some((e) => catAt(p, e.date) !== catAt(p, evs[0].date)));
+  const scene = (e, i) => {
+    const k = vigKey(e.icon), d = new Date(e.date + 'T12:00'), ppl = eventPeople(e).map((p) => { const c = catAt(p, e.date) || 'adulte', a = ['bebe', 'enfant', 'ado'].includes(c) ? ageEn(p, e.date) : ''; return `${p.a.name || 'someone'} (${a ? a + ' ' : ''}${whoWord(p, c, 1)})`; });
+    return `${i + 1}. ${MONTHS_EN[d.getMonth()]} ${d.getFullYear()}, the memory called ${e.title.trim()} (do not write it): a small scene of this moment; elements that can help, keep only those that fit: ${SPECIFIC[k].base}.`
+      + (ppl.length ? ` People in the scene: ${ppl.join(', ')}.` : ' No people in this scene.') + (eventDetails(e).en.length ? ` Details: ${eventDetails(e).en.join('; ')}.` : '');
+  };
+  const sea = evs.some((e) => vigKey(e.icon) === 'ship');
+  const prompt = [
+    `A complete illustrated keepsake poster in portrait format (${aspect}), telling ${OCC_EN[s.occ] || OCC_EN.autre}, drawn as a ${POSTER_STYLE[dk]}.`,
+    `LAYOUT: a winding dotted path starts at the bottom centre and climbs in gentle S-curves to the top centre. Along it, ${evs.length} small round scene vignette${evs.length > 1 ? 's' : ''} alternate left and right of the path (bottom = first memory, top = last), each linked to the path by a short dotted line. Between the scenes, gentle scenery that matches the places of the story: rolling hills, little groves of trees, a winding river${sea ? ', a stretch of sea with tiny waves near the trip scene' : ''}, a small compass rose in a lower corner. At the very top, an empty cream-coloured cartouche with a thin ink border, left completely blank. Next to each vignette, a small empty label: a plain cream rectangle with a thin ink border, left completely blank.`,
+    cast.length ? `CHARACTERS (identical in every scene: same faces, hair, skin tone, glasses, beard, clothes and proportions${kids ? '; only the age of the children changes, as given in each scene' : ''}):\n` + cast.map(({ p, date }) => '- ' + personDesc(p, date).en).join('\n') : '',
+    `THE ${evs.length} SCENE${evs.length > 1 ? 'S' : ''}, from bottom to top:\n` + evs.map(scene).join('\n'),
+    `STYLE: ${POSTER_STYLE[dk]}; warm, tender and joyful; ${D.people}, natural poses, neat hands; one consistent drawing style over the whole poster.`,
+    'ABSOLUTELY NO TEXT: no letters, no words, no numbers, no dates, no captions, no signature anywhere on the poster; the cartouche and the labels next to the scenes stay blank.',
+  ].filter(Boolean).join('\n\n');
+  const titre = (s.title || OCC[s.occ].title.replace('{n}', s.names.trim())).trim();
+  return { format: s.format, aspect, style: dk, prompt,
+    textes: { titre, sous_titre: s.start && s.end ? `${fmt(s.start)} – ${fmt(s.end)}` : '', souvenirs: evs.map((e) => ({ date: fmt(e.date), titre: e.title.trim() })) } };
 }
 
 // ---- Personnages ----
@@ -1317,6 +1367,7 @@ function renderJourney() {
       <p class="hint">${TPL[tplOf(S)].label} : ${TPL[tplOf(S)].desc}. ${dk === 'trait' ? 'En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ci-dessous ne s\'appliquent pas.' : 'Les couleurs du modèle s\'appliquent, vous pouvez les changer.'}</p><label>Couleurs</label><div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>
       <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Avec cadre (+ ${FRAME_PRICE} €)</span></label>
       <p class="hint">${FORMATS[S.format].label}, ${S.events.length} souvenir${S.events.length > 1 ? 's' : ''}.</p><div class="total"><span>Total</span><span>${price} €</span></div>`;
+    if (shownEvents(S).length) h += `<details class="brief tableau"><summary>Prompt du tableau complet, avec vos personnages (génération par IA)</summary><pre>${esc(tableauSpec(S).prompt)}</pre><button type="button" class="btn ghost small" id="dlSpec">Télécharger le prompt et les textes (JSON)</button></details>`;
   }
   h += `<p class="err" id="err" role="alert"></p><div class="nav"><button type="button" class="btn ghost" id="prev" ${S.step === 0 ? 'hidden' : ''}>Retour</button>${S.step === 0 ? '<span></span>' : ''}<button type="button" class="btn" id="next" ${S.step === 0 ? 'hidden' : ''}>${S.step === STEPS - 1 ? 'Commander' : 'Continuer'} <span class="arr">→</span></button></div>`;
   const jn = $('#journey');
@@ -1402,6 +1453,7 @@ function wire() {
   const on = (sel, ev, fn) => { const el = j.querySelector(sel); if (el) el['on' + ev] = fn; };
   on('#names', 'input', (e) => { S.names = e.target.value; if (!S.titleEdited) $('#title').value = OCC[S.occ].title.replace('{n}', S.names.trim() || '…'); update(); });
   on('#title', 'input', (e) => { S.title = e.target.value; S.titleEdited = true; update(); });
+  on('#dlSpec', 'click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(tableauSpec(S), null, 2)], { type: 'application/json' })); a.download = 'tableau.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
   on('#start', 'input', (e) => { S.start = e.target.value; update(); });
   on('#end', 'input', (e) => { S.end = e.target.value; update(); });
   on('#addEv', 'click', () => { S.events.push({ date: '', title: '', icon: 'ship', a: {} }); renderEvents(); wire(); const l = j.querySelectorAll('.ev [data-k=title]'); l[l.length - 1].focus(); });
@@ -1532,7 +1584,7 @@ $('#orderForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const m = $('#orderMsg');
   try {
-    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, people: S.people.map((p) => ({ ...p, photos: p.photos.map((f) => f.name) })), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })) }), caption: S.title }) });
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, people: S.people.map((p) => ({ ...p, photos: p.photos.map((f) => f.name) })), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })), tableau: tableauSpec(S) }), caption: S.title }) });
     if (!r.ok) throw new Error();
     m.className = 'done'; m.textContent = 'Merci ! Votre demande est envoyée.';
     confetti(m, 60);
