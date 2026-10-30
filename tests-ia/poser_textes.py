@@ -34,10 +34,10 @@ boxes.sort(key=lambda b: -b[2] * b[3]); kept = []
 for b in boxes:
     if all(not (abs(b[0] - k[0]) < k[2] * 0.3 and abs(b[1] - k[1]) < k[3] * 0.6) for k in kept): kept.append(b)
 kept.sort(key=lambda b: b[1])
-if not kept: sys.exit("aucune étiquette trouvée")
-cart = max(kept[:2], key=lambda b: b[2]) if kept[0][1] < H * 0.15 else None   # cartouche : tout en haut
+if not kept and not T.get("panneaux"): sys.exit("aucune étiquette trouvée")
+cart = max(kept[:2], key=lambda b: b[2]) if kept and kept[0][1] < H * 0.15 else None   # cartouche : tout en haut
 labels = sorted([b for b in kept if b is not cart], key=lambda b: -b[1])        # du bas vers le haut
-print(f"cartouche : {'oui' if cart else 'non'} ; étiquettes : {len(labels)} ; souvenirs : {len(T['souvenirs'])}")
+print(f"cartouche : {'oui' if cart else 'non'} ; étiquettes : {len(labels)} ; souvenirs : {len(T.get('souvenirs', []))}")
 
 # 2. Textes, à la police du site, centrés et ajustés à chaque étiquette
 d = ImageDraw.Draw(im); INK = (74, 54, 35)
@@ -52,13 +52,13 @@ def write(box, lines):  # lines : [(texte, italique, part de hauteur)]
     for text, it, p in lines:
         hh = h * p / tot; f = fit(text, w, hh, it, 0.78)
         d.text((x + w / 2, cy + hh / 2), text, font=f, fill=INK, anchor="mm"); cy += hh
-if cart:
+if cart and T.get("titre"):
     x, y, w, h = cart; m = h * 0.12
     write((x + w * 0.05, y + m, w * 0.9, h - 2 * m), [(T["titre"], False, 0.62)] + ([(T["sous_titre"], True, 0.38)] if T.get("sous_titre") else []))
-for b, s in zip(labels, T["souvenirs"]):
+for b, s in zip(labels, T.get("souvenirs", [])):
     x, y, w, h = b; m = h * 0.1
     write((x + w * 0.04, y + m, w * 0.92, h - 2 * m), [(s["date"], True, 0.42), (s["titre"], False, 0.58)])
-if len(labels) != len(T["souvenirs"]): print("ATTENTION : le nombre d'étiquettes ne correspond pas au nombre de souvenirs, à vérifier")
+if T.get("souvenirs") and len(labels) != len(T["souvenirs"]): print("ATTENTION : le nombre d'étiquettes ne correspond pas au nombre de souvenirs, à vérifier")
 
 # 3. Panneaux : planches vierges repérées dans les vignettes
 def board_candidates():
