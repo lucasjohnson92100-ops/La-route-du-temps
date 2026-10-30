@@ -1548,7 +1548,13 @@ function wire() {
   const on = (sel, ev, fn) => { const el = j.querySelector(sel); if (el) el['on' + ev] = fn; };
   on('#names', 'input', (e) => { S.names = e.target.value; if (!S.titleEdited) $('#title').value = OCC[S.occ].title.replace('{n}', S.names.trim() || '…'); update(); });
   on('#title', 'input', (e) => { S.title = e.target.value; S.titleEdited = true; update(); });
-  on('#dlSpec', 'click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(tableauSpec(S), null, 2)], { type: 'application/json' })); a.download = 'tableau.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+  on('#dlSpec', 'click', async () => {
+    const text = JSON.stringify(tableauSpec(S), null, 2);
+    // artefact claude.ai : le lecteur n'autorise pas les liens de téléchargement, on passe par la capacité « downloads »
+    const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
+    if (dl) { try { await dl.save({ filename: 'tableau.json', data: text }); } catch (e) { /* refus du lecteur : rien à faire */ } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'tableau.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
   on('#start', 'input', (e) => { S.start = e.target.value; update(); });
   on('#end', 'input', (e) => { S.end = e.target.value; update(); });
   on('#addEv', 'click', () => { S.events.push({ date: '', title: '', icon: 'ship', a: {} }); renderEvents(); wire(); const l = j.querySelectorAll('.ev [data-k=title]'); l[l.length - 1].focus(); });
