@@ -186,17 +186,47 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(154
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .confetti i{position:absolute;width:8px;height:12px;border-radius:2px;animation:m-confetti 1.2s cubic-bezier(.15,.7,.3,1) forwards}
 dialog .confetti{position:absolute}
+/* ---------- parcours plus clair ---------- */
+.hdrcta{padding:7px 16px;font-size:.88rem}
+.trust{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.9rem}
+.trust li:before{content:"✓";color:var(--ok);font-weight:700;margin-right:6px}
+.stepper{align-items:flex-start}.stepper:before{top:14px;transform:none}
+.stw{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;position:relative}.stw:first-child{align-items:flex-start}.stw:last-child{align-items:flex-end}
+.sl{font-size:.7rem;color:var(--muted);line-height:1.1;text-align:center;white-space:nowrap}.stw:first-child .sl{text-align:left}.stw:last-child .sl{text-align:right}
+.stw.cur .sl{color:var(--acc);font-weight:700}
+@media(max-width:560px){.stw:not(.cur) .sl{display:none}}
+.step{margin-top:10px}.step b{color:var(--ink)}
+.lead{color:var(--muted);margin:-.2em 0 .6em;font-size:1.02rem}
+.nav{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:12px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);box-shadow:0 -8px 16px -12px rgba(74,54,35,.25)}
+.nav .btn{padding:11px 26px}
+.fsec{margin:22px 0 4px}.fsec h3{display:flex;align-items:center;gap:10px;font-size:1.2rem;margin:0 0 8px}
+.sn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--onacc);font:700 .82rem system-ui,sans-serif}
+.recap{background:rgba(154,91,60,.07);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:22px}
+.recap h3{margin:0 0 6px;font-size:1.2rem}.recap ul{list-style:none;margin:0 0 6px;padding:0;color:var(--muted);font-size:.95rem}.recap li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px dashed var(--line)}.recap li b{color:var(--ink);font-weight:600;text-align:right}
+.recap .total{margin-top:10px}.recap .ok{color:var(--ok);font-size:.9rem;margin:8px 0 0}
+.resume{border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:rgba(154,91,60,.08)}.resume p{margin:0 0 8px}.resume .row{margin:0;justify-content:flex-start}
+.pvbtn{display:none}
+@media(max-width:800px){
+  .pvbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px}
+  .nav{gap:8px}.nav .btn{padding:10px 16px;font-size:.92rem}
+}
+@media(max-width:560px){
+  .ev{grid-template-columns:46px 1fr 30px}.ev .ei{grid-row:1/4}.ev [data-k=date]{grid-column:2;grid-row:1}.ev .x{grid-column:3;grid-row:1}.ev [data-k=icon]{grid-column:2/4;grid-row:2}.ev [data-k=title]{grid-column:2/4;grid-row:3}
+  .more{margin-left:52px}
+}
+#pv{max-width:460px;padding:14px}#pv .pvbox svg{display:block;width:100%;height:auto;max-height:70vh}#pv .pvbox{background:#fff;border-radius:6px;overflow:auto;max-height:72vh}#pv .stats{margin:10px 0 0}#pv .stats span[aria-hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.m-walk{display:none}}
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" href="#">La route du temps</a><span>Maquette</span></header>
+<header class="top"><a class="logo" href="#">La route du temps</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></header>
 
 <section class="hero">
   <div>
     <h1>Toute une histoire, <em>une seule route</em>.</h1>
     <p>Choisissez deux dates : celle du début et celle de la fin. Racontez les moments qui comptent entre les deux. Nous les dessinons le long d'un chemin, sur une affiche à encadrer.</p>
     <p><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a> &nbsp; <button class="link" id="sample" type="button">Voir un exemple complet</button></p>
+    <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
   </div>
   <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Exemple d'affiche : cliquez pour la voir se dessiner à nouveau"></div>
 </section>
@@ -218,10 +248,11 @@ dialog .confetti{position:absolute}
   <aside class="side">
     <div class="poster tilt" id="poster"></div>
     <p class="stats" id="stats" aria-live="polite"></p>
-    <p class="cap">Maquette : l'aperçu montre les couleurs choisies. Les autres détails (prénoms, objets, lieux…) sont transmis dans un brief à notre illustrateur, qui dessine la version personnalisée, dans le même style de carte ancienne douce.</p>
+    <p class="cap">Aperçu en direct : il change à chaque choix. Les détails (prénoms, objets, lieux…) sont ensuite dessinés par notre illustrateur, dans ce même style.</p>
   </aside>
 </main>
 
+<dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvclose">Continuer à construire</button></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="orderForm">
     <h3>Finaliser la commande</h3>
@@ -1396,8 +1427,22 @@ function peopleStepHTML() {
 }
 
 const STEPS = 7;
+const PRO = /[?&]pro\b/.test(location.search); // ?pro dans l'adresse : affiche le prompt du tableau (outil interne, pas pour les clients)
 const STEP_NAMES = ['Occasion', 'Pour qui', 'Dates', 'Personnages', 'Format', 'Souvenirs', 'Style'];
 let lastStep = 0;
+// Brouillon : le parcours est gardé dans ce navigateur (sans les photos) pour reprendre là où on s'est arrêté.
+const DRAFT_KEY = 'route-du-temps-brouillon';
+const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); return d && d.s && d.s.occ && d.s.step > 0 ? d : null; } catch (e) { return null; } };
+let draftTimer = 0;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => { try { if (S.occ) localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), s: { ...S, people: S.people.map((p) => ({ ...p, photos: [], consent: false })) } })); } catch (e) { /* stockage indisponible : tant pis */ } }, 500);
+}
+function resumeHTML() {
+  const d = readDraft(); if (!d || S.occ || S.maxStep) return '';
+  const n = (d.s.events || []).length;
+  return `<div class="resume"><p><b>Vous aviez commencé une affiche.</b><br><small>${esc(d.s.title || OCC[d.s.occ].label)} · ${n} souvenir${n > 1 ? 's' : ''}</small></p><div class="row"><button type="button" class="btn small" id="resume">Reprendre</button><button type="button" class="btn ghost small" id="resumeNo">Recommencer</button></div></div>`;
+}
 function stepError() {
   if (S.step === 1 && !S.names.trim()) return 'Indiquez au moins un prénom.';
   if (S.step === 2) {
@@ -1418,16 +1463,17 @@ function stepError() {
 function renderJourney() {
   const oc = OCC[S.occ];
   S.maxStep = Math.max(S.maxStep || 0, S.step);
+  saveDraft();
   let h = `<div class="prog"><i style="width:${((S.step + 1) / STEPS) * 100}%"></i></div>
-    <div class="stepper">${STEP_NAMES.map((nm, i) => `<button type="button" class="sd${i < S.step ? ' done' : ''}${i === S.step ? ' cur' : ''}" data-goto="${i}" title="${nm}" aria-label="Étape ${i + 1} : ${nm}" ${i <= S.maxStep && i !== S.step ? '' : 'disabled'}>${i < S.step ? '✓' : i + 1}</button>`).join('')}</div>
-    <p class="step">Étape ${S.step + 1} sur ${STEPS} · ${STEP_NAMES[S.step]}</p>`;
+    <div class="stepper">${STEP_NAMES.map((nm, i) => `<div class="stw${i === S.step ? ' cur' : ''}"><button type="button" class="sd${i < S.step ? ' done' : ''}${i === S.step ? ' cur' : ''}" data-goto="${i}" title="${nm}" aria-label="Étape ${i + 1} : ${nm}" ${i <= S.maxStep && i !== S.step ? '' : 'disabled'}>${i < S.step ? '✓' : i + 1}</button><span class="sl">${nm}</span></div>`).join('')}</div>
+    <p class="step"><b>${STEP_NAMES[S.step]}</b> · étape ${S.step + 1} sur ${STEPS}${S.step < STEPS - 1 ? ` · encore ${STEPS - 1 - S.step}` : ' · la dernière'}</p>`;
   if (S.step === 0) {
-    h += `<h2>Quelle occasion fêtez-vous ?</h2><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
+    h += `${resumeHTML()}<h2>Quelle occasion fêtez-vous ?</h2><p class="lead">Un clic, et l'affiche s'adapte tout de suite : décor, titre, souvenirs suggérés.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
   } else if (S.step === 1) {
-    h += `<h2>Pour qui est cette affiche ?</h2><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
+    h += `<h2>Pour qui est cette affiche ?</h2><p class="lead">Les prénoms et le titre s'écrivent en haut de l'affiche, vous les voyez à droite.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
       <label for="title">Titre de l'affiche</label><input id="title" value="${esc(S.title || oc.title.replace('{n}', S.names.trim() || '…'))}" maxlength="48"><p class="hint">Proposé automatiquement, vous pouvez le modifier.</p>`;
   } else if (S.step === 2) {
-    h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
+    h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Vos souvenirs viendront se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
   } else if (S.step === 3) {
     h += peopleStepHTML();
   } else if (S.step === 4) {
@@ -1443,24 +1489,30 @@ function renderJourney() {
     }
     if (S.events.length > maxEvents(S)) h += `<p class="err">Vous avez déjà ${S.events.length} souvenirs : ce format n'en accueille que ${maxEvents(S)}.</p>`;
   } else if (S.step === 5) {
-    h += `<h2>Les moments qui comptent</h2><p class="hint">Choisissez une idée ou écrivez la vôtre. Chaque souvenir devient un petit dessin le long de la route.</p>
+    h += `<h2>Les moments qui comptent</h2><p class="lead">Commencez par 3 ou 4 souvenirs, vous pourrez en ajouter. Chacun devient un petit dessin le long de la route.</p><p class="hint">Touchez une idée pour l'ajouter, ou écrivez la vôtre.</p>
       <div class="chips" id="sugs">${oc.sug.map(([t, ic], i) => `<button type="button" class="chip" data-sug="${i}">${esc(t)}</button>`).join('')}</div><div id="evs"></div>
       <p class="count" id="count"></p><button type="button" class="btn ghost" id="addEv">+ Ajouter un souvenir</button>`;
   } else {
-    const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0);
-    const dk = drawOf(S);
-    h += `<h2>Style et finition</h2><label>Style de dessin</label><div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${dk === k}"><span class="tv">${drawSample(k)}</span><b>${d.label}</b></button>`).join('')}</div>
-      <p class="hint">${DRAW[dk].label} : ${DRAW[dk].desc}. L'aperçu donne une idée du rendu ; chaque dessin est ensuite réalisé dans ce style et relu avant impression. La route, le cadre et les décors de l'affiche suivent ce style. Même prix pour tous les styles.</p><label>Modèle</label><div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div>
-      <p class="hint">${TPL[tplOf(S)].label} : ${TPL[tplOf(S)].desc}. ${dk === 'trait' ? 'En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ci-dessous ne s\'appliquent pas.' : 'Les couleurs du modèle s\'appliquent, vous pouvez les changer.'}</p><label>Couleurs</label><div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>
-      <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Avec cadre (+ ${FRAME_PRICE} €)</span></label>
-      <p class="hint">${FORMATS[S.format].label}, ${S.events.length} souvenir${S.events.length > 1 ? 's' : ''}.</p><div class="total"><span>Total</span><span>${price} €</span></div>`;
-    if (shownEvents(S).length) h += `<details class="brief tableau"><summary>Prompt du tableau complet, avec vos personnages (génération par IA)</summary><pre>${esc(tableauSpec(S).prompt)}</pre><button type="button" class="btn ghost small" id="dlSpec">Télécharger le prompt et les textes (JSON)</button></details>`;
+    const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), n = shownEvents(S).length, np = S.people.length;
+    const sec = (num, t, body) => `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
+    h += `<h2>Le style de votre affiche</h2><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
+      + sec(1, 'Style de dessin', `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${dk === k}"><span class="tv">${drawSample(k)}</span><b>${d.label}</b></button>`).join('')}</div><p class="hint">${DRAW[dk].desc[0].toUpperCase() + DRAW[dk].desc.slice(1)}. Même prix pour tous les styles.</p>`)
+      + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
+      + sec(3, 'Couleurs et finition', `${dk === 'trait' ? '<p class="hint">En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ne s\'appliquent pas.</p>' : `<div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>`}
+        <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Ajouter un cadre (+ ${FRAME_PRICE} €)</span></label>`)
+      + `<div class="recap"><h3>Votre commande</h3><ul>
+          <li>Affiche<b>${esc(S.title || OCC[S.occ].title.replace('{n}', S.names.trim() || '…'))}</b></li><li>Format<b>${FORMATS[S.format].label}${S.frame ? ' avec cadre' : ''}</b></li>
+          <li>Contenu<b>${n} souvenir${n > 1 ? 's' : ''} · ${np} personnage${np > 1 ? 's' : ''}</b></li><li>Style<b>${DRAW[dk].label}</b></li></ul>
+        <div class="total"><span>Total</span><span>${price} €</span></div>
+        <p class="ok">✓ Rien n'est payé maintenant : nous vous écrivons sous 24 h pour confirmer.</p></div>`;
+    if (PRO && n) h += `<details class="brief tableau"><summary>Prompt du tableau complet, avec vos personnages (génération par IA)</summary><pre>${esc(tableauSpec(S).prompt)}</pre><button type="button" class="btn ghost small" id="dlSpec">Télécharger le prompt et les textes (JSON)</button></details>`;
   }
-  h += `<p class="err" id="err" role="alert"></p><div class="nav"><button type="button" class="btn ghost" id="prev" ${S.step === 0 ? 'hidden' : ''}>Retour</button>${S.step === 0 ? '<span></span>' : ''}<button type="button" class="btn" id="next" ${S.step === 0 ? 'hidden' : ''}>${S.step === STEPS - 1 ? 'Commander' : 'Continuer'} <span class="arr">→</span></button></div>`;
+  h += `<p class="err" id="err" role="alert"></p><div class="nav"><button type="button" class="btn ghost" id="prev" ${S.step === 0 ? 'hidden' : ''}>Retour</button>${S.step === 0 ? '<span></span>' : ''}<button type="button" class="btn ghost pvbtn" id="pvbtn" ${S.occ && S.step > 0 ? '' : 'hidden'}>Aperçu</button><button type="button" class="btn" id="next" ${S.step === 0 ? 'hidden' : ''}>${S.step === STEPS - 1 ? `Commander · ${FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0)} €` : S.step === 3 && !S.people.length ? 'Passer cette étape' : 'Continuer'} <span class="arr">→</span></button></div>`;
   const jn = $('#journey');
   jn.innerHTML = h;
   if (S.step === 5) { renderEvents(); }
   wire();
+  if (S.step !== lastStep) { const hd = jn.querySelector('h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } } // lecteurs d'écran : on annonce la nouvelle étape
   // transition orientée : on avance (vers la gauche) ou on revient (vers la droite)
   if (S.step !== lastStep) {
     [...jn.children].forEach((c, i) => c.style.setProperty('--k', i));
@@ -1512,11 +1564,11 @@ function renderEvents() {
   $('#evs').innerHTML = S.events.map((e, i) => `<div class="evw" data-i="${i}"><div class="ev ${e.date && (e.date < S.start || e.date > S.end) ? 'bad' : ''}" data-i="${i}"><span class="ei">${thumb(e)}</span>
     <input type="date" data-k="date" min="${S.start}" max="${S.end}" value="${e.date}" aria-label="Date"><input data-k="title" value="${esc(e.title)}" maxlength="40" placeholder="Titre" aria-label="Titre">
     <select data-k="icon" aria-label="Dessin">${opts(e.icon)}</select><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
-    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer' : 'Personnaliser le dessin'} · ${detailsLabel(e)}</button>
+    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer les détails' : 'Ajouter des détails'} · ${detailsLabel(e)}</button>
     ${e.open ? `<div class="detail">${detailHTML(e)}</div>` : ''}</div>`).join('');
   const full = S.events.length >= maxEvents(S);
   const done = S.events.reduce((t, e) => t + answeredCount(e), 0), tot = S.events.reduce((t, e) => t + totalQ(e), 0);
-  $('#count').textContent = `${S.events.length} / ${maxEvents(S)} souvenirs pour le format ${FORMATS[S.format].label}. Détails renseignés : ${done} / ${tot}.`;
+  $('#count').textContent = `${S.events.length} souvenir${S.events.length > 1 ? 's' : ''} sur ${maxEvents(S)} possibles (format ${FORMATS[S.format].label}). Plus vous ajoutez de détails (${done} sur ${tot}), plus l'affiche vous ressemble.`;
   $('#addEv').disabled = full;
   document.querySelectorAll('#sugs .chip').forEach((c) => (c.disabled = full));
 }
@@ -1524,6 +1576,7 @@ function renderEvents() {
 let shownKeys = new Set(), lastStats = '';
 // Redessine l'aperçu : les souvenirs nouvellement visibles « poussent » ; intro = l'affiche se redessine entièrement.
 function update(o = {}) {
+  saveDraft();
   const keys = shownEvents(S).map((e) => (e.id ||= 'e' + ++evSeq));
   const pop = o.intro ? new Set() : new Set(keys.filter((k) => !shownKeys.has(k)));
   shownKeys = new Set(keys);
@@ -1538,7 +1591,11 @@ function update(o = {}) {
   el.innerHTML = demo ? '<span>Choisissez une occasion pour commencer votre affiche.</span>' : st.map((t) => `<span>${t}</span>`).join('<span aria-hidden="true">·</span>');
   if (lastStats && sig !== lastStats) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   lastStats = sig;
+  syncPreviewBtn();
 }
+// Aperçu en plein écran sur téléphone, où l'affiche est sous le formulaire
+function openPreview() { $('#pvbox').innerHTML = $('#poster').innerHTML; $('#pvstats').innerHTML = $('#stats').innerHTML; $('#pv').showModal(); }
+function syncPreviewBtn() { /* le bouton est dans la barre du bas, recréée à chaque étape */ }
 const err = (m) => { const e = $('#err'); if (e) e.textContent = m; };
 
 function wire() {
@@ -1573,7 +1630,7 @@ function wire() {
       ansOf(e)[f.dataset.q] = f.value;
       w.querySelector('[data-brief]').outerHTML = briefHTML(e);
       animateMeters();
-      w.querySelector('[data-more]').textContent = `Masquer · ${detailsLabel(e)}`;
+      w.querySelector('[data-more]').textContent = `Masquer les détails · ${detailsLabel(e)}`;
       w.querySelector('.ei').innerHTML = thumb(e);
       update();
     }));
@@ -1638,6 +1695,15 @@ function wire() {
   });
   on('#frame', 'change', (e) => { S.frame = e.target.checked; renderJourney(); update(); });
   on('#prev', 'click', () => { S.step--; renderJourney(); });
+  on('#pvbtn', 'click', openPreview);
+  on('#resume', 'click', () => {
+    const d = readDraft(); if (!d) return;
+    S = { ...blank(), ...d.s }; S.people.forEach((p) => { p.photos = []; p.open = false; p.consent = false; });
+    personSeq = Math.max(personSeq, ...S.people.map((p) => +String(p.id).replace(/\D/g, '') || 0));
+    evSeq = Math.max(evSeq, ...S.events.map((e) => +String(e.id || '').replace(/\D/g, '') || 0));
+    lastStep = 0; renderJourney(); update({ intro: true });
+  });
+  on('#resumeNo', 'click', () => { try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* rien */ } renderJourney(); });
   j.querySelectorAll('[data-goto]').forEach((b) => (b.onclick = () => {
     const t = +b.dataset.goto;
     if (t > S.step) { const m = stepError(); if (m) return err(m); }
@@ -1737,6 +1803,8 @@ $('#tgrid').onclick = (ev) => {
   lastStep = 0; renderJourney(); update({ intro: true });
   $('#creer').scrollIntoView({ behavior: 'smooth' });
 };
+$('#pvclose').onclick = () => $('#pv').close();
+$('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
 $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 const heroPlay = () => { $('#heroArt').innerHTML = poster(SAMPLE(), { intro: true, walker: true }); };
 $('#heroArt').onclick = heroPlay;
