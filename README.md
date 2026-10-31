@@ -42,3 +42,7 @@ Test local : `python3 -m http.server 8000`, puis http://localhost:8000/ (créate
 - En artefact claude.ai : les réponses vont dans la base de l'artefact (`precommandes/<id de la personne>`), et un tableau des résultats n'est visible que par le propriétaire. Seules les personnes de l'organisation peuvent y écrire : pour le public, utiliser la version Netlify.
 - Les affiches de la page viennent de `assets/`, régénérés par `export_posters.js` (`NODE_PATH=$(npm root -g) node export_posters.js`) après un changement du dessin.
 - `python3 build_artifact.py precommande.html` fabrique la version artefact dans `.artifact/`.
+
+## Historique de la fusion
+
+Fusion avec la version publiée de l'artefact (style de dessin, avatar détaillé, parcours plus clair, prompt du tableau complet) : `index.html` contient désormais ces ajouts et les correctifs d'ordre, de sens et de date de naissance. L'artefact est fabriqué à partir de ce fichier (`build_artifact.py`) : toujours modifier `index.html` dans le dépôt, puis republier, pour éviter que deux versions divergent.

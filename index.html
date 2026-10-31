@@ -61,14 +61,19 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .q label{font-size:.88rem;margin:12px 0 5px}
 .sws{display:flex;gap:8px;flex-wrap:wrap}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .brief{margin-top:14px;font-size:.9rem;border-top:1px solid var(--line);padding-top:10px}.brief ul{margin:6px 0;padding-left:18px}.brief summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+.elems{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.elems h4{margin:0 0 4px}.elem{border:1px solid var(--line);border-radius:12px;padding:8px 12px 4px;margin:8px 0;background:var(--card)}.elh{display:flex;justify-content:space-between;align-items:center}.mini{margin:10px 0 4px;font-size:.78rem;color:var(--muted)}
 .brief pre{white-space:pre-wrap;font:.76rem/1.45 ui-monospace,monospace;background:var(--card);padding:8px;border-radius:8px;border:1px solid var(--line);margin:6px 0 0}
 .meter{height:4px;background:var(--line);border-radius:4px;margin:6px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
 .pcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(154,91,60,.04)}
 .phead{display:flex;align-items:center;gap:12px}.pname{flex:1}.pname small{color:var(--muted)}
 .pfig{width:54px;height:54px;background:#f4e8c8;border-radius:8px;flex:none;display:block}.pfig svg{width:54px;height:54px;display:block}
 .pform{display:grid;grid-template-columns:150px 1fr;gap:16px;margin-top:8px}
-@media(max-width:560px){.pform{grid-template-columns:1fr}}
+@media(max-width:560px){.pform{grid-template-columns:1fr}.pform .pbig{position:static;display:grid;grid-template-columns:112px 1fr;gap:4px 12px;align-items:center}.pform .pbig svg{width:112px;height:112px;grid-row:span 2}.pform .pbig .hint{margin:0}}
 .pbig{position:sticky;top:12px;align-self:start}.pbig svg{display:block;width:150px;height:150px;background:#f4e8c8;border-radius:10px}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.btn.small{padding:7px 16px;font-size:.88rem;margin-top:8px}
+.vchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.vchip{border:1px solid var(--line);border-radius:10px;background:transparent;padding:4px 3px 5px;font:inherit;font-size:.72rem;line-height:1.15;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.vchip span svg{width:62px;height:54px;display:block;background:#f4e8c8;border-radius:8px}.vchip:hover{border-color:var(--acc)}.vchip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .photos{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.warn{color:var(--err);font-size:.9rem;margin:6px 0 0}
 .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.9rem;margin:8px 0}.chk input{width:auto;margin-top:4px}
 .thumbs{display:flex;gap:8px;margin:8px 0}.ph{position:relative}.ph img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.ph .x{position:absolute;top:-6px;right:-2px;background:var(--card);border-radius:50%;width:22px;height:22px;font-size:1rem}
@@ -158,7 +163,7 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(154
 .tcard .tv{margin-bottom:6px}
 .tcard b{font:1.08rem var(--serif);font-weight:400}.tcard small{color:var(--muted);font-size:.84rem}.tcard .go{color:var(--acc);font-size:.85rem;margin-top:4px}
 .tcard:hover .arr{transform:translateX(4px)}.tcard .arr{display:inline-block;transition:transform .2s}
-.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}.draws{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));margin-bottom:4px}.draws b{font-size:.8rem;line-height:1.2}
 .tpl{border:1px solid var(--line);border-radius:10px;padding:5px 5px 7px;background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:transform .15s,border-color .2s,box-shadow .2s}
 .tpl b{font:400 .8rem/1.2 var(--serif)}
 .tpl:hover{transform:translateY(-2px);border-color:var(--acc)}
@@ -181,17 +186,47 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(154
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .confetti i{position:absolute;width:8px;height:12px;border-radius:2px;animation:m-confetti 1.2s cubic-bezier(.15,.7,.3,1) forwards}
 dialog .confetti{position:absolute}
+/* ---------- parcours plus clair ---------- */
+.hdrcta{padding:7px 16px;font-size:.88rem}
+.trust{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.9rem}
+.trust li:before{content:"✓";color:var(--ok);font-weight:700;margin-right:6px}
+.stepper{align-items:flex-start}.stepper:before{top:14px;transform:none}
+.stw{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;position:relative}.stw:first-child{align-items:flex-start}.stw:last-child{align-items:flex-end}
+.sl{font-size:.7rem;color:var(--muted);line-height:1.1;text-align:center;white-space:nowrap}.stw:first-child .sl{text-align:left}.stw:last-child .sl{text-align:right}
+.stw.cur .sl{color:var(--acc);font-weight:700}
+@media(max-width:560px){.stw:not(.cur) .sl{display:none}}
+.step{margin-top:10px}.step b{color:var(--ink)}
+.lead{color:var(--muted);margin:-.2em 0 .6em;font-size:1.02rem}
+.nav{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:12px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);box-shadow:0 -8px 16px -12px rgba(74,54,35,.25)}
+.nav .btn{padding:11px 26px}
+.fsec{margin:22px 0 4px}.fsec h3{display:flex;align-items:center;gap:10px;font-size:1.2rem;margin:0 0 8px}
+.sn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--onacc);font:700 .82rem system-ui,sans-serif}
+.recap{background:rgba(154,91,60,.07);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:22px}
+.recap h3{margin:0 0 6px;font-size:1.2rem}.recap ul{list-style:none;margin:0 0 6px;padding:0;color:var(--muted);font-size:.95rem}.recap li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px dashed var(--line)}.recap li b{color:var(--ink);font-weight:600;text-align:right}
+.recap .total{margin-top:10px}.recap .ok{color:var(--ok);font-size:.9rem;margin:8px 0 0}
+.resume{border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:rgba(154,91,60,.08)}.resume p{margin:0 0 8px}.resume .row{margin:0;justify-content:flex-start}
+.pvbtn{display:none}
+@media(max-width:800px){
+  .pvbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px}
+  .nav{gap:8px}.nav .btn{padding:10px 16px;font-size:.92rem}
+}
+@media(max-width:560px){
+  .ev{grid-template-columns:46px 1fr 30px}.ev .ei{grid-row:1/4}.ev [data-k=date]{grid-column:2;grid-row:1}.ev .x{grid-column:3;grid-row:1}.ev [data-k=icon]{grid-column:2/4;grid-row:2}.ev [data-k=title]{grid-column:2/4;grid-row:3}
+  .more{margin-left:52px}
+}
+#pv{max-width:460px;padding:14px}#pv .pvbox svg{display:block;width:100%;height:auto;max-height:70vh}#pv .pvbox{background:#fff;border-radius:6px;overflow:auto;max-height:72vh}#pv .stats{margin:10px 0 0}#pv .stats span[aria-hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.m-walk{display:none}}
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" href="#">La route du temps</a><span>Maquette</span></header>
+<header class="top"><a class="logo" href="#">La route du temps</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></header>
 
 <section class="hero">
   <div>
     <h1>Toute une histoire, <em>une seule route</em>.</h1>
     <p>Choisissez deux dates : celle du début et celle de la fin. Racontez les moments qui comptent entre les deux. Nous les dessinons le long d'un chemin, sur une affiche à encadrer.</p>
     <p><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a> &nbsp; <button class="link" id="sample" type="button">Voir un exemple complet</button></p>
+    <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
   </div>
   <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Exemple d'affiche : cliquez pour la voir se dessiner à nouveau"></div>
 </section>
@@ -213,10 +248,11 @@ dialog .confetti{position:absolute}
   <aside class="side">
     <div class="poster tilt" id="poster"></div>
     <p class="stats" id="stats" aria-live="polite"></p>
-    <p class="cap">Maquette : l'aperçu montre les couleurs choisies. Les autres détails (prénoms, objets, lieux…) sont transmis dans un brief à notre illustrateur, qui dessine la version personnalisée, dans le même style de carte ancienne douce.</p>
+    <p class="cap">Aperçu en direct : il change à chaque choix. Les détails (prénoms, objets, lieux…) sont ensuite dessinés par notre illustrateur, dans ce même style.</p>
   </aside>
 </main>
 
+<dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvclose">Continuer à construire</button></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="orderForm">
     <h3>Finaliser la commande</h3>
@@ -354,7 +390,134 @@ const SPECIFIC = {
     { id: 'schoolname', label: "Nom de l'école ou de la ville", type: 'text', ph: 'École Jules Ferry', en: 'School name' },
     color('building', 'Couleur du bâtiment', ['rose', 'creme', 'bleu', 'gris'], '#d49a7f', 'Building color')] },
 };
-const STYLE_PROMPT = 'Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.';
+// Éléments du décor qu'on peut ajouter à un souvenir (panneau avec un nom, monument, météo…). Chaque élément pose ses propres questions ;
+// `tr` donne la traduction anglaise de chaque choix pour le prompt. Ils sont ajoutés dans e.els = [{ k, a: { réponses } }].
+const tx = (id, label, ph, en) => ({ id, label, type: 'text', ph, en });
+const co = (id, label, en) => ({ id, label, type: 'color', colors: ['rose', 'rouge', 'bleu', 'vert', 'jaune', 'violet', 'marron', 'noir', 'gris', 'blanc', 'creme'], en });
+const ch = (id, label, en, pairs) => ({ id, label, type: 'choice', options: pairs.map((p) => p[0]), tr: Object.fromEntries(pairs), en });
+const MAX_ELEMS = 4;
+const ELEMS = {
+  sign: { label: 'Panneau avec un nom', en: 'a sign', q: [
+    tx('text', 'Nom écrit sur le panneau', 'Lisbonne', 'Name written on the sign'),
+    ch('kind', 'Type de panneau', 'Sign type', [['Entrée de ville', 'a roadside town-entrance sign'], ['Panneau en bois', 'a wooden signpost'], ['Gare', 'a railway station name board'], ['Plaque de rue', 'a street name plate'], ['Enseigne', 'a shop sign'], ['Écriteau fait main', 'a hand-painted board']]),
+    co('color', 'Couleur du panneau', 'Sign color'),
+    ch('spot', 'Où se trouve-t-il ?', 'Position', [['Au premier plan', 'in the foreground'], ['À côté des personnages', 'right beside the people'], ['Au bord de la route', 'at the roadside'], ['Au loin', 'in the distance']]),
+    ch('with', 'Les personnages…', 'People and the sign', [['Posent à côté', 'pose next to it'], ['Le montrent du doigt', 'point at it'], ['Passent sans le regarder', 'walk past it']])] },
+  monument: { label: 'Ville et monument symbole', en: 'a recognisable city view', q: [
+    tx('city', 'Ville', 'Lisbonne', 'City'),
+    tx('landmark', 'Monument ou lieu qui en est le symbole', 'Tour de Belém (vide : le plus emblématique de la ville)', 'Landmark'),
+    ch('arch', "Architecture autour", 'Architecture', [['Maisons colorées et toits de tuiles', 'colourful houses with tiled roofs'], ['Pierre et ardoise', 'old stone buildings with slate roofs'], ['Immeubles haussmanniens', 'cream Haussmann-style buildings with iron balconies'], ['Maisons à colombages', 'half-timbered houses'], ['Gratte-ciel', 'skyscrapers'], ['Village de montagne', 'a mountain village with wooden chalets'], ['Blanc et bleu méditerranéen', 'whitewashed Mediterranean houses with blue doors'], ['Moderne et verre', 'modern glass architecture']]),
+    ch('place', 'Place du monument', 'Landmark placement', [['Grand, au centre de la scène', 'large, the centrepiece of the scene'], ['Au fond, derrière les personnages', 'in the background behind the people'], ['Vu de loin, sur une colline', 'seen from afar on a hill']]),
+    ch('light', 'Lumière', 'Lighting', [['Plein jour', 'in bright daylight'], ['Coucher de soleil', 'at sunset'], ['Nuit illuminée', 'at night, lit up'], ['Brume matinale', 'in morning mist']])] },
+  sky: { label: 'Ciel et météo', en: 'sky and weather', q: [
+    ch('weather', 'Météo', 'Weather', [['Grand soleil', 'bright sun'], ['Quelques nuages', 'a few clouds'], ['Pluie', 'rain with umbrellas'], ['Neige', 'falling snow'], ['Brume', 'soft mist'], ['Arc-en-ciel', 'a rainbow'], ['Orage au loin', 'a distant storm']]),
+    ch('moment', 'Moment de la journée', 'Time of day', [['Aube', 'dawn'], ['Matin', 'morning'], ['Midi', 'midday'], ['Coucher de soleil', 'sunset'], ['Nuit étoilée', 'starry night']]),
+    ch('season', 'Saison', 'Season', [['Printemps', 'spring'], ['Été', 'summer'], ['Automne', 'autumn'], ['Hiver', 'winter']])] },
+  landscape: { label: 'Paysage', en: 'a landscape', q: [
+    ch('kind', 'Type de paysage', 'Landscape', [['Mer et plage', 'sea and beach'], ['Montagne', 'mountains'], ['Campagne', 'countryside'], ['Forêt', 'forest'], ['Lac', 'a lake'], ['Désert', 'desert dunes'], ['Vignes', 'vineyards'], ['Champs de fleurs', 'flower fields'], ['Rue de ville', 'a city street']]),
+    tx('features', "Ce qu'on y voit", 'Des falaises, un phare, des mouettes', 'What is in it'),
+    co('dominant', 'Couleur dominante', 'Dominant colour')] },
+  vehicle: { label: 'Véhicule', en: 'a vehicle', q: [
+    ch('kind', 'Quel véhicule ?', 'Vehicle', [['Voiture ancienne', 'a vintage car'], ['Vélo', 'bicycles'], ['Train', 'a steam train'], ['Avion', 'a small propeller plane'], ['Bateau', 'a boat'], ['Moto', 'a motorbike'], ['Scooter', 'a Vespa scooter'], ['Camping-car', 'a camper van'], ['Montgolfière', 'a hot-air balloon']]),
+    co('color', 'Couleur', 'Colour'), tx('detail', 'Un détail', 'Un autocollant de fleur sur le capot', 'Detail')] },
+  meal: { label: 'Repas ou table', en: 'a meal', q: [
+    ch('kind', 'Quel repas ?', 'Meal', [['Pique-nique', 'a picnic on the grass'], ['Dîner aux chandelles', 'a candlelit dinner'], ['Repas de famille', 'a long family table'], ['Apéritif', 'an aperitif with drinks'], ['Petit-déjeuner', 'a breakfast'], ['Terrasse de café', 'a café terrace'], ['Barbecue', 'a barbecue']]),
+    tx('dishes', 'Plat ou boisson', 'Pizza et spritz', 'Food and drinks'),
+    ch('decor', 'Décor de la table', 'Table decoration', [['Nappe à carreaux', 'a gingham tablecloth'], ['Bougies', 'candles'], ['Guirlandes lumineuses', 'fairy lights above'], ['Fleurs sur la table', 'flowers on the table'], ['Vaisselle dépareillée', 'mismatched crockery']])] },
+  gift: { label: 'Cadeau ou objet symbolique', en: 'a gift or symbolic object', q: [
+    tx('object', 'Quel objet ?', 'Une bague dans un écrin', 'Object'),
+    co('color', "Couleur de l'emballage", 'Wrapping colour'),
+    ch('wrap', 'Emballage', 'Wrapping', [['Papier kraft et ficelle', 'kraft paper and string'], ['Ruban', 'a big ribbon'], ['Boîte', 'a box'], ['Sans emballage', 'unwrapped']]),
+    tx('from', 'Offert par qui ?', 'Mamie', 'Given by')] },
+  party: { label: 'Fête et décoration', en: 'festive decoration', q: [
+    ch('kind', 'Décoration', 'Decoration', [['Guirlandes lumineuses', 'strings of fairy lights'], ['Ballons', 'balloons'], ['Confettis', 'confetti'], ["Feux d'artifice", 'fireworks'], ['Bougies', 'candles'], ['Lanternes', 'paper lanterns'], ['Banderole sans texte', 'a blank bunting banner']]),
+    co('color', 'Couleur principale', 'Main colour'), tx('detail', 'Un détail', 'Un chapeau pointu pour chaque invité', 'Detail')] },
+  animal: { label: 'Animal', en: 'an animal', q: [
+    ch('species', 'Animal', 'Animal', [['Chien', 'a dog'], ['Chat', 'a cat'], ['Lapin', 'a rabbit'], ['Cheval', 'a horse'], ['Oiseau', 'a bird'], ['Poisson', 'a goldfish'], ['Autre', 'a pet']]),
+    tx('name', 'Nom', 'Moka', 'Name'), co('coat', 'Couleur du pelage', 'Coat colour'),
+    ch('doing', 'Que fait-il ?', 'Doing', [['Dort', 'sleeping'], ['Joue', 'playing'], ['Court', 'running'], ['Regarde les personnages', 'looking at the people'], ['Dans les bras', 'held in someone’s arms']])] },
+  flowers: { label: 'Fleurs et plantes', en: 'flowers and plants', q: [
+    tx('kind', 'Lesquelles ?', 'Pivoines, lavande', 'Which'),
+    ch('where', 'Comment ?', 'Arrangement', [['Bouquet tenu à la main', 'a bouquet held in hand'], ['Dans un vase', 'in a vase'], ['Au bord du chemin', 'along the path'], ['Couronne de fleurs', 'a flower crown'], ['Arbre en fleurs', 'a blossoming tree']]),
+    co('color', 'Couleur', 'Colour')] },
+  place: { label: 'Bâtiment ou lieu', en: 'a place', q: [
+    ch('kind', 'Quel lieu ?', 'Place', [['Café', 'a café'], ['Restaurant', 'a restaurant'], ['Hôtel', 'a hotel'], ['Gare', 'a railway station'], ['Aéroport', 'an airport'], ['Marché', 'a market'], ['Librairie', 'a bookshop'], ['Jardin public', 'a public garden'], ['Chalet', 'a mountain chalet']]),
+    tx('name', 'Son nom', 'Le Petit Bistrot', 'Name'),
+    ch('mood', 'Ambiance', 'Mood', [['Animée', 'lively and busy'], ['Calme', 'quiet and calm'], ['Intime', 'intimate and cosy']])] },
+};
+// Éléments proposés en premier selon le dessin du souvenir.
+const ELEM_SUG = { ship: ['sign', 'monument', 'landscape', 'vehicle', 'sky', 'meal'], chapel: ['flowers', 'party', 'gift', 'sky', 'meal'], cradle: ['gift', 'flowers', 'animal'], steps: ['flowers', 'animal', 'gift'],
+  heart: ['place', 'meal', 'flowers', 'gift', 'sky'], house: ['place', 'flowers', 'animal', 'gift', 'meal'], cake: ['party', 'gift', 'meal', 'animal'], cap: ['place', 'gift', 'party', 'sign'],
+  music: ['party', 'place', 'sky', 'sign'], school: ['place', 'sign', 'gift', 'animal'], puppy: ['animal', 'landscape', 'flowers', 'place'] };
+// Détails d'un élément pour le brief (français) et le prompt (anglais). poster = prompt du tableau entier : un panneau y reste vierge.
+function elemDetails(e, poster) {
+  const lines = [], en = [], signs = [];
+  for (const x of e.els || []) {
+    const E = ELEMS[x.k]; if (!E) continue;
+    const pf = [], pe = [];
+    for (const q of E.q) {
+      const v = x.a[q.id]; if (!v) continue;
+      if (x.k === 'sign' && q.id === 'text') { signs.push(v); if (poster) { pe.push('leave the sign blank, with no lettering at all'); pf.push(`${q.label.toLowerCase()} : ${v}`); continue; } }
+      pf.push(`${q.label.toLowerCase()} : ${q.type === 'color' ? COLORS[v][0].toLowerCase() : v}`);
+      // tableau entier : une planche blanche ou crème se confondrait avec les étiquettes vierges, que le code repère par leur papier crème
+      pe.push(`${q.en}: ${q.type === 'color' ? (poster && x.k === 'sign' && ['blanc', 'creme'].includes(v) ? 'sand yellow' : COLORS[v][2]) : q.tr?.[v] || v}`);
+    }
+    if (poster && x.k === 'sign') pe.push('the board is a plain flat rectangle seen straight from the front, upright on two posts, with a thin ink border and one solid flat colour, never cream or white');
+    if (x.k === 'monument' && x.a.city && !x.a.landmark) pe.push(`Landmark: the most iconic historic monument of ${x.a.city}, the one that stands as the symbol of the city`);
+    lines.push([E.label, pf.join(' ; ') || "à la discrétion de l'illustrateur"]);
+    en.push(`${E.en}${pe.length ? ' (' + pe.join('; ') + ')' : ''}`);
+  }
+  return { lines, en, signs };
+}
+const detailsLabel = (e) => `${answeredCount(e)} / ${totalQ(e)} détails${(e.els || []).length ? ` · ${e.els.length} élément${e.els.length > 1 ? 's' : ''}` : ''}`;
+// Styles de dessin proposés au client : nom, description, consigne pour l'illustrateur ou le modèle d'images.
+// Les mêmes consignes servent aux tests de tests-ia/generer_styles.py.
+const DRAW = {
+  carte: { label: 'Carte ancienne douce', desc: 'encre sépia et aquarelle passée, comme les ornements d\'une carte ancienne',
+    people: 'small, simple, stylised characters with minimal faces, never photorealistic',
+    prompt: 'Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.' },
+  trait: { label: 'Trait minimaliste noir et blanc', desc: 'un trait d\'encre noire fin, sans couleur, avec beaucoup de blanc',
+    people: 'small, simple characters drawn with a few lines, minimal faces, never photorealistic',
+    prompt: 'Minimalist black and white line art style: a single fine black ink line, no colour at all, no shading, lots of empty space, on a plain white or transparent background, subject centered, no text, no letters.' },
+  aquarelle: { label: 'Aquarelle lumineuse', desc: 'lavis légers et transparents, couleurs fraîches et beaucoup de lumière',
+    people: 'small, simple, stylised characters with minimal faces, never photorealistic',
+    prompt: 'Loose bright watercolor painting style: soft wet-on-wet washes, visible paper grain, light pencil underdrawing, fresh pastel colours with luminous whites, on a plain white or transparent background, subject centered, no text, no letters.' },
+  bd: { label: 'BD réaliste en couleurs', desc: 'contours encrés nets, couleurs franches, proportions réalistes',
+    people: 'characters with realistic proportions and expressive faces, clearly drawn as a comic illustration, never photorealistic',
+    prompt: 'Realistic comic book style in full colour (European "ligne claire"): clean confident black ink outlines, flat vivid colours with simple cel shading, realistic proportions, on a plain white or transparent background, subject centered, no speech bubbles, no text, no letters.' },
+  enfant: { label: 'Livre pour enfants', desc: 'formes rondes, crayons de couleur et gouache, ambiance tendre',
+    people: 'small, cute, rounded characters with simple friendly faces, never photorealistic',
+    prompt: "Children's picture book style: rounded cute shapes, colored pencil and gouache texture, warm cheerful colours, gentle hatching, on a plain cream or transparent background, subject centered, no text, no letters." },
+};
+const drawOf = (s) => (DRAW[s.draw] ? s.draw : 'carte');
+// Change la saturation (facteur) et la luminosité (ajout, de -1 à 1) d'une couleur #rrggbb.
+function hexAdj(hex, sMul, lAdd) {
+  const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(...v), mn = Math.min(...v), l0 = (mx + mn) / 2, dd = mx - mn;
+  let h = 0, sat = dd ? dd / (1 - Math.abs(2 * l0 - 1)) : 0;
+  if (dd) h = mx === v[0] ? ((v[1] - v[2]) / dd + 6) % 6 : mx === v[1] ? (v[2] - v[0]) / dd + 2 : (v[0] - v[1]) / dd + 4;
+  sat = Math.min(1, sat * sMul); const l = Math.max(0, Math.min(1, l0 + lAdd)), c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h % 2) - 1)), m = l - c / 2;
+  const rgb = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h) % 6];
+  return '#' + rgb.map((t) => Math.round((t + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+// Couleurs de l'affiche selon le style de dessin : la route, le cadre et les décors suivent le style des dessins.
+function drawTheme(th, k) {
+  if (k === 'trait') return { ...th, bg: '#fbfaf6', ink: '#1f1d1b', road: '#ffffff', wash: ['#ffffff', '#ffffff', '#ffffff', '#ffffff'] };
+  if (k === 'aquarelle') return { ...th, bg: hexAdj(th.bg, 0.5, 0.06), ink: hexAdj(th.ink, 0.8, 0.06), road: '#ffffff', wash: th.wash.map((w) => hexAdj(w, 1.25, 0.04)) };
+  if (k === 'bd') return { ...th, bg: hexAdj(th.bg, 1, 0.04), ink: '#1d1a17', road: '#ffffff', wash: th.wash.map((w) => hexAdj(w, 1.6, -0.02)) };
+  if (k === 'enfant') return { ...th, bg: hexAdj(th.bg, 1.2, 0.03), ink: '#5b3a29', road: '#fffaf0', wash: th.wash.map((w) => hexAdj(w, 1.5, 0.03)) };
+  return th;
+}
+// Filtre SVG qui donne une idée du style dans l'aperçu (les dessins de l'aperçu restent nos vignettes).
+function drawFilter(fid, k) {
+  const ch = (f) => ['R', 'G', 'B'].map((c) => `<feFunc${c} ${f}/>`).join('');
+  const F = {
+    trait: `<feColorMatrix type="matrix" values="0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 -.2125 -.7154 -.0721 0 1"/><feComponentTransfer result="l"><feFuncA type="table" tableValues="0 0 1 1"/></feComponentTransfer><feComposite in="l" in2="SourceAlpha" operator="in"/>`, // traits noirs seuls, aplats retirés
+    aquarelle: `<feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.8" result="h"/><feColorMatrix in="d" type="saturate" values="1.6" result="s"/><feMerge result="m"><feMergeNode in="h"/><feMergeNode in="s"/></feMerge><feComponentTransfer in="m">${ch('type="linear" slope=".78" intercept=".24"')}</feComponentTransfer>`, // couleurs qui bavent, très lumineuses
+    bd: `<feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="o"/><feFlood flood-color="#1d1a17"/><feComposite in2="o" operator="in" result="ol"/><feColorMatrix in="SourceGraphic" type="saturate" values="1.7" result="s"/><feComponentTransfer in="s" result="c">${ch('type="linear" slope="1.2" intercept="-.08"')}</feComponentTransfer><feMerge><feMergeNode in="ol"/><feMergeNode in="c"/></feMerge>`,
+    enfant: `<feTurbulence type="turbulence" baseFrequency=".6" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="saturate" values="1.5" result="s"/><feColorMatrix in="s" type="matrix" values="1.08 0 0 0 .04 0 1.04 0 0 .03 0 0 .96 0 0 0 0 0 1 0"/>`,
+  }[k];
+  return F ? `<filter id="${fid}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">${F}</filter>` : '';
+}
 const allQ = (k) => [...(SPECIFIC[k] ? SPECIFIC[k].q : []), ...COMMON];
 const ansOf = (e) => e.a || (e.a = {});
 const totalQ = (e) => allQ(vigKey(e.icon)).length + 1; // + la liste des personnages
@@ -370,18 +533,74 @@ function recolor(e) {
   return out;
 }
 // Brief lisible (français) et texte transmis à l'illustrateur ou au modèle d'images.
-function brief(e) {
-  const k = vigKey(e.icon), lines = [], en = [];
-  for (const q of allQ(k)) {
+const POSE_EN = { Debout: 'standing', Assis: 'sitting', 'Dans les bras': 'one holding the other in their arms', 'Main dans la main': 'holding hands', 'Ils trinquent': 'raising their glasses in a toast', 'Ils dansent': 'dancing together' };
+function eventDetails(e) {
+  const lines = [], en = [];
+  for (const q of allQ(vigKey(e.icon))) {
     const v = ansOf(e)[q.id];
     if (!v) continue;
     lines.push([q.label, q.type === 'color' ? COLORS[v][0].toLowerCase() : v]);
-    en.push(`${q.en}: ${q.type === 'color' ? COLORS[v][2] : v}`);
+    en.push(`${q.en}: ${q.type === 'color' ? COLORS[v][2] : q.id === 'pose' ? POSE_EN[v] || v : v}`);
   }
+  return { lines, en };
+}
+function brief(e) {
+  const k = vigKey(e.icon), { lines, en } = eventDetails(e);
   const ppl = eventPeople(e).map((p) => personDesc(p, e.date));
   if (ppl.length) lines.unshift(['Personnages', ppl.map((d) => `${d.name} (${d.fr})`).join(' ; ')]);
-  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as small, simple, stylised characters with minimal faces, never photorealistic: ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''} ${STYLE_PROMPT}`;
+  const D = DRAW[drawOf(S)];
+  lines.unshift(['Style de dessin', D.label]);
+  const el = elemDetails(e);
+  lines.push(...el.lines);
+  const exc = el.signs.length ? ` Exception to the no-text rule: ${el.signs.length > 1 ? 'the signs read' : 'the sign reads'} ${el.signs.map((t) => `"${t}"`).join(' and ')}, neatly lettered, and that is the only text in the picture.` : '';
+  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as ' + D.people + ': ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Scene elements to add around them: ' + el.en.join('; ') + '.' : ''} ${D.prompt}${exc}`;
   return { lines, prompt };
+}
+
+// ---- Tableau complet généré d'un seul tenant (voir tests-ia/tableau_gemini.py) ----
+// Les personnes viennent du créateur d'avatar (personDesc), les scènes des souvenirs, le style et le format des choix du client.
+// Le modèle ne dessine aucun texte : il laisse un cartouche et des étiquettes vides, que tests-ia/poser_textes.py remplit ensuite.
+const POSTER_STYLE = {
+  carte: 'soft antique map illustration, fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on warm parchment paper with softly aged edges',
+  trait: 'minimalist black and white line art: fine black ink lines only, no colour at all, no shading, lots of white space, on plain white paper',
+  aquarelle: 'loose luminous watercolor painting: soft wet-on-wet washes, visible paper grain, light pencil underdrawing, fresh pastel colours with luminous whites, on white watercolor paper',
+  bd: 'realistic European "ligne claire" comic illustration in full colour: clean confident black ink outlines, flat vivid colours with simple cel shading, realistic proportions, on a light cream background, no speech bubbles',
+  enfant: "children's picture book illustration: rounded cute shapes, coloured pencil and gouache texture, warm cheerful colours, gentle hatching, on a soft cream background",
+};
+const OCC_EN = { naissance: "a baby's first adventures", couple: "a couple's story", anniversaire: 'the story of a life, for a birthday', mariage: "a couple's road to their wedding day", autre: 'a personal journey' };
+const RATIOS = [['2:3', 2 / 3], ['3:4', 3 / 4], ['4:5', 4 / 5], ['9:16', 9 / 16]]; // formats acceptés par les modèles d'images
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function ageEn(p, date) {
+  if (!p.a.birth || !date) return '';
+  const b = new Date(p.a.birth + 'T12:00'), d = new Date(date + 'T12:00');
+  const m = (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth() - (d.getDate() < b.getDate() ? 1 : 0);
+  return m < 0 ? '' : m < 1 ? 'newborn' : m < 24 ? `${m}-month-old` : `${Math.floor(m / 12)}-year-old`;
+}
+function tableauSpec(s) {
+  const f = FORMATS[s.format], evs = shownEvents(s), dk = drawOf(s), D = DRAW[dk];
+  const aspect = RATIOS.reduce((a, r) => (Math.abs(r[1] - f.w / f.h) < Math.abs(a[1] - f.w / f.h) ? r : a))[0];
+  // chaque personne est décrite une fois, à la date de sa première apparition, avec tout ce qui vient du créateur d'avatar
+  const cast = [];
+  for (const e of evs) for (const p of eventPeople(e)) if (!cast.some((c) => c.p === p)) cast.push({ p, date: e.date });
+  const kids = cast.some(({ p }) => p.a.birth && evs.some((e) => catAt(p, e.date) !== catAt(p, evs[0].date)));
+  const scene = (e, i) => {
+    const k = vigKey(e.icon), d = new Date(e.date + 'T12:00'), ppl = eventPeople(e).map((p) => { const c = catAt(p, e.date) || 'adulte', a = ['bebe', 'enfant', 'ado'].includes(c) ? ageEn(p, e.date) : ''; return `${p.a.name || 'someone'} (${a ? a + ' ' : ''}${whoWord(p, c, 1)})`; });
+    return `${i + 1}. ${MONTHS_EN[d.getMonth()]} ${d.getFullYear()}, the memory called ${e.title.trim()} (do not write it): a small scene of this moment; elements that can help, keep only those that fit: ${SPECIFIC[k].base}.`
+      + (ppl.length ? ` People in the scene: ${ppl.join(', ')}.` : ' No people in this scene.') + (eventDetails(e).en.length ? ` Details: ${eventDetails(e).en.join('; ')}.` : '') + (elemDetails(e, true).en.length ? ` Scene elements: ${elemDetails(e, true).en.join('; ')}.` : '');
+  };
+  const sea = evs.some((e) => vigKey(e.icon) === 'ship'), dn = s.dir === 'down' && !f.toise;
+  const prompt = [
+    `A complete illustrated keepsake poster in portrait format (${aspect}), telling ${OCC_EN[s.occ] || OCC_EN.autre}, drawn as a ${POSTER_STYLE[dk]}.`,
+    `LAYOUT: a winding dotted path starts at the ${dn ? 'top' : 'bottom'} centre and ${dn ? 'descends' : 'climbs'} in gentle S-curves to the ${dn ? 'bottom' : 'top'} centre; the first memory sits right at the start of the path. Along it, ${evs.length} small round scene vignette${evs.length > 1 ? 's' : ''} alternate left and right of the path (${dn ? 'top' : 'bottom'} = first memory, ${dn ? 'bottom' : 'top'} = last), each linked to the path by a short dotted line. Between the scenes, gentle scenery that matches the places of the story: rolling hills, little groves of trees, a winding river${sea ? ', a stretch of sea with tiny waves near the trip scene' : ''}, a small compass rose in a lower corner. At the very top, an empty cream-coloured cartouche with a thin ink border, left completely blank. Next to each vignette, a small empty label: a plain cream rectangle with a thin ink border, left completely blank.`,
+    cast.length ? `CHARACTERS (identical in every scene: same faces, hair, skin tone, glasses, beard, clothes and proportions${kids ? '; only the age of the children changes, as given in each scene' : ''}):\n` + cast.map(({ p, date }) => '- ' + personDesc(p, date).en).join('\n') : '',
+    `THE ${evs.length} SCENE${evs.length > 1 ? 'S' : ''}, from ${dn ? 'top to bottom' : 'bottom to top'} (chronological order):\n` + evs.map(scene).join('\n'),
+    `STYLE: ${POSTER_STYLE[dk]}; warm, tender and joyful; ${D.people}, natural poses, neat hands; one consistent drawing style over the whole poster.`,
+    'ABSOLUTELY NO TEXT: no letters, no words, no numbers, no dates, no captions, no signature anywhere on the poster; the cartouche and the labels next to the scenes stay blank.',
+  ].filter(Boolean).join('\n\n');
+  const titre = (s.title || OCC[s.occ].title.replace('{n}', s.names.trim())).trim();
+  return { format: s.format, aspect, style: dk, prompt,
+    panneaux: evs.flatMap((e, i) => elemDetails(e).signs.map((t) => ({ index: i, souvenir: e.title.trim(), texte: t }))), // noms à poser sur les panneaux laissés vierges (index = rang du souvenir, de 0)
+    textes: { titre, sous_titre: s.start && s.end ? `${fmt(s.start)} – ${fmt(s.end)}` : '', souvenirs: evs.map((e) => ({ date: fmt(e.date), titre: e.title.trim() })) } };
 }
 
 // ---- Personnages ----
@@ -401,31 +620,56 @@ function catAt(p, date) {
   return catKey(p.a.cat) || null;
 }
 const isChild = (p) => ['bebe', 'enfant', 'ado'].includes(catAt(p, todayStr()));
-const PDEF = { build: 'Moyenne', skin: 's2', hairstyle: 'Courts', haircolor: 'brun', glasses: 'Non', beard: 'Non', mark: 'Aucun', outfit: 'Pantalon', top: 'bleu', bottom: 'gris', accessory: 'Aucun' };
-const pa = (p) => ({ ...PDEF, ...Object.fromEntries(Object.entries(p.a).filter(([, v]) => v)) });
+const PDEF = { height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
+  topkind: 'Pull', top: 'bleu', outfit: 'Pantalon', bottom: 'gris', shoes: 'Bottines', shoecolor: 'marron', accessory: 'Aucun', jewel: 'Aucun' };
+// anciennes valeurs (avant le créateur d'avatar) ramenées aux nouvelles
+const LEGACY = { glasses: { Oui: 'Rondes' }, beard: { Barbe: 'Courte' }, outfit: { 'Robe ou jupe': 'Jupe' } };
+const pa = (p) => { const r = { ...PDEF, ...Object.fromEntries(Object.entries(p.a).filter(([, v]) => v)) }; for (const [k, m] of Object.entries(LEGACY)) if (m[r[k]]) r[k] = m[r[k]]; return r; };
+const EYES = { marron: ['Marron', '#6b4a33', 'brown'], noisette: ['Noisette', '#9a6b3f', 'hazel'], vert: ['Vert', '#6f8f5a', 'green'], bleu: ['Bleu', '#5f87b3', 'blue'], gris: ['Gris', '#8a9096', 'grey'] };
+const DRESSY = ['rose', 'rouge', 'bleu', 'vert', 'jaune', 'violet', 'marron', 'noir', 'gris', 'blanc', 'creme'];
+// Créateur d'avatar : questions groupées en onglets ; « vis » = choix montrés avec un aperçu du visage
+const PSECS = ['Identité', 'Silhouette', 'Visage', 'Cheveux', 'Tenue', 'Accessoires'];
 const PQ = [
-  { id: 'name', label: 'Prénom', type: 'text', ph: 'Léa' },
-  { id: 'link', label: 'Lien avec vous', type: 'text', ph: 'Ma fille, mon père, mon amie…' },
-  { id: 'sex', label: 'Sexe', type: 'choice', options: ['Féminin', 'Masculin', 'Non précisé'] },
-  { id: 'birth', label: "Date de naissance (sert à calculer l'âge sur chaque souvenir)", type: 'date' },
-  { id: 'cat', label: "Ou tranche d'âge", type: 'choice', options: Object.values(CATS) },
-  { id: 'build', label: 'Silhouette', type: 'choice', options: ['Mince', 'Moyenne', 'Forte'] },
-  { id: 'skin', label: 'Teinte de peau', type: 'color', palette: SKINS },
-  { id: 'hairstyle', label: 'Cheveux', type: 'choice', options: ['Courts', 'Longs', 'Bouclés', 'Chignon', 'Chauve'] },
-  { id: 'haircolor', label: 'Couleur des cheveux', type: 'color', palette: HAIRC },
-  { id: 'glasses', label: 'Lunettes', type: 'choice', options: ['Non', 'Oui'] },
-  { id: 'beard', label: 'Barbe', type: 'choice', options: ['Non', 'Barbe', 'Moustache'] },
-  { id: 'mark', label: 'Signe visible', type: 'choice', options: ['Aucun', 'Taches de rousseur', 'Grain de beauté', 'Fossettes'] },
-  { id: 'outfit', label: 'Tenue', type: 'choice', options: ['Pantalon', 'Robe ou jupe'] },
-  { id: 'top', label: 'Couleur du haut', type: 'color', colors: ['rose', 'rouge', 'bleu', 'vert', 'jaune', 'violet', 'marron', 'noir', 'gris', 'blanc'] },
-  { id: 'bottom', label: 'Couleur du bas', type: 'color', colors: ['rose', 'rouge', 'bleu', 'vert', 'jaune', 'violet', 'marron', 'noir', 'gris', 'blanc'] },
-  { id: 'accessory', label: 'Accessoire', type: 'choice', options: ['Aucun', 'Chapeau', 'Bonnet', 'Nœud', 'Écharpe'] },
-  { id: 'notes', label: 'Autre détail qui les rend reconnaissables', type: 'text', ph: 'Toujours un chapeau de paille' },
+  { sec: 'Identité', id: 'name', label: 'Prénom', type: 'text', ph: 'Léa' },
+  { sec: 'Identité', id: 'link', label: 'Lien avec vous', type: 'text', ph: 'Ma fille, mon père, mon amie…' },
+  { sec: 'Identité', id: 'sex', label: 'Sexe', type: 'choice', options: ['Féminin', 'Masculin', 'Non précisé'] },
+  { sec: 'Identité', id: 'birth', label: "Date de naissance (sert à calculer l'âge sur chaque souvenir)", type: 'date' },
+  { sec: 'Identité', id: 'cat', label: "Ou tranche d'âge", type: 'choice', options: Object.values(CATS) },
+  { sec: 'Silhouette', id: 'height', label: 'Taille', type: 'choice', options: ['Petite', 'Moyenne', 'Grande'] },
+  { sec: 'Silhouette', id: 'build', label: 'Silhouette', type: 'choice', options: ['Mince', 'Moyenne', 'Forte'] },
+  { sec: 'Silhouette', id: 'skin', label: 'Teinte de peau', type: 'color', palette: SKINS },
+  { sec: 'Visage', id: 'face', label: 'Forme du visage', type: 'choice', vis: true, options: ['Ovale', 'Rond', 'Carré', 'Allongé'] },
+  { sec: 'Visage', id: 'eyes', label: 'Couleur des yeux', type: 'color', palette: EYES },
+  { sec: 'Visage', id: 'brows', label: 'Sourcils', type: 'choice', vis: true, options: ['Fins', 'Moyens', 'Épais'] },
+  { sec: 'Visage', id: 'glasses', label: 'Lunettes', type: 'choice', vis: true, options: ['Non', 'Rondes', 'Rectangulaires', 'Papillon', 'Solaires'] },
+  { sec: 'Visage', id: 'beard', label: 'Barbe ou moustache', type: 'choice', vis: true, options: ['Non', 'Trois jours', 'Courte', 'Longue', 'Collier de barbe', 'Favoris', 'Bouc', 'Moustache', 'Moustache guidon'] },
+  { sec: 'Visage', id: 'mark', label: 'Signe visible', type: 'choice', options: ['Aucun', 'Taches de rousseur', 'Grain de beauté', 'Fossettes'] },
+  { sec: 'Cheveux', id: 'hairstyle', label: 'Coiffure', type: 'choice', vis: true, options: ['Très courts', 'En brosse', 'Courts', 'Raie sur le côté', 'Coupe garçonne', 'Carré court', 'Mi-longs', 'Longs', 'Ondulés', 'Bouclés', 'Frisés', 'Dreadlocks', 'Tresses', 'Natte', 'Couettes', 'Queue de cheval', 'Chignon', 'Dégarni', 'Chauve'] },
+  { sec: 'Cheveux', id: 'fringe', label: 'Frange', type: 'choice', vis: true, options: ['Non', 'Oui'] },
+  { sec: 'Cheveux', id: 'haircolor', label: 'Couleur des cheveux', type: 'color', palette: HAIRC },
+  { sec: 'Tenue', id: 'topkind', label: 'Haut', type: 'choice', vis: true, options: ['Pull', 'Col roulé', 'Marinière', 'T-shirt', 'Débardeur', 'Polo', 'Chemise', 'Gilet', 'Veste', 'Costume', 'Sweat à capuche', 'Doudoune', 'Manteau'] },
+  { sec: 'Tenue', id: 'top', label: 'Couleur du haut', type: 'color', colors: DRESSY },
+  { sec: 'Tenue', id: 'outfit', label: 'Bas', type: 'choice', vis: true, options: ['Pantalon', 'Jean', 'Jogging', 'Short', 'Salopette', 'Jupe', 'Jupe longue', 'Robe', 'Robe longue'] },
+  { sec: 'Tenue', id: 'bottom', label: 'Couleur du bas (pour une robe : celle du haut)', type: 'color', colors: DRESSY },
+  { sec: 'Tenue', id: 'shoes', label: 'Chaussures', type: 'choice', vis: true, options: ['Baskets', 'Bottines', 'Bottes', 'Ville', 'Escarpins', 'Sandales'] },
+  { sec: 'Tenue', id: 'shoecolor', label: 'Couleur des chaussures', type: 'color', colors: ['marron', 'noir', 'blanc', 'rouge', 'bleu', 'gris', 'jaune', 'rose'] },
+  { sec: 'Accessoires', id: 'accessory', label: 'Sur la tête ou au cou', type: 'choice', vis: true, options: ['Aucun', 'Chapeau', 'Bonnet', 'Casquette', 'Nœud', 'Écharpe'] },
+  { sec: 'Accessoires', id: 'jewel', label: 'Autre accessoire', type: 'choice', options: ['Aucun', "Boucles d'oreilles", 'Collier', 'Montre', 'Sac'] },
+  { sec: 'Accessoires', id: 'notes', label: 'Autre détail qui les rend reconnaissables', type: 'text', ph: 'Toujours un chapeau de paille' },
 ];
-const EN = { Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
+const EN = { Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
+  'Très courts': 'very short', 'Mi-longs': 'shoulder-length', Frisés: 'afro-textured', Tresses: 'braided', 'Queue de cheval': 'ponytail', Dégarni: 'balding',
+  Ovale: 'oval', Rond: 'round', Carré: 'square', Allongé: 'long', Fins: 'thin', Moyens: 'medium', Épais: 'thick', Rondes: 'round', Rectangulaires: 'rectangular', Papillon: 'cat-eye', Solaires: 'sun',
+  'Trois jours': 'stubble', Courte: 'short beard', Longue: 'long beard', Bouc: 'goatee', Pull: 'knitted sweater', 'T-shirt': 't-shirt', Chemise: 'shirt', Veste: 'open jacket over a light t-shirt', 'Sweat à capuche': 'hoodie',
+  Pantalon: 'trousers', Jean: 'jeans', Short: 'shorts', Jupe: 'skirt', Robe: 'dress', Baskets: 'sneakers', Bottines: 'ankle boots', Ville: 'leather shoes', Sandales: 'sandals', Casquette: 'cap',
+  'Collier de barbe': 'chinstrap beard', Favoris: 'long sideburns', 'Moustache guidon': 'handlebar moustache',
+  'En brosse': 'spiky', 'Raie sur le côté': 'side-parted short', 'Coupe garçonne': 'pixie-cut', 'Carré court': 'chin-length bob', Ondulés: 'long wavy', Dreadlocks: 'dreadlocked',
+  'Col roulé': 'turtleneck sweater', Marinière: 'Breton striped top', Débardeur: 'tank top', Polo: 'polo shirt', Gilet: 'buttoned cardigan', Costume: 'suit jacket, white shirt and tie', Doudoune: 'puffer jacket', Manteau: 'long coat',
+  Jogging: 'jogging bottoms', Salopette: 'dungarees', 'Jupe longue': 'long skirt', 'Robe longue': 'long dress', Bottes: 'knee-high boots', Escarpins: 'low-heeled pumps',
+  "Boucles d'oreilles": 'earrings', Collier: 'necklace', Montre: 'wristwatch', Sac: 'shoulder bag',
   'Taches de rousseur': 'freckles', 'Grain de beauté': 'beauty mark', Fossettes: 'dimples', Pantalon: 'trousers', 'Robe ou jupe': 'dress or skirt', Chapeau: 'hat', Bonnet: 'beanie', Nœud: 'hair bow', Écharpe: 'scarf',
   bebe: 'baby', enfant: 'child', ado: 'teenager', adulte: 'adult', senior: 'senior' };
-const en = (v) => EN[v] || v;
+const en = (v) => EN[v] || HAIRC[v]?.[0].toLowerCase().replace('châtain', 'chestnut').replace('brun', 'brown').replace('noir', 'black').replace('blond', 'blond').replace('roux', 'red').replace('gris', 'grey').replace('blanc', 'white') || v;
 const sexOf = (p) => (p.a.sex === 'Féminin' ? 'f' : p.a.sex === 'Masculin' ? 'm' : 'n');
 const WHO = { f: { bebe: ['bébé fille', 'baby girl'], enfant: ['fille', 'girl'], ado: ['adolescente', 'teenage girl'], adulte: ['femme', 'woman'], senior: ['femme âgée', 'elderly woman'] },
   m: { bebe: ['bébé garçon', 'baby boy'], enfant: ['garçon', 'boy'], ado: ['adolescent', 'teenage boy'], adulte: ['homme', 'man'], senior: ['homme âgé', 'elderly man'] } };
@@ -433,22 +677,44 @@ const whoWord = (p, cat, lang) => (WHO[sexOf(p)] ? WHO[sexOf(p)][cat][lang] : la
 // Coiffure par défaut quand le client ne l'a pas précisée.
 const hairstyleOf = (p, cat) => p.a.hairstyle || (sexOf(p) === 'f' && cat !== 'bebe' ? 'Longs' : 'Courts');
 // Description d'une personne à la date d'un souvenir : texte français (brief) et anglais (prompt).
+// mots pour décrire la peau et les accords au pluriel (yeux, cheveux)
+const SKIN_WORDS = { s1: ['très claire', 'very fair'], s2: ['claire', 'fair'], s3: ['mate claire', 'light olive'], s4: ['mate', 'tan'], s5: ['brune', 'brown'], s6: ['foncée', 'dark brown'] };
+const PLUR = { vert: 'verts', bleu: 'bleus', noir: 'noirs', brun: 'bruns', 'châtain': 'châtains', blond: 'blonds', blanc: 'blancs' };
+const plur = (w) => PLUR[w] || w;
+// accord des couleurs avec le vêtement (« veste bleue », « baskets blanches »)
+const FEMW = ['Chemise', 'Veste', 'Marinière', 'Doudoune', 'Salopette', 'Robe', 'Robe longue', 'Jupe', 'Jupe longue', 'Bottines', 'Bottes', 'Baskets', 'Sandales', 'Ville'];
+const FEMC = { bleu: 'bleue', vert: 'verte', gris: 'grise', noir: 'noire', violet: 'violette', blanc: 'blanche' };
+const accord = (k, f, pl) => { const w = COLORS[k][0].toLowerCase(); if (w === 'marron' || w === 'crème') return w; const g = f ? FEMC[k] || w : w; return pl && !g.endsWith('s') ? g + 's' : g; };
+const BEARD_FR = { Moustache: 'moustache', 'Moustache guidon': 'moustache en guidon', Bouc: 'bouc', 'Collier de barbe': 'collier de barbe', Favoris: 'favoris', 'Trois jours': 'barbe de trois jours' };
+// cheveux en toutes lettres : c = couleur au pluriel (FR) ou en anglais
+const hairFr = (st, c) => ({ 'Raie sur le côté': `cheveux courts ${c} avec raie sur le côté`, 'Coupe garçonne': `coupe garçonne, cheveux ${c}`, 'Carré court': `cheveux ${c} en carré court`,
+  Natte: `cheveux ${c} en natte sur l'épaule`, Couettes: `cheveux ${c} en couettes`, 'Queue de cheval': `cheveux ${c} en queue de cheval`, Chignon: `cheveux ${c} en chignon`,
+  Tresses: `cheveux ${c} en tresses`, Dreadlocks: `cheveux ${c} en dreadlocks`, 'En brosse': `cheveux ${c} en brosse`, Ondulés: `cheveux longs ondulés ${c}` }[st] || `cheveux ${st.toLowerCase()} ${c}`);
+const hairEn = (st, c) => ({ Natte: `${c} hair in a single braid over the shoulder`, Couettes: `${c} hair in two pigtails`, 'Queue de cheval': `${c} hair in a ponytail`, Chignon: `${c} hair in a bun` }[st] || `${en(st)} ${c} hair`);
 function personDesc(p, date) {
-  const r = pa(p), cat = catAt(p, date) || 'adulte', name = p.a.name || 'Sans nom';
+  const r = pa(p), cat = catAt(p, date) || 'adulte', name = p.a.name || 'Sans nom', baby = cat === 'bebe', grown = !['bebe', 'enfant'].includes(cat);
   r.hairstyle = hairstyleOf(p, cat);
-  const hair = r.hairstyle === 'Chauve' ? 'chauve' : `cheveux ${r.hairstyle.toLowerCase()} ${HAIRC[r.haircolor][0].toLowerCase()}`;
-  const fr = [whoWord(p, cat, 0), `silhouette ${r.build.toLowerCase()}`, hair, r.glasses === 'Oui' && 'lunettes', r.beard !== 'Non' && r.beard.toLowerCase(), r.mark !== 'Aucun' && r.mark.toLowerCase(),
-    `haut ${COLORS[r.top][0].toLowerCase()}`, r.outfit === 'Robe ou jupe' ? 'robe ou jupe' : `bas ${COLORS[r.bottom][0].toLowerCase()}`, r.accessory !== 'Aucun' && r.accessory.toLowerCase(), p.a.notes].filter(Boolean).join(', ');
-  const enl = [`${name}${p.a.link ? ' (' + p.a.link + ')' : ''}: a ${whoWord(p, cat, 1)}`, `${en(r.build)} build`, `skin ${SKINS[r.skin][0].toLowerCase()} of 6`, r.hairstyle === 'Chauve' ? 'bald' : `${en(r.hairstyle)} ${en(r.haircolor)} hair`,
-    r.glasses === 'Oui' && 'glasses', r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark), `${COLORS[r.top][2]} top`, r.outfit === 'Robe ou jupe' ? 'dress or skirt' : `${COLORS[r.bottom][2]} bottoms`,
-    r.accessory !== 'Aucun' && en(r.accessory), p.a.notes].filter(Boolean).join(', ');
+  const low = (v) => v.toLowerCase(), col = (k) => low(COLORS[r[k]][0]), colEn = (k) => COLORS[r[k]][2];
+  const hair = r.hairstyle === 'Chauve' ? 'chauve' : hairFr(r.hairstyle, plur(low(HAIRC[r.haircolor][0]))) + (r.fringe === 'Oui' ? ' avec frange' : '');
+  const dress = r.outfit.startsWith('Robe'), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
+  const fr = [whoWord(p, cat, 0), r.height !== 'Moyenne' && !baby && `${low(r.height)} taille`, `silhouette ${low(r.build)}`, `peau ${SKIN_WORDS[r.skin][0]}`, r.face !== 'Ovale' && `visage ${low(r.face)}`,
+    `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
+    r.mark !== 'Aucun' && low(r.mark), !baby && (dress ? wear(r.outfit, 'top') : wear(r.topkind, 'top')), !baby && !dress && wear(r.outfit, 'bottom'), !baby && wear(r.shoes, 'shoecolor'),
+    baby && `grenouillère ${col('top')}`, r.accessory !== 'Aucun' && low(r.accessory), r.jewel !== 'Aucun' && low(r.jewel), p.a.notes].filter(Boolean).join(', ');
+  const enl = [`${name}${p.a.link ? ' (' + p.a.link + ')' : ''}: a ${whoWord(p, cat, 1)}`, r.height !== 'Moyenne' && !baby && en(r.height), `${en(r.build)} build`, `${SKIN_WORDS[r.skin][1]} skin`, r.face !== 'Ovale' && `${en(r.face)} face`,
+    `${EYES[r.eyes][2]} eyes`, r.brows !== 'Moyens' && `${en(r.brows)} eyebrows`, r.hairstyle === 'Chauve' ? 'bald' : hairEn(r.hairstyle, en(r.haircolor)) + (r.fringe === 'Oui' ? ' with a fringe' : ''),
+    r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
+    baby ? `${colEn('top')} onesie` : dress ? `${colEn('top')} ${en(r.outfit)}` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
+    r.accessory !== 'Aucun' && en(r.accessory), r.jewel !== 'Aucun' && en(r.jewel), p.a.notes].filter(Boolean).join(', ');
   return { name, fr, en: enl };
 }
 
 // Personnage vectoriel dans le style des vignettes (240 x 240, pieds en bas) : encre tremblée, lavis décalé,
 // ombre à l'aquarelle côté droit (lumière venant de la gauche). Le bébé est assis, les autres debout.
+// o.carry : bébé porté dans les bras ; o.handL / o.handR : point {x, y} (repère 240) où la main gauche / droite tient celle d'un voisin.
+const figOf = (p, cat) => { const A = FIG[cat] || FIG.adulte, k = { Petite: 0.92, Grande: 1.07 }[pa(p).height] || 1; return { ...A, lh: A.lh * k, th: A.th * k }; };
 const FIG = { enfant: { hr: 24, th: 46, lh: 42, sw: 22 }, ado: { hr: 22, th: 54, lh: 62, sw: 25 }, adulte: { hr: 21, th: 58, lh: 72, sw: 28 }, senior: { hr: 21, th: 56, lh: 66, sw: 27 } };
-function personBody(p, cat, pre, ink, paper) {
+function personBody(p, cat, pre, ink, paper, o = {}) {
   cat = cat || 'adulte';
   const r = pa(p), sex = sexOf(p), baby = cat === 'bebe', adult = cat === 'adulte' || cat === 'senior';
   r.hairstyle = hairstyleOf(p, cat);
@@ -457,6 +723,8 @@ function personBody(p, cat, pre, ink, paper) {
   const out = [], F = `filter="url(#${pre}h)"`;
   let clips = 0;
   const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`;
+  const rell = (x, y, rx, ry, deg) => { const t = (deg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t); // ellipse inclinée
+    return 'M' + Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * 2 * Math.PI, px = rx * Math.cos(a), py = ry * Math.sin(a); return `${(x + px * c - py * s).toFixed(1)} ${(y + px * s + py * c).toFixed(1)}`; }).join('L') + 'Z'; };
   // forme : fond papier (masque), lavis décalé, ombre côté droit, trait d'encre
   const sh = (d, fill, o = {}) => {
     const { sw = 1.5, line = true, op = 0.85, mask = true, shadeX = null, shadeOp = 0.42 } = o;
@@ -489,7 +757,7 @@ function personBody(p, cat, pre, ink, paper) {
     }
   } else {
     // ---- silhouette debout ----
-    const A = FIG[cat], c = { Mince: 0.86, Moyenne: 1, Forte: 1.2 }[r.build] || 1;
+    const A = figOf(p, cat), c = { Mince: 0.86, Moyenne: 1, Forte: 1.2 }[r.build] || 1;
     const k = { enfant: 0.3, ado: 0.7 }[cat] ?? 1; // différence de silhouette selon le sexe, plus faible chez l'enfant
     const sexS = sex === 'm' ? 1 + 0.07 * k : sex === 'f' ? 1 - 0.09 * k : 1;
     const waistF = sex === 'f' ? 0.86 - 0.14 * k : 0.9, hipF = sex === 'f' ? 0.86 + 0.08 * k : 0.84;
@@ -497,13 +765,30 @@ function personBody(p, cat, pre, ink, paper) {
     const Wd = S * waistF * (1 + (c - 1) * 0.8), Hp = S * hipF * (1 + (c - 1) * 0.6);
     const footY = 204, hipY = footY - A.lh, legBot = footY - 7;
     shY = hipY - A.th; hr = A.hr; hy = shY - 6 - hr; rx = hr * 0.94;
-    const waistY = shY + A.th * 0.6, kneeY = hipY + A.lh * 0.42, dress = r.outfit === 'Robe ou jupe';
+    const waistY = shY + A.th * 0.6, kneeY = hipY + A.lh * 0.42, dress = ['Jupe', 'Robe', 'Jupe longue', 'Robe longue'].includes(r.outfit), bt = r.outfit.startsWith('Robe') ? top : bot, shortY = hipY + A.lh * 0.32;
+    const longW = r.outfit.endsWith('longue'), hemY = longW ? legBot - 13 : kneeY, tk = r.topkind;
+    const halfW = (y) => (y < waistY ? S + (Wd - S) * Math.min(1, Math.max(0, (y - shY - 10) / (waistY - shY - 10))) : Wd + (Hp - Wd) * Math.min(1, (y - waistY) / (hipY - waistY))) - 2.2; // demi-largeur du buste
     sh(ell(cx, footY + 2, Hp + 20, 5), '#8f7a5a', { line: false, op: 0.3, mask: false });
     // cheveux longs ou bouclés : partie arrière, derrière le corps
-    if (r.hairstyle === 'Longs') {
-      const e = shY + A.th * 0.46;
+    if (r.hairstyle === 'Frisés') sh(ell(cx, hy - hr * 0.2, rx * 1.5, hr * 1.28), hair, { shadeX: cx + rx * 0.5 });
+    if (r.hairstyle === 'Queue de cheval') sh(`M${cx + rx * 0.5} ${hy - hr * 0.8}C${cx + rx + 10} ${hy - hr * 0.6} ${cx + rx + 12} ${hy + hr * 0.6} ${cx + rx + 6} ${shY + 14}C${cx + rx + 2} ${shY + 6} ${cx + rx + 3} ${hy + hr * 0.2} ${cx + rx * 0.6} ${hy - hr * 0.2}Z`, hair, { shadeX: cx + rx + 4 });
+    if (r.hairstyle === 'Tresses') for (const sg of [-1, 1]) { for (let i = 0; i < 6; i++) sh(ell(cx + sg * (rx + 2), hy + hr * 0.35 + i * hr * 0.36, hr * 0.2, hr * 0.22), hair, { sw: 1 }); sh(ell(cx + sg * (rx + 2), hy + hr * 0.35 + 6 * hr * 0.36, 2.4), top, { sw: 0.9 }); }
+    if (r.hairstyle === 'Dreadlocks') for (let i = -5; i <= 5; i++) {
+      const x0 = cx + i * rx * 0.2, x1 = cx + i * (rx * 0.27 + 1.5), y1 = shY + A.th * (0.3 + 0.05 * ((i * 7 + 11) % 3)), d = `M${x0} ${hy - hr * 0.5}C${x0 + i * 2.2} ${hy + hr * 0.4} ${x1 - 2} ${shY - 6} ${x1} ${y1}`;
+      line(d, 6.4); line(d, 4.4, hair); line(d, 0.6, hairD, 0.8);
+    }
+    if (r.hairstyle === 'Couettes') for (const sg of [-1, 1]) {
+      const X = (d) => cx + sg * d;
+      sh(`M${X(rx * 0.7)} ${hy - hr * 0.75}C${X(rx + hr * 0.75)} ${hy - hr * 0.95} ${X(rx + hr * 1.05)} ${hy + hr * 0.2} ${X(rx + hr * 0.7)} ${hy + hr * 0.75}C${X(rx + hr * 0.55)} ${hy + hr * 0.35} ${X(rx + hr * 0.2)} ${hy - hr * 0.2} ${X(rx * 0.75)} ${hy - hr * 0.3}Z`, hair, { shadeX: sg > 0 ? X(rx + hr * 0.4) : 999 });
+      line(`M${X(rx + hr * 0.25)} ${hy - hr * 0.5}Q${X(rx + hr * 0.7)} ${hy - hr * 0.3} ${X(rx + hr * 0.68)} ${hy + hr * 0.45}`, 0.8, hairD);
+      sh(ell(X(rx + hr * 0.08), hy - hr * 0.52, 3, 3.4), top, { sw: 1 });
+    }
+    if (['Longs', 'Mi-longs', 'Ondulés', 'Carré court'].includes(r.hairstyle)) {
+      const e = { Longs: shY + A.th * 0.46, Ondulés: shY + A.th * 0.5, 'Carré court': hy + hr * 1.02 }[r.hairstyle] ?? shY + 3;
       sh(`M${cx - rx - 2} ${hy - hr * 0.2}C${cx - rx - 8} ${hy + hr * 0.8} ${cx - rx - 9} ${e - 10} ${cx - rx - 4} ${e}Q${cx - rx * 0.2} ${e + 6} ${cx} ${e}Q${cx + rx * 0.2} ${e + 6} ${cx + rx + 4} ${e}C${cx + rx + 9} ${e - 10} ${cx + rx + 8} ${hy + hr * 0.8} ${cx + rx + 2} ${hy - hr * 0.2}C${cx + rx} ${hy - hr * 1.3} ${cx - rx} ${hy - hr * 1.3} ${cx - rx - 2} ${hy - hr * 0.2}Z`, hair, { shadeX: cx + rx * 0.4 });
-      for (const sg of [-1, 1]) line(`M${cx + sg * (rx + 3)} ${hy + hr * 0.6}Q${cx + sg * (rx + 6)} ${shY + 8} ${cx + sg * (rx + 2)} ${e - 4}`, 0.9, hairD);
+      for (const sg of [-1, 1]) line(r.hairstyle === 'Ondulés'
+        ? `M${cx + sg * (rx + 3)} ${hy + hr * 0.4}q${sg * 5} ${(e - hy) * 0.15} 0 ${(e - hy) * 0.3}t0 ${(e - hy) * 0.3}`
+        : `M${cx + sg * (rx + 3)} ${hy + hr * 0.6}Q${cx + sg * (rx + 6)} ${Math.min(shY + 8, e - 6)} ${cx + sg * (rx + 2)} ${e - 4}`, 0.9, hairD);
     }
     if (r.hairstyle === 'Courts' && sex === 'f') sh(`M${cx - rx - 3} ${hy - hr * 0.3}C${cx - rx - 5} ${hy + hr * 0.5} ${cx - rx - 2} ${hy + hr * 0.78} ${cx - rx * 0.5} ${hy + hr * 0.8}L${cx + rx * 0.5} ${hy + hr * 0.8}C${cx + rx + 2} ${hy + hr * 0.78} ${cx + rx + 5} ${hy + hr * 0.5} ${cx + rx + 3} ${hy - hr * 0.3}Z`, hair);
     if (r.hairstyle === 'Bouclés') {
@@ -514,28 +799,82 @@ function personBody(p, cat, pre, ink, paper) {
     // jambes et chaussures
     for (const sg of [-1, 1]) {
       const X = (d) => cx + sg * d;
-      if (dress) sh(`M${X(3.5)} ${kneeY}L${X(Hp * 0.62)} ${kneeY}C${X(Hp * 0.64)} ${kneeY + (legBot - kneeY) * 0.6} ${X(Hp * 0.56)} ${legBot - 6} ${X(Hp * 0.55)} ${legBot}L${X(4.5)} ${legBot}C${X(4)} ${legBot - 8} ${X(3.5)} ${kneeY + 10} ${X(3.5)} ${kneeY}Z`, skin, { sw: 1.3 });
+      if (r.outfit === 'Short') {
+        sh(`M${X(2.5)} ${shortY - 4}L${X(Hp * 0.86)} ${shortY - 4}C${X(Hp * 0.86)} ${shortY + (legBot - shortY) * 0.5} ${X(Hp * 0.74)} ${legBot - 10} ${X(Hp * 0.68)} ${legBot}L${X(4)} ${legBot}C${X(3.5)} ${legBot - 14} ${X(2.5)} ${shortY + 12} ${X(2.5)} ${shortY - 4}Z`, skin, { sw: 1.3 });
+        sh(`M${X(1.2)} ${hipY - 3}L${X(Hp - 0.5)} ${hipY - 3}L${X(Hp + 1.5)} ${shortY}L${X(2)} ${shortY}Z`, bot, { shadeX: sg > 0 ? cx + Hp * 0.45 : 999 });
+      } else if (dress) sh(`M${X(3.5)} ${kneeY}L${X(Hp * 0.62)} ${kneeY}C${X(Hp * 0.64)} ${kneeY + (legBot - kneeY) * 0.6} ${X(Hp * 0.56)} ${legBot - 6} ${X(Hp * 0.55)} ${legBot}L${X(4.5)} ${legBot}C${X(4)} ${legBot - 8} ${X(3.5)} ${kneeY + 10} ${X(3.5)} ${kneeY}Z`, skin, { sw: 1.3 });
       else {
         sh(`M${X(1.2)} ${hipY - 3}L${X(Hp - 0.5)} ${hipY - 3}C${X(Hp + 0.5)} ${hipY + A.lh * 0.35} ${X(Hp * 0.8)} ${legBot - 16} ${X(Hp * 0.72)} ${legBot}L${X(3.5)} ${legBot}C${X(3)} ${legBot - 20} ${X(1.5)} ${hipY + A.lh * 0.4} ${X(1.2)} ${hipY - 3}Z`, bot, { shadeX: sg > 0 ? cx + Hp * 0.45 : 999 });
         line(`M${X(Hp * 0.5)} ${hipY + A.lh * 0.45}q${sg * 2} 4 0 8`, 0.8, ink, 0.6);
+        if (r.outfit === 'Jogging') { line(`M${X(Hp - 0.8)} ${hipY}C${X(Hp)} ${hipY + A.lh * 0.35} ${X(Hp * 0.8)} ${legBot - 16} ${X(Hp * 0.73)} ${legBot - 6}`, 1.5, '#fffaf0', 0.9); sh(`M${X(3.6)} ${legBot - 6}L${X(Hp * 0.74)} ${legBot - 6}L${X(Hp * 0.72)} ${legBot}L${X(3.5)} ${legBot}Z`, shade(bot, 0.85), { sw: 1 }); }
+        if (r.outfit === 'Jean') line(`M${X(Hp * 0.62)} ${hipY + 2}C${X(Hp * 0.6)} ${hipY + A.lh * 0.4} ${X(Hp * 0.55)} ${legBot - 14} ${X(Hp * 0.52)} ${legBot - 2}`, 0.7, '#f3e6c4', 0.9); // couture du jean
       }
-      const lc = X(((dress ? Hp * 0.55 : Hp * 0.72) + 4) / 2) + sg * 2.5;
-      sh(`M${lc - 8} ${footY - 2}C${lc - 8} ${footY - 9} ${lc + 8} ${footY - 9} ${lc + 8} ${footY - 2}Q${lc + 8} ${footY + 1} ${lc + 4} ${footY + 1}H${lc - 4}Q${lc - 8} ${footY + 1} ${lc - 8} ${footY - 2}Z`, '#6a4e3a', { sw: 1.2 });
+      const lc = X(((dress ? Hp * 0.55 : r.outfit === 'Short' ? Hp * 0.68 : Hp * 0.72) + 4) / 2) + sg * 2.5, shc = shade(COLORS[r.shoecolor][1], r.shoecolor === 'blanc' ? 0.95 : 0.8);
+      const shoe = `M${lc - 8} ${footY - 2}C${lc - 8} ${footY - 9} ${lc + 8} ${footY - 9} ${lc + 8} ${footY - 2}Q${lc + 8} ${footY + 1} ${lc + 4} ${footY + 1}H${lc - 4}Q${lc - 8} ${footY + 1} ${lc - 8} ${footY - 2}Z`;
+      if (r.shoes === 'Escarpins') { sh(shoe, skin, { sw: 1.1 }); sh(`M${lc - 8.5} ${footY - 3}Q${lc} ${footY - 7} ${lc + 8.5} ${footY - 3}Q${lc + 8.5} ${footY + 1} ${lc + 4} ${footY + 1}H${lc - 4}Q${lc - 8.5} ${footY + 1} ${lc - 8.5} ${footY - 3}Z`, shc, { sw: 1.1 }); }
+      else if (r.shoes === 'Sandales') { sh(shoe, skin, { sw: 1.1 }); line(`M${lc - 6} ${footY - 5}H${lc + 6}M${lc - 7} ${footY - 1}H${lc + 7}`, 1.6, shc); }
+      else {
+        if (r.shoes === 'Bottes') { sh(`M${lc - 6.8} ${footY - A.lh * 0.5}H${lc + 6.8}V${footY - 4}H${lc - 6.8}Z`, shc, { sw: 1.1, shadeX: sg > 0 ? lc + 2 : 999 }); line(`M${lc - 6.8} ${footY - A.lh * 0.5 + 3}H${lc + 6.8}`, 0.7, ink, 0.6); }
+        if (r.shoes === 'Bottines') sh(`M${lc - 6} ${footY - 15}H${lc + 6}V${footY - 4}H${lc - 6}Z`, shc, { sw: 1.1 });
+        sh(shoe, shc, { sw: 1.2 });
+        if (r.shoes === 'Baskets') { sh(`M${lc - 8.5} ${footY - 2.5}H${lc + 8.5}V${footY + 1}H${lc - 8.5}Z`, '#fbf6ea', { sw: 1 }); for (const dx of [-3, 0, 3]) dot(lc + dx, footY - 6, 0.7, '#fffaf0'); }
+        else line(`M${lc - 7} ${footY - 1}H${lc + 7}`, 0.7, '#fffaf0', 0.5); // semelle
+      }
     }
     // haut (pull, chemise…) puis jupe
     sh(`M${cx - S * 0.5} ${shY - 2}Q${cx} ${shY + 7} ${cx + S * 0.5} ${shY - 2}C${cx + S * 0.88} ${shY - 2} ${cx + S} ${shY + 3} ${cx + S} ${shY + 12}C${cx + S * 0.98} ${waistY - 12} ${cx + Wd} ${waistY - 6} ${cx + Wd} ${waistY}C${cx + Wd} ${waistY + 8} ${cx + Hp} ${hipY - 10} ${cx + Hp} ${hipY}L${cx - Hp} ${hipY}C${cx - Hp} ${hipY - 10} ${cx - Wd} ${waistY + 8} ${cx - Wd} ${waistY}C${cx - Wd} ${waistY - 6} ${cx - S * 0.98} ${waistY - 12} ${cx - S} ${shY + 12}C${cx - S} ${shY + 3} ${cx - S * 0.88} ${shY - 2} ${cx - S * 0.5} ${shY - 2}Z`, top, { shadeX: cx + S * 0.35 });
     line(`M${cx - S * 0.42} ${shY + 1}Q${cx} ${shY + 9.5} ${cx + S * 0.42} ${shY + 1}`, 0.9, ink, 0.7);
     if (!dress) line(`M${cx - Hp + 2} ${hipY - 4}H${cx + Hp - 2}`, 0.8, ink, 0.6);
-    if (dress) {
-      sh(`M${cx - Wd - 1} ${waistY}L${cx + Wd + 1} ${waistY}C${cx + Wd + 6} ${waistY + 12} ${cx + Hp * 1.35} ${kneeY - 12} ${cx + Hp * 1.45} ${kneeY}Q${cx} ${kneeY + 9} ${cx - Hp * 1.45} ${kneeY}C${cx - Hp * 1.35} ${kneeY - 12} ${cx - Wd - 6} ${waistY + 12} ${cx - Wd - 1} ${waistY}Z`, bot, { shadeX: cx + Hp * 0.5 });
-      for (const sg of [-1, 1]) line(`M${cx + sg * Hp * 0.4} ${waistY + 12}Q${cx + sg * Hp * 0.62} ${kneeY - 10} ${cx + sg * Hp * 0.75} ${kneeY + 3}`, 0.8, ink, 0.55);
+    if (tk === 'Marinière') { const sc = ['blanc', 'creme', 'jaune', 'gris'].includes(r.top) ? '#46628a' : '#fffaf0'; for (let y = shY + 9; y < hipY - 5; y += 6) line(`M${cx - halfW(y)} ${y}H${cx + halfW(y)}`, 1.7, sc, 0.9); }
+    if (tk === 'Doudoune') { for (let y = shY + 12; y < hipY - 3; y += 9) line(`M${cx - halfW(y)} ${y}Q${cx} ${y + 2} ${cx + halfW(y)} ${y}`, 0.8, ink, 0.55); line(`M${cx + 1} ${shY + 4}V${hipY - 1}`, 1, ink, 0.7); }
+    if (tk === 'Débardeur') {
+      for (const sg of [-1, 1]) sh(`M${cx + sg * S * 0.52} ${shY - 2}C${cx + sg * S * 0.88} ${shY - 2} ${cx + sg * S} ${shY + 3} ${cx + sg * S} ${shY + 12}L${cx + sg * S * 0.97} ${shY + 17}C${cx + sg * S * 0.8} ${shY + 15} ${cx + sg * S * 0.64} ${shY + 7} ${cx + sg * S * 0.58} ${shY - 1}Z`, skin, { sw: 1.1 });
+      sh(`M${cx - S * 0.4} ${shY - 1}Q${cx} ${shY + 15} ${cx + S * 0.4} ${shY - 1}Z`, skin, { sw: 1.1 });
     }
-    // bras et mains
-    const wristY = shY + A.th * 0.78;
+    if (tk === 'Polo') { for (const sg of [-1, 1]) sh(`M${cx} ${shY + 3}L${cx + sg * S * 0.4} ${shY - 2}L${cx + sg * S * 0.34} ${shY + 7}Z`, shade(top, 1.15), { sw: 1 }); line(`M${cx} ${shY + 3}V${shY + 15}`, 0.9); dot(cx + 1.6, shY + 7.5, 0.9, ink); dot(cx + 1.6, shY + 12, 0.9, ink); }
+    if (tk === 'Gilet') { sh(`M${cx - S * 0.34} ${shY}L${cx} ${waistY + 2}L${cx + S * 0.34} ${shY}Q${cx} ${shY + 6} ${cx - S * 0.34} ${shY}Z`, '#f6efe0', { sw: 1 }); line(`M${cx} ${waistY + 2}V${hipY - 1}`, 1); for (let y = waistY - 2; y < hipY - 4; y += 7) dot(cx + 2.6, y, 1.1, '#d8c39a'); }
+    if (tk === 'Costume' || tk === 'Manteau') {
+      const vy = tk === 'Costume' ? waistY + 2 : waistY - 8, tie = r.top === 'rouge' ? '#46628a' : '#9c4740';
+      sh(`M${cx - S * 0.3} ${shY}L${cx} ${vy}L${cx + S * 0.3} ${shY}Q${cx} ${shY + 6} ${cx - S * 0.3} ${shY}Z`, tk === 'Costume' ? '#fbf6ea' : shade(top, 0.82), { sw: 1 });
+      if (tk === 'Costume') sh(`M${cx - 2} ${shY + 4}H${cx + 2}L${cx + 3.4} ${vy - 6}L${cx} ${vy - 1}L${cx - 3.4} ${vy - 6}Z`, tie, { sw: 0.9 });
+      for (const sg of [-1, 1]) line(`M${cx + sg * S * 0.46} ${shY - 1}L${cx + sg * S * 0.22} ${shY + A.th * 0.3}L${cx + sg * 1.5} ${vy}`, 1, ink, 0.85);
+      line(`M${cx + 1} ${vy}V${hipY - 1}`, 0.9); for (const y of [vy + 6, vy + 14]) if (y < hipY - 3) dot(cx + 3.2, y, 1.2, ink);
+    }
+    if (tk === 'Pull' || tk === 'Sweat à capuche') for (let i = -3; i <= 3; i++) line(`M${cx + (i * Wd) / 3.6} ${hipY - (dress ? 0 : 4)}v-4`, 0.6, ink, 0.45); // bas côtelé
+    if (tk === 'Chemise') { for (const sg of [-1, 1]) sh(`M${cx} ${shY + 4}L${cx + sg * S * 0.42} ${shY - 1}L${cx + sg * S * 0.3} ${shY + 9}Z`, shade(top, 1.18), { sw: 1 }); for (let y = shY + 12; y < hipY - 6; y += 9) dot(cx, y, 1.1, ink); }
+    if (tk === 'Veste') { sh(`M${cx - S * 0.2} ${shY + 2}L${cx + S * 0.2} ${shY + 2}L${cx + S * 0.16} ${hipY}L${cx - S * 0.16} ${hipY}Z`, '#f6efe0', { sw: 1 }); for (const sg of [-1, 1]) line(`M${cx + sg * S * 0.45} ${shY}L${cx + sg * S * 0.2} ${waistY - 4}`, 1, ink, 0.8); }
+    if (tk === 'Sweat à capuche') { sh(`M${cx - S * 0.62} ${shY + 1}Q${cx} ${shY - 12} ${cx + S * 0.62} ${shY + 1}Q${cx} ${shY + 10} ${cx - S * 0.62} ${shY + 1}Z`, shade(top, 0.85), { sw: 1.1 }); sh(`M${cx - S * 0.45} ${waistY + 2}H${cx + S * 0.45}L${cx + S * 0.55} ${hipY - 5}H${cx - S * 0.55}Z`, top, { sw: 0.9 }); for (const sg of [-1, 1]) line(`M${cx + sg * 4} ${shY + 4}v12`, 0.8, '#fffaf0'); }
+    if (r.outfit === 'Salopette') {
+      const by = shY + A.th * 0.34;
+      for (const sg of [-1, 1]) { const d = `M${cx + sg * S * 0.36} ${by + 2}L${cx + sg * S * 0.58} ${shY - 1}`; line(d, 4); line(d, 2.4, bot); }
+      sh(`M${cx - S * 0.4} ${by}H${cx + S * 0.4}L${cx + Hp * 0.92} ${hipY}H${cx - Hp * 0.92}Z`, bot, { shadeX: cx + S * 0.25 });
+      line(`M${cx - S * 0.2} ${by + 5}h${S * 0.4}v${A.th * 0.16}h${-S * 0.4}Z`, 0.8, ink, 0.6);
+      for (const sg of [-1, 1]) dot(cx + sg * S * 0.33, by + 2.6, 1.3, '#d8a85c');
+    }
+    if (dress) {
+      const fl = longW ? 1.6 : 1.45;
+      sh(`M${cx - Wd - 1} ${waistY}L${cx + Wd + 1} ${waistY}C${cx + Wd + 6} ${waistY + 12} ${cx + Hp * 1.35} ${hemY - 12} ${cx + Hp * fl} ${hemY}Q${cx} ${hemY + 9} ${cx - Hp * fl} ${hemY}C${cx - Hp * 1.35} ${hemY - 12} ${cx - Wd - 6} ${waistY + 12} ${cx - Wd - 1} ${waistY}Z`, bt, { shadeX: cx + Hp * 0.5 });
+      for (const sg of [-1, 1]) line(`M${cx + sg * Hp * 0.4} ${waistY + 12}Q${cx + sg * Hp * 0.62} ${hemY - 10} ${cx + sg * Hp * 0.75} ${hemY + 3}`, 0.8, ink, 0.55);
+    }
+    if (tk === 'Manteau') {
+      const cy2 = hipY + A.lh * 0.5;
+      sh(`M${cx - Hp - 1} ${hipY - 8}H${cx + Hp + 1}L${cx + Hp * 1.22} ${cy2}Q${cx} ${cy2 + 4} ${cx - Hp * 1.22} ${cy2}Z`, top, { shadeX: cx + Hp * 0.4 });
+      line(`M${cx + 1} ${hipY - 8}V${cy2 + 1}`, 0.9); line(`M${cx - Hp - 1} ${hipY - 6}H${cx + Hp + 1}`, 2.2, shade(top, 0.75));
+    }
+    // bras et mains : posture libre, main tendue vers un voisin, ou bébé porté (dessiné plus bas, après le cou)
+    const wristY = shY + A.th * 0.78, aw = Math.max(7, S * 0.33);
+    const tee = ['T-shirt', 'Polo', 'Débardeur'].includes(tk), bare = tk === 'Débardeur', path = (pts) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+    const limb = (pts) => { const d = path(pts), [a, b] = pts; out.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${aw + 2.6}" stroke-linecap="round" stroke-linejoin="round" ${F}/><path d="${tee ? path([a, [a[0] + (b[0] - a[0]) * (bare ? 0.05 : 0.45), a[1] + (b[1] - a[1]) * (bare ? 0.05 : 0.45)]]) : d}" fill="none" stroke="${bare ? skin : top}" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`); if (tee) out.push(`<path d="${path([[a[0] + (b[0] - a[0]) * 0.45, a[1] + (b[1] - a[1]) * 0.45], ...pts.slice(1)])}" fill="none" stroke="${skin}" stroke-width="${aw - 1.5}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`); };
+    const hand = (x, y) => sh(ell(x, y, 4.4, 5), skin, { sw: 1.1 });
     for (const sg of [-1, 1]) {
-      const X = (d) => cx + sg * d;
-      sh(`M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 18} ${X(S + 10)} ${shY + A.th * 0.42}C${X(S + 10.5)} ${wristY - 14} ${X(S + 9)} ${wristY - 4} ${X(S + 8.5)} ${wristY}L${X(S + 0.5)} ${wristY}C${X(S + 1)} ${wristY - 10} ${X(S + 1.5)} ${shY + A.th * 0.5} ${X(S - 1)} ${shY + 20}Z`, top, { sw: 1.3, shadeX: sg > 0 ? X(S + 5) : 999 });
-      line(`M${X(S + 0.8)} ${wristY - 3}L${X(S + 8.6)} ${wristY - 3}`, 0.8, ink, 0.6);
+      const X = (d) => cx + sg * d, tg = sg < 0 ? o.handL : o.handR;
+      if (o.carry) continue;
+      if (tg) { const sx = X(S - 3), sy = shY + 7; limb([[sx, sy], [(sx + tg.x) / 2 + sg * 3, (sy + tg.y) / 2 + 4], [tg.x - sg * 2, tg.y - 2.5]]); hand(tg.x, tg.y); continue; }
+      const arm = `M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 18} ${X(S + 10)} ${shY + A.th * 0.42}C${X(S + 10.5)} ${wristY - 14} ${X(S + 9)} ${wristY - 4} ${X(S + 8.5)} ${wristY}L${X(S + 0.5)} ${wristY}C${X(S + 1)} ${wristY - 10} ${X(S + 1.5)} ${shY + A.th * 0.5} ${X(S - 1)} ${shY + 20}Z`;
+      sh(arm, tee ? skin : top, { sw: 1.3, shadeX: sg > 0 ? X(S + 5) : 999 });
+      if (tee && !bare) sh(`M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 14} ${X(S + 10.5)} ${shY + A.th * 0.3}L${X(S + 0.5)} ${shY + A.th * 0.34}C${X(S)} ${shY + 18} ${X(S - 1)} ${shY + 12} ${X(S - 5)} ${shY + 3}Z`, top, { sw: 1.2 });
+      else line(`M${X(S + 0.8)} ${wristY - 3}L${X(S + 8.6)} ${wristY - 3}`, 0.8, ink, 0.6);
+      if (r.jewel === 'Montre' && sg < 0) sh(`M${X(S + 0.6)} ${wristY - 2.5}H${X(S + 8.8)}V${wristY + 0.5}H${X(S + 0.6)}Z`, '#d8a85c', { sw: 0.8 });
       sh(ell(X(S + 4.6), wristY + 4.6, 4.6, 5.3), skin, { sw: 1.1 });
     }
     if (r.accessory === 'Écharpe') {
@@ -544,33 +883,82 @@ function personBody(p, cat, pre, ink, paper) {
       line(`M${cx + S * 0.18} ${shY + A.th * 0.3}h9M${cx + S * 0.18} ${shY + A.th * 0.38}h9`, 0.8, '#fffaf0');
     }
     sh(`M${cx - hr * 0.27} ${hy + hr * 0.7}V${shY + 3}Q${cx} ${shY + 7} ${cx + hr * 0.27} ${shY + 3}V${hy + hr * 0.7}Z`, skin, { shadeX: cx + 2, sw: 1.2 });
+    if (tk === 'Col roulé' || tk === 'Doudoune') { sh(`M${cx - hr * 0.4} ${hy + hr * 0.92}H${cx + hr * 0.4}L${cx + hr * 0.46} ${shY + 5}Q${cx} ${shY + 9} ${cx - hr * 0.46} ${shY + 5}Z`, tk === 'Doudoune' ? shade(top, 0.88) : top, { sw: 1.2 }); line(`M${cx - hr * 0.38} ${hy + hr * 0.92 + 3}H${cx + hr * 0.38}M${cx - hr * 0.42} ${shY}H${cx + hr * 0.42}`, 0.7, ink, 0.5); }
+    if (r.jewel === 'Collier' && tk !== 'Col roulé') line(`M${cx - hr * 0.3} ${shY + 1}Q${cx} ${shY + 9} ${cx + hr * 0.3} ${shY + 1}`, 1.2, '#d8a85c');
+    if (r.jewel === 'Sac' && !o.carry) { line(`M${cx + S * 0.55} ${shY + 1}L${cx - S * 0.75} ${hipY - 6}`, 1.6, '#7a5236'); sh(`M${cx - S - 6} ${hipY - 12}H${cx - S + 8}V${hipY + 4}H${cx - S - 6}Z`, '#a9714b', { sw: 1.1 }); }
+    if (o.carry) {
+      // bébé emmailloté dans les bras : tête contre l'épaule gauche, bras droit sous le lange
+      const b = pa(o.carry), T = A.th, bx = cx - S * 0.5, by = shY + T * 0.27, rb = hr * 0.6;
+      limb([[cx - S + 3, shY + 7], [cx - S - 5, shY + T * 0.5], [bx - rb * 0.3, by + rb * 0.9]]);
+      hand(bx - rb * 0.3, by + rb * 0.95);
+      sh(rell(cx + S * 0.08, shY + T * 0.5, S * 0.8, S * 0.42, 24), COLORS[b.top][1], { shadeX: cx + S * 0.3 });
+      line(`M${cx - S * 0.25} ${shY + T * 0.42}Q${cx + S * 0.1} ${shY + T * 0.62} ${cx + S * 0.55} ${shY + T * 0.66}`, 0.8, ink, 0.55);
+      sh(ell(bx, by, rb), SKINS[b.skin][1], { shadeX: bx + rb * 0.45, shadeOp: 0.25 });
+      if (b.hairstyle !== 'Chauve') line(`M${bx - rb * 0.3} ${by - rb * 0.92}C${bx + rb * 0.2} ${by - rb * 1.25} ${bx + rb * 0.5} ${by - rb * 0.75} ${bx + rb * 0.05} ${by - rb * 0.72}`, 1.6, shade(HAIRC[b.haircolor][1], 0.75));
+      for (const sg of [-1, 1]) sh(ell(bx + sg * rb * 0.5, by + rb * 0.38, rb * 0.2, rb * 0.12), '#d98f8f', { line: false, op: 0.45, mask: false });
+      line(`M${bx - rb * 0.5} ${by + rb * 0.05}q${rb * 0.17} ${rb * 0.16} ${rb * 0.34} 0M${bx + rb * 0.16} ${by + rb * 0.05}q${rb * 0.17} ${rb * 0.16} ${rb * 0.34} 0`, 1);
+      line(`M${bx - rb * 0.14} ${by + rb * 0.45}q${rb * 0.14} ${rb * 0.12} ${rb * 0.28} 0`, 0.9);
+      limb([[cx + S - 3, shY + 7], [cx + S + 6, shY + T * 0.6], [cx - S * 0.15, shY + T * 0.72]]);
+      hand(cx - S * 0.22, shY + T * 0.71);
+    }
   }
 
   // ---- tête et visage ----
-  for (const sg of [-1, 1]) { sh(ell(cx + sg * rx, hy + hr * 0.12, hr * 0.16, hr * 0.24), skin, { sw: 1.1 }); }
-  sh(ell(cx, hy, rx, hr * 1.02), skin, { shadeX: cx + rx * 0.5, shadeOp: 0.3 });
+  if (!baby) rx = hr * ({ Rond: 1.0, Carré: 0.96, Allongé: 0.86 }[r.face] || 0.94);
+  for (const sg of [-1, 1]) { sh(ell(cx + sg * rx, hy + hr * 0.12, hr * 0.16, hr * 0.24), skin, { sw: 1.1 }); if (r.jewel === "Boucles d'oreilles" && !baby) dot(cx + sg * rx, hy + hr * 0.42, 1.6, '#d8a85c'); }
+  const fs = baby ? 'Rond' : r.face, ry = hr * ({ Rond: 0.98, Allongé: 1.1 }[fs] || 1.02);
+  if (!baby) rx = hr * ({ Rond: 1.0, Carré: 0.96, Allongé: 0.86 }[fs] || 0.94);
+  const rq = rx * 0.5, head = fs === 'Carré' ? `M${cx - rx} ${hy - ry + rq}Q${cx - rx} ${hy - ry} ${cx - rx + rq} ${hy - ry}H${cx + rx - rq}Q${cx + rx} ${hy - ry} ${cx + rx} ${hy - ry + rq}V${hy + ry - rq}Q${cx + rx} ${hy + ry} ${cx + rx - rq} ${hy + ry}H${cx - rx + rq}Q${cx - rx} ${hy + ry} ${cx - rx} ${hy + ry - rq}Z` : ell(cx, hy, rx, ry);
+  sh(head, skin, { shadeX: cx + rx * 0.5, shadeOp: 0.3 });
   const eyY = hy + hr * (baby ? 0.2 : 0.12), ex = hr * (baby ? 0.34 : 0.36), big = baby ? 1.35 : cat === 'enfant' ? 1.2 : 1;
   for (const sg of [-1, 1]) sh(ell(cx + sg * hr * 0.55, hy + hr * 0.45, hr * (baby ? 0.22 : 0.17), hr * 0.12), '#d98f8f', { line: false, op: baby ? 0.45 : 0.32, mask: false });
   if (r.mark === 'Taches de rousseur') for (const [dx, dy] of [[-0.52, 0.3], [-0.38, 0.38], [-0.26, 0.28], [0.26, 0.28], [0.38, 0.38], [0.52, 0.3]]) dot(cx + dx * hr, hy + dy * hr, 0.85, '#a8643f');
   if (r.mark === 'Grain de beauté') dot(cx + hr * 0.42, hy + hr * 0.5, 1.2, ink);
   if (r.mark === 'Fossettes') line(`M${cx - hr * 0.36} ${hy + hr * 0.56}q-1.6 1.6 0 3.2M${cx + hr * 0.36} ${hy + hr * 0.56}q1.6 1.6 0 3.2`, 0.8);
-  if (adult && r.beard === 'Barbe') {
-    sh(`M${cx - rx * 0.95} ${hy + hr * 0.15}C${cx - rx} ${hy + hr * 0.95} ${cx - rx * 0.5} ${hy + hr * 1.22} ${cx} ${hy + hr * 1.24}C${cx + rx * 0.5} ${hy + hr * 1.22} ${cx + rx} ${hy + hr * 0.95} ${cx + rx * 0.95} ${hy + hr * 0.15}C${cx + rx * 0.7} ${hy + hr * 0.55} ${cx + hr * 0.3} ${hy + hr * 0.5} ${cx} ${hy + hr * 0.66}C${cx - hr * 0.3} ${hy + hr * 0.5} ${cx - rx * 0.7} ${hy + hr * 0.55} ${cx - rx * 0.95} ${hy + hr * 0.15}Z`, hair, { mask: false, shadeX: cx + rx * 0.4 });
-    line(`M${cx - hr * 0.5} ${hy + hr * 0.8}l1 3M${cx - hr * 0.2} ${hy + hr * 0.95}l0.5 3M${cx + hr * 0.2} ${hy + hr * 0.95}l-0.5 3M${cx + hr * 0.5} ${hy + hr * 0.8}l-1 3`, 0.7, hairD);
+  // barbe : une seule forme qui suit la mâchoire et laisse la bouche visible, moustache par-dessus, quelques poils dessinés
+  const grown = adult || cat === 'ado', bd = grown && sex !== 'f' ? r.beard : 'Non'; // pas de barbe pour une femme (question masquée)
+  const jaw = (inX, inY, outY, top = -0.02) => {
+    const side = (sg) => `${cx + sg * rx * 0.99} ${hy + hr * top}`, mid = hy + hr * (0.55 + outY * 0.2);
+    return `M${side(-1)}C${cx - rx * 1.03} ${mid} ${cx - rx * 0.6} ${hy + hr * outY} ${cx} ${hy + hr * outY}C${cx + rx * 0.6} ${hy + hr * outY} ${cx + rx * 1.03} ${mid} ${side(1)}`
+      + `L${cx + rx * inX} ${hy + hr * top}C${cx + rx * inX} ${hy + hr * 0.42} ${cx + hr * 0.42} ${hy + hr * inY} ${cx} ${hy + hr * inY}C${cx - hr * 0.42} ${hy + hr * inY} ${cx - rx * inX} ${hy + hr * 0.42} ${cx - rx * inX} ${hy + hr * top}Z`;
+  };
+  const stache = `M${cx} ${hy + hr * 0.47}C${cx - hr * 0.16} ${hy + hr * 0.41} ${cx - hr * 0.4} ${hy + hr * 0.49} ${cx - hr * 0.45} ${hy + hr * 0.7}C${cx - hr * 0.32} ${hy + hr * 0.62} ${cx - hr * 0.14} ${hy + hr * 0.59} ${cx} ${hy + hr * 0.6}C${cx + hr * 0.14} ${hy + hr * 0.59} ${cx + hr * 0.32} ${hy + hr * 0.62} ${cx + hr * 0.45} ${hy + hr * 0.7}C${cx + hr * 0.4} ${hy + hr * 0.49} ${cx + hr * 0.16} ${hy + hr * 0.41} ${cx} ${hy + hr * 0.47}Z`;
+  const beardC = shade(hair, 1.06), strands = (pts) => line(pts.map(([x, y, l]) => `M${cx + x * hr} ${hy + y * hr}l${x * 0.6} ${l}`).join(''), 0.7, hairD, 0.8);
+  if (bd === 'Trois jours') {
+    sh(jaw(0.7, 0.86, 1.06, 0.12), hair, { line: false, mask: false, op: 0.26 });
+    sh(stache, hair, { line: false, mask: false, op: 0.26 });
+    for (let i = 0; i < 18; i++) { const t = Math.PI * (0.1 + 0.8 * ((i * 0.618) % 1)), d = 0.74 + 0.2 * ((i * 0.37) % 1); dot(cx + Math.cos(t) * rx * d, hy + hr * 0.3 + Math.sin(t) * hr * 0.72 * d, 0.38, hairD); }
   }
-  line(baby ? `M${cx - 4.5} ${hy + hr * 0.52}Q${cx} ${hy + hr * 0.68} ${cx + 4.5} ${hy + hr * 0.52}` : `M${cx - hr * 0.2} ${hy + hr * 0.58}Q${cx} ${hy + hr * 0.74} ${cx + hr * 0.2} ${hy + hr * 0.58}`, 1.3);
-  if (!baby && cat !== 'enfant' && r.beard === 'Moustache') sh(`M${cx - hr * 0.32} ${hy + hr * 0.56}Q${cx - hr * 0.1} ${hy + hr * 0.42} ${cx} ${hy + hr * 0.5}Q${cx + hr * 0.1} ${hy + hr * 0.42} ${cx + hr * 0.32} ${hy + hr * 0.56}Q${cx} ${hy + hr * 0.6} ${cx - hr * 0.32} ${hy + hr * 0.56}Z`, hair, { mask: false, sw: 1 });
+  if (bd === 'Courte' || bd === 'Longue') {
+    const outY = bd === 'Longue' ? 1.72 : 1.16;
+    sh(jaw(0.78, 0.86, outY), beardC, { mask: false, sw: 1.1, shadeX: cx + rx * 0.35, shadeOp: 0.3 });
+    strands([[-0.62, 0.62, 2.6], [-0.42, 0.9, 2.8], [-0.14, 1.0, 2.6], [0.14, 1.0, 2.6], [0.42, 0.9, 2.8], [0.62, 0.62, 2.6]]);
+    if (bd === 'Longue') { line(`M${cx - hr * 0.3} ${hy + hr * 1.15}q${hr * 0.1} ${hr * 0.25} 0 ${hr * 0.42}M${cx} ${hy + hr * 1.12}q${hr * 0.1} ${hr * 0.3} 0 ${hr * 0.5}M${cx + hr * 0.3} ${hy + hr * 1.15}q${hr * 0.1} ${hr * 0.25} 0 ${hr * 0.42}`, 0.8, hairD, 0.85); }
+  }
+  if (bd === 'Collier de barbe') sh(jaw(0.88, 1.0, 1.13, 0.05), beardC, { mask: false, sw: 1 });
+  if (bd === 'Favoris') for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.99} ${hy - hr * 0.1}C${cx + sg * rx * 1.01} ${hy + hr * 0.25} ${cx + sg * rx * 0.96} ${hy + hr * 0.5} ${cx + sg * rx * 0.86} ${hy + hr * 0.62}L${cx + sg * rx * 0.68} ${hy + hr * 0.5}C${cx + sg * rx * 0.74} ${hy + hr * 0.3} ${cx + sg * rx * 0.76} ${hy + hr * 0.1} ${cx + sg * rx * 0.76} ${hy - hr * 0.1}Z`, beardC, { mask: false, sw: 1 });
+  if (bd === 'Bouc') sh(`M${cx - hr * 0.42} ${hy + hr * 0.66}C${cx - hr * 0.44} ${hy + hr * 0.92} ${cx - hr * 0.24} ${hy + hr * 1.1} ${cx} ${hy + hr * 1.12}C${cx + hr * 0.24} ${hy + hr * 1.1} ${cx + hr * 0.44} ${hy + hr * 0.92} ${cx + hr * 0.42} ${hy + hr * 0.66}L${cx + hr * 0.3} ${hy + hr * 0.68}C${cx + hr * 0.28} ${hy + hr * 0.84} ${cx + hr * 0.16} ${hy + hr * 0.88} ${cx} ${hy + hr * 0.88}C${cx - hr * 0.16} ${hy + hr * 0.88} ${cx - hr * 0.28} ${hy + hr * 0.84} ${cx - hr * 0.3} ${hy + hr * 0.68}Z`, beardC, { mask: false, sw: 1 });
+  const hasStache = ['Courte', 'Longue', 'Bouc', 'Moustache'].includes(bd), my = hy + hr * (hasStache || bd === 'Moustache guidon' ? 0.69 : 0.58);
+  line(baby ? `M${cx - 4.5} ${hy + hr * 0.52}Q${cx} ${hy + hr * 0.68} ${cx + 4.5} ${hy + hr * 0.52}` : `M${cx - hr * 0.18} ${my}Q${cx} ${my + hr * 0.14} ${cx + hr * 0.18} ${my}`, 1.3);
+  if (hasStache) { sh(stache, beardC, { mask: false, sw: 1 }); line(`M${cx - hr * 0.3} ${hy + hr * 0.55}l1.2 1.6M${cx - hr * 0.12} ${hy + hr * 0.52}l0.6 1.8M${cx + hr * 0.12} ${hy + hr * 0.52}l-0.6 1.8M${cx + hr * 0.3} ${hy + hr * 0.55}l-1.2 1.6`, 0.6, hairD, 0.8); }
+  if (bd === 'Moustache guidon') for (const sg of [-1, 1]) { const d = `M${cx} ${hy + hr * 0.53}C${cx + sg * hr * 0.2} ${hy + hr * 0.47} ${cx + sg * hr * 0.42} ${hy + hr * 0.62} ${cx + sg * hr * 0.56} ${hy + hr * 0.5}q${sg * hr * 0.06} ${-hr * 0.1} ${-sg * hr * 0.04} ${-hr * 0.14}`; line(d, 4.2); line(d, 2.6, beardC); }
   line(`M${cx - 0.5} ${hy + hr * 0.26}Q${cx - 2.6} ${hy + hr * 0.4} ${cx + 1} ${hy + hr * 0.42}`, 1);
   for (const sg of [-1, 1]) {
     const x = cx + sg * ex;
-    out.push(`<ellipse cx="${x}" cy="${eyY}" rx="${1.8 * big}" ry="${2.4 * big}" fill="${ink}" ${F}/>`);
+    out.push(`<ellipse cx="${x}" cy="${eyY}" rx="${1.9 * big}" ry="${2.5 * big}" fill="${EYES[r.eyes][1]}" stroke="${ink}" stroke-width=".5" ${F}/><ellipse cx="${x}" cy="${eyY + 0.2}" rx="${1.05 * big}" ry="${1.45 * big}" fill="${ink}" ${F}/>`);
     dot(x + 0.6 * big, eyY - 0.8 * big, 0.65 * big, '#fffaf0');
-    if (!baby) line(`M${x - sg * hr * 0.14} ${eyY - hr * 0.3}Q${x + sg * hr * 0.02} ${eyY - hr * 0.4} ${x + sg * hr * 0.16} ${eyY - hr * 0.28}`, 1.3, hairD);
+    if (!baby) line(`M${x - sg * hr * 0.14} ${eyY - hr * 0.3}Q${x + sg * hr * 0.02} ${eyY - hr * 0.4} ${x + sg * hr * 0.16} ${eyY - hr * 0.28}`, { Fins: 0.8, Épais: 2.1 }[r.brows] || 1.3, hairD);
     if (sex === 'f' && !baby && cat !== 'enfant') line(`M${x + sg * 1.6 * big} ${eyY - 1.8 * big}l${sg * 2} -1.4`, 0.9);
     if (cat === 'senior') line(`M${x + sg * hr * 0.2} ${eyY + 0.4}l${sg * 2.6} -1M${x + sg * hr * 0.2} ${eyY + 2.4}l${sg * 2.6} 1`, 0.7, ink, 0.6);
   }
-  if (r.glasses === 'Oui') {
-    for (const sg of [-1, 1]) { out.push(`<circle cx="${cx + sg * ex}" cy="${eyY}" r="${hr * 0.24}" fill="#fffaf0" fill-opacity=".18" stroke="${ink}" stroke-width="1.3" ${F}/>`); line(`M${cx + sg * (ex + hr * 0.24)} ${eyY - 0.5}L${cx + sg * rx} ${eyY - 1.5}`, 1); }
+  if (r.glasses !== 'Non') {
+    const gw = hr * 0.24, sun = r.glasses === 'Solaires', lens = sun ? 'fill="#3b3330" fill-opacity=".82"' : 'fill="#fffaf0" fill-opacity=".18"';
+    for (const sg of [-1, 1]) { const gx = cx + sg * ex;
+      if (r.glasses === 'Rectangulaires') out.push(`<rect x="${gx - gw * 1.1}" y="${eyY - gw * 0.75}" width="${gw * 2.2}" height="${gw * 1.5}" rx="1.6" ${lens} stroke="${ink}" stroke-width="1.3" ${F}/>`);
+      else if (r.glasses === 'Papillon') out.push(`<path d="M${gx - sg * gw * 1.05} ${eyY - gw * 0.35}Q${gx} ${eyY - gw * 0.95} ${gx + sg * gw * 1.25} ${eyY - gw * 1.05}Q${gx + sg * gw * 1.05} ${eyY + gw * 0.95} ${gx - sg * gw * 0.2} ${eyY + gw * 0.85}Q${gx - sg * gw * 1.1} ${eyY + gw * 0.6} ${gx - sg * gw * 1.05} ${eyY - gw * 0.35}Z" ${lens} stroke="${ink}" stroke-width="1.3" ${F}/>`);
+      else out.push(`<circle cx="${gx}" cy="${eyY}" r="${sun ? gw * 1.12 : gw}" ${lens} stroke="${ink}" stroke-width="1.3" ${F}/>`);
+    }
+    for (const sg of [-1, 1]) { line(`M${cx + sg * (ex + hr * 0.24)} ${eyY - 0.5}L${cx + sg * rx} ${eyY - 1.5}`, 1); }
     line(`M${cx - ex + hr * 0.24} ${eyY - 0.5}Q${cx} ${eyY - 2.5} ${cx + ex - hr * 0.24} ${eyY - 0.5}`, 1.1);
   }
 
@@ -581,17 +969,40 @@ function personBody(p, cat, pre, ink, paper) {
       sh(`M${cx - rx * 0.85} ${hy - hr * 0.45}C${cx - rx * 0.6} ${hy - hr * 1.08} ${cx + rx * 0.6} ${hy - hr * 1.08} ${cx + rx * 0.85} ${hy - hr * 0.45}C${cx + rx * 0.4} ${hy - hr * 0.7} ${cx - rx * 0.4} ${hy - hr * 0.7} ${cx - rx * 0.85} ${hy - hr * 0.45}Z`, hair, { op: 0.55, sw: 1 });
       line(`M${cx - 2} ${hy - hr * 0.95}C${cx + 6} ${hy - hr * 1.18} ${cx + 9} ${hy - hr * 0.76} ${cx + 2} ${hy - hr * 0.74}`, 1.8, hairD);
     }
-  } else if (st === 'Courts' || st === 'Longs') {
-    const part = st === 'Longs' || sex === 'f';
+  } else if (st === 'Très courts') {
+    sh(`M${cx - rx} ${hy - hr * 0.05}C${cx - rx - 1} ${hy - hr * 0.85} ${cx - rx * 0.4} ${hy - hr * 1.1} ${cx} ${hy - hr * 1.08}C${cx + rx * 0.4} ${hy - hr * 1.1} ${cx + rx + 1} ${hy - hr * 0.85} ${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.8} ${hy - hr * 0.45} ${cx + rx * 0.4} ${hy - hr * 0.62} ${cx} ${hy - hr * 0.6}C${cx - rx * 0.4} ${hy - hr * 0.62} ${cx - rx * 0.8} ${hy - hr * 0.45} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { op: 0.9, shadeX: cx + rx * 0.45 });
+  } else if (st === 'En brosse') {
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const t = Math.PI * (1.08 + (0.84 * i) / 12), k = i % 2 ? 1.0 : 1.24; pts.push(`${cx + Math.cos(t) * rx * (i % 2 ? 1.0 : 1.08)} ${hy - hr * 0.15 + Math.sin(t) * hr * k}`); }
+    sh(`M${cx - rx} ${hy - hr * 0.05}L${pts.join('L')}L${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.8} ${hy - hr * 0.45} ${cx + rx * 0.4} ${hy - hr * 0.6} ${cx} ${hy - hr * 0.58}C${cx - rx * 0.4} ${hy - hr * 0.6} ${cx - rx * 0.8} ${hy - hr * 0.45} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { shadeX: cx + rx * 0.45, sw: 1.2 });
+  } else if (st === 'Raie sur le côté') {
+    sh(`M${cx - rx - 1} ${hy + hr * 0.1}C${cx - rx - 3} ${hy - hr * 0.9} ${cx - rx * 0.5} ${hy - hr * 1.32} ${cx + hr * 0.1} ${hy - hr * 1.26}C${cx + rx * 0.95} ${hy - hr * 1.24} ${cx + rx + 3} ${hy - hr * 0.7} ${cx + rx + 1} ${hy + hr * 0.1}C${cx + rx * 0.9} ${hy - hr * 0.35} ${cx + rx * 0.6} ${hy - hr * 0.56} ${cx + rx * 0.2} ${hy - hr * 0.6}C${cx - rx * 0.15} ${hy - hr * 0.62} ${cx - rx * 0.38} ${hy - hr * 0.76} ${cx - rx * 0.42} ${hy - hr * 0.9}C${cx - rx * 0.6} ${hy - hr * 0.7} ${cx - rx * 0.88} ${hy - hr * 0.4} ${cx - rx - 1} ${hy + hr * 0.1}Z`, hair, { shadeX: cx + rx * 0.45 });
+    line(`M${cx - rx * 0.42} ${hy - hr * 0.9}L${cx - rx * 0.36} ${hy - hr * 1.24}M${cx - rx * 0.2} ${hy - hr * 1.0}Q${cx + rx * 0.3} ${hy - hr * 1.05} ${cx + rx * 0.75} ${hy - hr * 0.6}M${cx - rx * 0.1} ${hy - hr * 1.14}Q${cx + rx * 0.5} ${hy - hr * 1.12} ${cx + rx * 0.88} ${hy - hr * 0.5}`, 0.9, hairD);
+  } else if (st === 'Coupe garçonne') {
+    sh(`M${cx - rx} ${hy - hr * 0.05}C${cx - rx - 2} ${hy - hr * 0.95} ${cx - rx * 0.4} ${hy - hr * 1.22} ${cx + hr * 0.05} ${hy - hr * 1.18}C${cx + rx * 0.8} ${hy - hr * 1.15} ${cx + rx + 2} ${hy - hr * 0.7} ${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.9} ${hy - hr * 0.3} ${cx + rx * 0.75} ${hy - hr * 0.3} ${cx + rx * 0.62} ${hy - hr * 0.24}L${cx + rx * 0.35} ${hy - hr * 0.4}L${cx + rx * 0.1} ${hy - hr * 0.32}L${cx - rx * 0.2} ${hy - hr * 0.48}L${cx - rx * 0.5} ${hy - hr * 0.46}C${cx - rx * 0.75} ${hy - hr * 0.6} ${cx - rx * 0.9} ${hy - hr * 0.35} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { shadeX: cx + rx * 0.45 });
+    line(`M${cx - rx * 0.6} ${hy - hr * 0.95}Q${cx - rx * 0.1} ${hy - hr * 0.8} ${cx + rx * 0.35} ${hy - hr * 0.45}M${cx - rx * 0.2} ${hy - hr * 1.08}Q${cx + rx * 0.3} ${hy - hr * 0.9} ${cx + rx * 0.6} ${hy - hr * 0.3}`, 0.9, hairD);
+  } else if (st === 'Frisés') {
+    for (let a = 195; a <= 345; a += 15) { const t = (a * Math.PI) / 180; sh(ell(cx + Math.cos(t) * rx * 0.95, hy - hr * 0.15 + Math.sin(t) * hr * 0.95, hr * 0.24), hair, { sw: 0.9 }); }
+  } else if (st === 'Dégarni' && !baby) {
+    for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.92} ${hy - hr * 0.55}Q${cx + sg * (rx + 3)} ${hy - hr * 0.1} ${cx + sg * (rx + 1)} ${hy + hr * 0.25}Q${cx + sg * rx * 0.8} ${hy} ${cx + sg * rx * 0.92} ${hy - hr * 0.55}Z`, hair, { sw: 1 });
+    line(`M${cx - hr * 0.3} ${hy - hr * 0.98}q${hr * 0.15} -3 ${hr * 0.3} 0M${cx + hr * 0.05} ${hy - hr * 1.0}q${hr * 0.15} -3 ${hr * 0.3} 0`, 1, hairD);
+  } else if (['Courts', 'Longs', 'Mi-longs', 'Tresses', 'Queue de cheval', 'Carré court', 'Ondulés', 'Natte', 'Couettes', 'Dreadlocks'].includes(st)) {
+    const part = st !== 'Courts' || sex === 'f';
     sh(part
       ? `M${cx - rx - 1.5} ${hy + hr * 0.3}C${cx - rx - 3} ${hy - hr * 0.9} ${cx - rx * 0.3} ${hy - hr * 1.22} ${cx} ${hy - hr * 1.15}C${cx + rx * 0.3} ${hy - hr * 1.22} ${cx + rx + 3} ${hy - hr * 0.9} ${cx + rx + 1.5} ${hy + hr * 0.3}C${cx + rx * 0.7} ${hy - hr * 0.2} ${cx + hr * 0.25} ${hy - hr * 0.62} ${cx} ${hy - hr * 0.86}C${cx - hr * 0.25} ${hy - hr * 0.62} ${cx - rx * 0.7} ${hy - hr * 0.2} ${cx - rx - 1.5} ${hy + hr * 0.3}Z`
       : `M${cx - rx - 1} ${hy + hr * 0.05}C${cx - rx - 3} ${hy - hr * 0.9} ${cx - rx * 0.4} ${hy - hr * 1.25} ${cx + hr * 0.1} ${hy - hr * 1.18}C${cx + rx * 0.9} ${hy - hr * 1.12} ${cx + rx + 3} ${hy - hr * 0.6} ${cx + rx + 1} ${hy + hr * 0.05}C${cx + rx * 0.85} ${hy - hr * 0.3} ${cx + rx * 0.5} ${hy - hr * 0.5} ${cx + hr * 0.15} ${hy - hr * 0.42}C${cx - hr * 0.2} ${hy - hr * 0.55} ${cx - rx * 0.7} ${hy - hr * 0.35} ${cx - rx - 1} ${hy + hr * 0.05}Z`,
       hair, { shadeX: cx + rx * 0.45 });
     if (part) line(`M${cx - hr * 0.5} ${hy - hr * 0.9}Q${cx - hr * 0.2} ${hy - hr * 0.8} ${cx - hr * 0.05} ${hy - hr * 1.05}M${cx + hr * 0.5} ${hy - hr * 0.9}Q${cx + hr * 0.2} ${hy - hr * 0.8} ${cx + hr * 0.05} ${hy - hr * 1.05}`, 0.9, hairD);
     else line(`M${cx - hr * 0.4} ${hy - hr * 0.95}Q${cx - hr * 0.1} ${hy - hr * 0.75} ${cx + hr * 0.1} ${hy - hr * 0.5}M${cx + hr * 0.1} ${hy - hr * 1.05}Q${cx + hr * 0.4} ${hy - hr * 0.85} ${cx + hr * 0.55} ${hy - hr * 0.55}`, 0.9, hairD);
-    if (st === 'Longs') for (const sg of [-1, 1]) {
-      const X = (d) => cx + sg * d;
-      sh(`M${X(rx * 0.8)} ${hy - hr * 0.3}C${X(rx + 3)} ${hy + hr * 0.4} ${X(rx + 3)} ${hy + hr * 1.1} ${X(rx + 1)} ${shY + 10}L${X(rx + 6.5)} ${shY + 12}C${X(rx + 7.5)} ${hy + hr * 1.0} ${X(rx + 5)} ${hy + hr * 0.2} ${X(rx + 1.5)} ${hy - hr * 0.55}Z`, hair, { sw: 1.2 });
+    if (['Longs', 'Mi-longs', 'Ondulés', 'Carré court'].includes(st)) for (const sg of [-1, 1]) {
+      const X = (d) => cx + sg * d, end = { Longs: shY + 10, Ondulés: shY + 12, 'Carré court': hy + hr * 0.98 }[st] ?? shY - 2;
+      sh(`M${X(rx * 0.8)} ${hy - hr * 0.3}C${X(rx + 3)} ${hy + hr * 0.4} ${X(rx + 3)} ${hy + hr * 1.1} ${X(rx + 1)} ${end}L${X(rx + 6.5)} ${end + 2}C${X(rx + 7.5)} ${hy + hr * 1.0} ${X(rx + 5)} ${hy + hr * 0.2} ${X(rx + 1.5)} ${hy - hr * 0.55}Z`, hair, { sw: 1.2, mask: false, op: 1 });
+    }
+    if (st === 'Ondulés') for (const sg of [-1, 1]) for (const dx of [2, 6.5]) { const y0 = hy + hr * 0.15, L = shY + 12 - y0, d = `M${cx + sg * (rx + dx)} ${y0}q${sg * 5} ${L / 6} 0 ${L / 3}t0 ${L / 3}t0 ${L / 3}`; line(d, 5.4); line(d, 3.6, hair); }
+    if (st === 'Dreadlocks') for (const sg of [-1, 1]) for (const dx of [0.62, 0.92]) { const d = `M${cx + sg * rx * dx} ${hy - hr * 0.55}C${cx + sg * (rx * dx + 2)} ${hy} ${cx + sg * (rx * dx + 3)} ${hy + hr * 0.4} ${cx + sg * (rx * dx + 4)} ${hy + hr * (dx > 0.8 ? 1.0 : 0.25)}`; line(d, 5.6); line(d, 3.8, hair); }
+    if (st === 'Natte') {
+      for (let i = 0; i < 8; i++) { const t = i / 7; sh(rell(cx + rx * (1.04 + 0.06 * Math.sin(t * 3)), hy + hr * 0.75 + t * (shY + hr * 1.3 - hy - hr * 0.75), hr * 0.2, hr * 0.15, 70), hair, { sw: 1 }); }
+      sh(ell(cx + rx * 1.06, shY + hr * 1.45, 2.6), top, { sw: 0.9 });
     }
   } else if (st === 'Bouclés') {
     for (const t of [-1, -0.33, 0.33, 1]) sh(ell(cx + t * hr * 0.5, hy - hr * 0.78, hr * 0.27), hair, { sw: 1.1 });
@@ -606,8 +1017,14 @@ function personBody(p, cat, pre, ink, paper) {
     line(`M${cx - hr * 0.45} ${hy - hr * 0.75}Q${cx - hr * 0.25} ${hy - hr * 0.9} ${cx - hr * 0.05} ${hy - hr * 0.92}`, 1.6, '#fffaf0', 0.7);
   }
 
+  if (r.fringe === 'Oui' && !baby && !['Chauve', 'Dégarni', 'Dreadlocks', 'En brosse'].includes(st)) sh(`M${cx - rx * 0.88} ${hy - hr * 0.3}C${cx - rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.88} ${hy - hr * 0.3}Q${cx + rx * 0.6} ${hy - hr * 0.42} ${cx + rx * 0.35} ${hy - hr * 0.3}Q${cx + rx * 0.1} ${hy - hr * 0.44} ${cx - rx * 0.15} ${hy - hr * 0.3}Q${cx - rx * 0.45} ${hy - hr * 0.44} ${cx - rx * 0.88} ${hy - hr * 0.3}Z`, hair, { sw: 1.1, shadeX: cx + rx * 0.4 });
+
   // ---- accessoires ----
   const acc = r.accessory;
+  if (acc === 'Casquette') {
+    sh(`M${cx - rx - 1} ${hy - hr * 0.35}C${cx - rx - 1} ${hy - hr * 1.3} ${cx + rx + 1} ${hy - hr * 1.3} ${cx + rx + 1} ${hy - hr * 0.35}Z`, '#4f7c85', { shadeX: cx + rx * 0.4 });
+    sh(`M${cx - rx * 0.2} ${hy - hr * 0.38}Q${cx + rx * 0.9} ${hy - hr * 0.5} ${cx + rx * 1.55} ${hy - hr * 0.28}Q${cx + rx * 0.9} ${hy - hr * 0.2} ${cx - rx * 0.2} ${hy - hr * 0.3}Z`, shade('#4f7c85', 0.8), { sw: 1.1 });
+  }
   if (acc === 'Chapeau') {
     sh(ell(cx, hy - hr * 0.6, hr * 1.45, hr * 0.24), '#d8b472', { shadeX: cx + hr * 0.6 });
     sh(`M${cx - hr * 0.72} ${hy - hr * 0.64}C${cx - hr * 0.72} ${hy - hr * 1.45} ${cx + hr * 0.72} ${hy - hr * 1.45} ${cx + hr * 0.72} ${hy - hr * 0.64}Z`, '#d8b472', { shadeX: cx + hr * 0.3 });
@@ -633,19 +1050,21 @@ const personThumb = (p, date) => `<svg viewBox="0 0 240 240" aria-hidden="true">
 let personSeq = 0;
 const newPerson = (a = {}) => ({ id: 'p' + ++personSeq, a, photos: [], consent: false, open: true });
 
-const blank = () => ({ people: [], measures: [], dir: 'up', step: 0, occ: '', tpl: '', names: '', title: '', titleEdited: false, start: '', end: '', events: [], theme: 'parchemin', format: '30x40', frame: false });
+const blank = () => ({ people: [], measures: [], dir: 'up', step: 0, occ: '', tpl: '', names: '', title: '', titleEdited: false, start: '', end: '', events: [], theme: 'parchemin', draw: 'carte', format: '30x40', frame: false });
 let S = blank();
 
 const SAMPLE = () => {
   const lea = newPerson({ name: 'Léa', link: 'Notre fille', sex: 'Féminin', birth: '2025-03-12', build: 'Moyenne', skin: 's2', hairstyle: 'Courts', haircolor: 'brun', top: 'rose' });
-  const maman = newPerson({ name: 'Maman', link: 'Ma femme', sex: 'Féminin', birth: '1990-06-02', build: 'Mince', skin: 's2', hairstyle: 'Longs', haircolor: 'chatain', glasses: 'Oui', top: 'bleu', bottom: 'gris' });
-  const papa = newPerson({ name: 'Papa', link: 'Moi', sex: 'Masculin', birth: '1987-01-20', build: 'Forte', skin: 's2', hairstyle: 'Courts', haircolor: 'brun', beard: 'Barbe', glasses: 'Oui', top: 'gris', bottom: 'marron' });
+  const maman = newPerson({ name: 'Maman', link: 'Ma femme', sex: 'Féminin', birth: '1990-06-02', build: 'Mince', skin: 's2', hairstyle: 'Longs', haircolor: 'chatain', glasses: 'Rondes', topkind: 'Pull', top: 'bleu', bottom: 'gris', eyes: 'vert', shoes: 'Bottines' });
+  const papa = newPerson({ name: 'Papa', link: 'Moi', sex: 'Masculin', birth: '1987-01-20', build: 'Forte', skin: 's2', hairstyle: 'Courts', haircolor: 'brun', beard: 'Courte', glasses: 'Rondes', top: 'gris', bottom: 'marron', shoes: 'Ville' });
   lea.open = maman.open = papa.open = false;
   const ev = (date, title, icon, a, people, open = false) => ({ date, title, icon, a, people: people.map((p) => p.id), open });
   return { ...blank(), people: [lea, maman, papa], step: 5, maxStep: 6, occ: 'naissance', names: 'Léa', title: 'La première aventure de Léa', start: '2025-03-12', end: '2026-03-12',
     events: [ev('2025-04-20', 'Premier sourire', 'cradle', { blanket: 'bleu', toy: 'Un lapin gris nommé Bunny', time: 'Nuit', pose: 'Dans les bras' }, [lea, maman]),
       ev('2025-06-08', 'Baptême', 'chapel', { venue: 'Église', roof: 'bleu', pose: 'Debout' }, [lea, maman, papa]),
-      ev('2025-07-14', 'Premier voyage', 'ship', { dest: 'Lisbonne', mode: 'Bateau', sails: 'rouge' }, [lea, papa]),
+      { ...ev('2025-07-14', 'Premier voyage', 'ship', { dest: 'Lisbonne', mode: 'Bateau', sails: 'rouge' }, [lea, papa]), els: [
+        { k: 'sign', a: { text: 'Lisbonne', kind: 'Entrée de ville', spot: 'À côté des personnages', with: 'Posent à côté' } },
+        { k: 'monument', a: { city: 'Lisbonne', landmark: 'Tour de Belém', arch: 'Maisons colorées et toits de tuiles', place: 'Au fond, derrière les personnages', light: 'Coucher de soleil' } }] },
       ev('2025-11-08', 'Rencontre avec Moka', 'puppy', { name: 'Moka', species: 'Chien', coat: 'marron', trait: "Une tache blanche sur l'oreille", where: 'Chez le voisin' }, [lea], true),
       ev('2025-12-25', 'Premier Noël', 'house', { wall: 'jaune', garden: 'Un sapin dans le jardin', pose: 'Debout' }, [lea, maman, papa]),
       ev('2026-02-14', 'Premiers pas', 'steps', { toycolor: 'rose', ground: 'Parquet' }, [lea, maman])] };
@@ -685,6 +1104,27 @@ const flower = (c, x, y) => shape(c, `M${x} ${y + 10}Q${x - 2} ${y} ${x} ${y - 6
   + [[-5, 3, -35], [5, 0, 35]].map(([dx, dy, r]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="5" ry="2.3" transform="rotate(${r} ${x + dx} ${y + dy})" fill="${c.th.wash[0]}" stroke="${c.ink}" stroke-width=".8"/>`).join('')
   + [0, 72, 144, 216, 288].map((a) => { const t = (a * Math.PI) / 180; return `<circle cx="${(x + Math.cos(t) * 3.6).toFixed(1)}" cy="${(y - 9 + Math.sin(t) * 3.6).toFixed(1)}" r="3" fill="${c.th.wash[1]}" stroke="${c.ink}" stroke-width=".7"/>`; }).join('')
   + `<circle cx="${x}" cy="${y - 9}" r="2" fill="${c.th.wash[3]}"/>`;
+
+// Paysage de carte : une prairie le long de la route, et des collines boisées en bas à droite (place toujours libre :
+// le premier souvenir est à gauche, le deuxième s'arrête plus haut).
+function scenery(c, d) {
+  const { W, H, CX, ink, th, tk, at, u0 } = c, band = th.wash[{ naissance: 2, couple: 1, anniversaire: 3 }[tk] ?? 0], g = th.wash[0];
+  const stroke = (w, o) => `<path d="${d}" fill="none" stroke="${band}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+  let r = stroke(70, 0.1) + stroke(38, 0.12);
+  const x0 = Math.max(at(u0).x + 45, CX + 95, tk === 'couple' ? c.starts[1] + 30 : 0), x1 = W - 30, yb = H - 30, w = x1 - x0;
+  if (w < 80) return r;
+  const hill = (a, b, h, o) => `<path d="M${a.toFixed(1)} ${yb}Q${((a + b) / 2).toFixed(1)} ${yb - h * 2} ${b.toFixed(1)} ${yb}" fill="${g}" fill-opacity="${o}" stroke="${ink}" stroke-width="1" stroke-linecap="round"/>`;
+  const hy = (a, b, h, x) => { const t = (x - a) / (b - a); return yb - 2 * h * 2 * t * (1 - t); }; // hauteur de la colline en x
+  const round = (x, y, k) => `<path d="M${x} ${y}V${y - k * 1.3}" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/><circle cx="${x}" cy="${(y - k * 1.8).toFixed(1)}" r="${k}" fill="${g}" stroke="${ink}" stroke-width="1"/>`;
+  const fir = (x, y, k) => `<path d="M${x} ${y}V${y - k * 0.8}" stroke="${ink}" stroke-width="1.2"/><path d="M${x - k} ${(y - k * 0.8).toFixed(1)}L${x} ${(y - k * 3.2).toFixed(1)}L${x + k} ${(y - k * 0.8).toFixed(1)}Z" fill="${hexAdj(g, 1, -0.08)}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/>`;
+  const tuft = (x, y) => `<path d="M${x - 4} ${y}l2 -5M${x} ${y}v-6M${x + 4} ${y}l-2 -5" stroke="${ink}" stroke-width=".9" stroke-linecap="round" opacity=".7"/>`;
+  const z = Math.min(W / 600, 1.4), A = [x0, x0 + w * 0.72, 13 * z], B = [x0 + w * 0.38, x1, 9 * z];
+  r += hill(A[0], A[1], A[2], 0.45) + hill(B[0], B[1], B[2], 0.6);
+  const at2 = (H2, f) => { const x = +(H2[0] + (H2[1] - H2[0]) * f).toFixed(1); return [x, +hy(H2[0], H2[1], H2[2], x).toFixed(1)]; };
+  const [ax, ay] = at2(A, 0.3), [bx, by] = at2(A, 0.45), [cx2, cy2] = at2(B, 0.7);
+  r += round(ax, ay + 2, 8 * z) + fir(bx, by + 2, 6 * z) + round(cx2, cy2 + 2, 6 * z) + tuft(x0 + w * 0.12, yb - 2) + tuft(x0 + w * 0.6, hy(B[0], B[1], B[2], x0 + w * 0.6) + 1);
+  return r;
+}
 
 function tplFrame(c) {
   const { W, H, ink, th, tk } = c;
@@ -831,11 +1271,17 @@ const tint = (body, pre, ink, paper, repl = []) => {
 };
 const vigKey = (k) => (VIG[k] ? k : 'ship');
 let thumbId = 0;
+function drawSample(k) {
+  const e = shownEvents(S)[0], p = S.people[0], n = thumbId++, fid = 'ds' + n, T = drawTheme(THEMES[S.theme], k), bg = T.bg, ink = T.ink, flt = drawFilter(fid, k);
+  const vig = tint(VIG[vigKey(e ? e.icon : OCC[S.occ]?.ic || 'house')].body, `ds${n}-`, ink, bg, e ? recolor(e) : []);
+  const per = p ? `<svg x="104" y="104" width="124" height="124" viewBox="0 0 240 240">${personBody(p, catAt(p, e?.date || todayStr()) || 'adulte', `dp${n}-`, ink, bg)}</svg>` : '';
+  return `<svg viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" fill="${bg}"/>${flt ? `<defs>${flt}</defs>` : ''}<g${flt ? ` filter="url(#${fid})"` : ''}><svg width="240" height="240" viewBox="0 0 240 240">${vig}</svg>${per}</g></svg>`;
+}
 const thumb = (e) => `<svg viewBox="0 0 240 240" aria-hidden="true">${tint(VIG[vigKey(e.icon)].body, 't' + thumbId++ + '-', '#5a432b', '#f4e8c8', recolor(e))}</svg>`;
 
 function poster(s, o = {}) {
   const pop = o.pop || new Set();
-  const th = THEMES[s.theme], oc = OCC[s.occ] || OCC.autre, id = 'p' + posterId++, F = FORMATS[s.format], W = F.w, H = F.h, CX = W / 2;
+  const dk = drawOf(s), th = drawTheme(THEMES[s.theme], dk), oc = OCC[s.occ] || OCC.autre, id = 'p' + posterId++, F = FORMATS[s.format], W = F.w, H = F.h, CX = W / 2;
   const evs = shownEvents(s), n = evs.length, Y0 = H - Y_MARGIN, Y1 = Y_END;
   evs.forEach((e) => (e.id ||= 'e' + ++evSeq));
   const tk = tplOf(s), T = TPL[tk], u0 = tk === 'couple' ? 0.14 : 0, evU = (f) => u0 + (1 - u0) * f;
@@ -853,14 +1299,19 @@ function poster(s, o = {}) {
   const ink = th.ink, variants = new Map(); // une définition par dessin et par jeu de couleurs
   const vid = (e) => { const k = vigKey(e.icon), r = recolor(e), sig = k + JSON.stringify(r); if (!variants.has(sig)) variants.set(sig, { k, r, n: variants.size }); return `${id}-v${variants.get(sig).n}`; };
   const ids = evs.map(vid);
-  const pvars = new Map(); // un personnage par tranche d'âge
-  const pvid = (p, cat) => { const sig = p.id + cat + JSON.stringify(pa(p)); if (!pvars.has(sig)) pvars.set(sig, { p, cat, n: pvars.size }); return `${id}-q${pvars.get(sig).n}`; };
-  const ZS = { bebe: 0.6, enfant: 0.8, ado: 0.93, adulte: 1, senior: 0.97 }; // tailles relatives sur l'affiche
-  const crowd = evs.map((e) => eventPeople(e).map((p) => { const cat = catAt(p, e.date) || 'adulte'; return { sid: pvid(p, cat), z: ZS[cat] }; }));
-  let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
+  const pvars = new Map(); // un personnage par tranche d'âge et par pose
+  const pvid = (p, cat, o = {}) => { const sig = p.id + cat + JSON.stringify(pa(p)) + JSON.stringify([o.carry && [o.carry.id, pa(o.carry)], o.handL, o.handR]); if (!pvars.has(sig)) pvars.set(sig, { p, cat, o, n: pvars.size }); return `${id}-q${pvars.get(sig).n}`; };
+  // Souvenirs plus grands quand la route laisse de la place (texte compris, sans toucher le souvenir suivant du même côté).
+  const gap = (Y0 - Y1) * (1 - u0) * (n <= 1 ? 0.5 : (EV_TO - EV_FROM) / (n - 1)), vmax = Math.min(140, 2 * Math.min(colL - 30, W - colR - 30));
+  const V = Math.round(Math.max(VSIZE, Math.min(vmax, 2 * gap - 40))), kz = V / VSIZE;
+  const avail = 0.78 * 2 * Math.min(colL - 28, W - colR - 28), crowd = evs.map((e) => groupOf(e, V, avail).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) })));
+  let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg, v.o)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
   g += `<rect width="${W}" height="${H}" fill="${th.bg}"/>`;
+  const dfl = drawFilter(`${id}-df`, dk), fa = dfl ? ` filter="url(#${id}-df)"` : ''; // style de dessin choisi : dessins et personnages
+  const fd = dfl && dk !== 'trait' ? fa : ''; // route, cadre et décors (en noir et blanc, les couleurs suffisent)
+  if (dfl) g += `<defs>${dfl}</defs>`;
   const c = { W, H, CX, ink, th, tk, id, at, s, evs, evU, evF, n, delay, u0, Y0, Y1, down, starts: toise ? [RX - 110, RX + 110] : [CX - W * 0.24, CX + W * 0.24] };
-  g += tplFrame(c);
+  g += `<g${fd}>${tplFrame(c)}</g>`;
   if (toise) g += toiseRuler(s, W, H, ink, th);
   g += '<g class="m-ttl">';
   g += `<text x="${CX}" y="86" text-anchor="middle" font-family="${SERIF}" font-size="${ts.toFixed(1)}" fill="${ink}">${esc(title)}</text>`;
@@ -871,31 +1322,67 @@ function poster(s, o = {}) {
   for (let i = 1; i < marks.length; i++) {
     if (marks[i] - marks[i - 1] < 0.06) continue; // trop serré : pas de décor
     const u = evU((marks[i] + marks[i - 1]) / 2), p = at(u), x = p.x + (i % 2 ? 54 : -54);
-    g += `<g class="m-tree" style="--d:${delay(u)}">${tplFiller(c, i - 1, +x.toFixed(1), +p.y.toFixed(1))}</g>`;
+    g += `<g class="m-tree" style="--d:${delay(u)}"${fd}>${tplFiller(c, i - 1, +x.toFixed(1), +p.y.toFixed(1))}</g>`;
   }
-  g += tplRoad(c, d) + tplExtras(c);
+  g += `<g${fd}>${scenery(c, d) + tplRoad(c, d) + tplExtras(c)}</g>`;
   evs.forEach((e, i) => {
     const p = at(evU(evF(i))), left = i % 2 === 0, cx = left ? colL : colR, y = p.y;
-    const ex = left ? cx + 35 : cx - 35, rx = left ? p.x - 9 : p.x + 9;
+    const ex = +(left ? cx + V * 0.44 : cx - V * 0.44).toFixed(1), rx = left ? p.x - 9 : p.x + 9;
     const lines = wrap(e.title.trim(), wrapN);
     g += `<g class="m-ev${pop.has(e.id) ? ' pop' : ''}" style="--d:${delay(evU(evF(i)))}">`;
     g += `<path d="M${rx.toFixed(1)} ${y.toFixed(1)}L${ex} ${y.toFixed(1)}" stroke="${ink}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".8"/>`;
     g += `<circle cx="${p.x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${th.road}" stroke="${ink}" stroke-width="1.6"/>`;
-    g += `<use href="#${ids[i]}" x="${cx - VSIZE / 2}" y="${(y - VSIZE / 2).toFixed(1)}" width="${VSIZE}" height="${VSIZE}"/>`;
-    const offs = [[], [28], [-28, 28], [-33, 0, 33]][crowd[i].length];
-    crowd[i].forEach(({ sid, z }, k) => { const w = PF * z; g += `<use href="#${sid}" x="${(cx + offs[k] - w / 2).toFixed(1)}" y="${(y + 30 - w * 0.86).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"/>`; });
-    g += `<text x="${cx}" y="${(y + 49).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
-    lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + 62 + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
+    // avec des personnages : le dessin se décale vers la route, le groupe se place à côté, vers l'extérieur
+    const grp = crowd[i], out = left ? -1 : 1, has = grp.length > 0, vs = has ? V * 0.8 : V, vx = cx - (has ? out * V * 0.2 : 0), vy = y - (has ? V * 0.1 : 0);
+    g += `<use href="#${ids[i]}" x="${(vx - vs / 2).toFixed(1)}" y="${(vy - vs / 2).toFixed(1)}" width="${vs.toFixed(1)}" height="${vs.toFixed(1)}"${fa}/>`;
+    const ext = has ? Math.max(...grp.map((m) => Math.abs(m.dx) + m.w * 0.17)) : 0, gx = Math.max(28 + ext, Math.min(W - 28 - ext, cx + out * V * 0.26));
+    grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + V * 0.4 - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
+    g += `<text x="${cx}" y="${(y + V / 2 + 9).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
+    lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + V / 2 + 22 + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
     g += '</g>';
   });
-  g += tplEnds(c, at(u0), at(1));
+  g += `<g${fd}>${tplEnds(c, at(u0), at(1))}</g>`;
   // petit cœur voyageur qui suit la route (affiche d'accueil)
   if (o.walker) g += `<g class="m-walk"><path d="M0 4.5C-9 -1.5 -6 -9 0 -4.5C6 -9 9 -1.5 0 4.5Z" fill="${th.wash[1]}" stroke="${ink}" stroke-width="1.4"/><animateMotion dur="9s" begin="2.3s" repeatCount="indefinite" calcMode="linear"><mpath href="#${id}-road"/></animateMotion></g>`;
   const yLow = Y0 + 42, yHigh = Y1 - 22; // sous le bas de la route et au-dessus de son haut
   g += `<text x="${CX}" y="${down ? yHigh : yLow}" text-anchor="middle" font-family="${SERIF}" font-size="15" fill="${ink}">${esc(oc.start)}${s.start ? ' · ' + esc(fmt(s.start)) : ''}</text>`;
   g += `<text x="${CX}" y="${down ? yLow : yHigh}" text-anchor="middle" font-family="${SERIF}" font-size="15" fill="${ink}">${esc(oc.end)}${s.end ? ' · ' + esc(fmt(s.end)) : ''}</text>`;
-  g += `<rect width="${W}" height="${H}" fill="url(#${id})"/>`; // bords vieillis, par-dessus tout
+  if (dk === 'carte') g += `<rect width="${W}" height="${H}" fill="url(#${id})"/>`; // bords vieillis (carte ancienne), par-dessus tout
   return `<svg viewBox="0 0 ${W} ${H}" class="${o.intro ? 'intro' : ''}" role="img" aria-label="Aperçu de l'affiche : ${esc(title)}">${g}</svg>`;
+}
+
+// Personnages d'un souvenir : un bébé de moins d'un an (ou « Dans les bras ») est porté par le premier adulte ou ado ;
+// avec « Main dans la main », les voisins debout se tiennent la main. Renvoie, pour chacun, sa taille w et son décalage dx
+// par rapport au centre du groupe (unités de l'affiche), et ses options de dessin o (repère 240 du personnage).
+const PFOOT = 0.86; // haut du personnage = pieds - 0,86 × sa taille
+function monthsAt(p, date) { if (!p.a.birth || !date) return 0; const b = new Date(p.a.birth), d = new Date(date); return (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth(); }
+function groupOf(e, V, avail) {
+  const ZS = { bebe: 0.6, enfant: 0.8, ado: 0.93, adulte: 1, senior: 0.97 }, pose = ansOf(e).pose || '';
+  let ms = eventPeople(e).map((p) => ({ p, cat: catAt(p, e.date) || 'adulte', o: {} }));
+  const holder = ms.find((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), baby = ms.find((m) => m.cat === 'bebe');
+  if (holder && baby && vigKey(e.icon) !== 'steps' && (pose === 'Dans les bras' || monthsAt(baby.p, e.date) < 12)) { holder.o.carry = baby.p; ms = ms.filter((m) => m !== baby); }
+  // taille : un adulte mesure environ 80 % de la hauteur du dessin (il occupe 76 % de sa case de 240) ; groupe serré
+  // un bébé ou un enfant sans adulte à côté est dessiné plus grand (sinon il paraît minuscule à côté du dessin)
+  const alone = !ms.some((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), zs = (c) => (alone && c === 'bebe' ? 1.05 : alone && c === 'enfant' ? 1 : c === 'bebe' ? 0.72 : ZS[c]);
+  ms.forEach((m) => (m.w = ((V * 0.8) / 0.76) * zs(m.cat)));
+  const linked = (a, b) => pose === 'Main dans la main' && !a.o.carry && !b.o.carry && a.cat !== 'bebe' && b.cat !== 'bebe';
+  const REACH = 50; // distance de la main au centre du personnage, repère 240
+  let x = 0;
+  ms.forEach((m, k) => { if (k) { const a = ms[k - 1]; x += linked(a, m) ? (REACH * (a.w + m.w)) / 240 : (0.4 * (a.w + m.w)) / 2; } m.x = x; });
+  // si le groupe ne tient pas dans la colonne, on le réduit d'un bloc (tailles et écarts)
+  const span = ms.length ? ms[ms.length - 1].x + 0.34 * (ms[0].w + ms[ms.length - 1].w) / 2 : 0, fit = span > avail ? avail / span : 1;
+  ms.forEach((m) => { m.w *= fit; m.x *= fit; });
+  // mains jointes : point commun à mi-chemin, à la hauteur moyenne des deux mains au repos
+  const handY = (m) => { const A = figOf(m.p, m.cat); return 204 - A.lh - A.th + A.th * 0.78 + 4.6; };
+  ms.forEach((m, k) => {
+    const b = ms[k + 1];
+    if (!b || !linked(m, b)) return;
+    const tx = (m.x + b.x) / 2, ty = ((handY(m) / 240 - PFOOT) * m.w + (handY(b) / 240 - PFOOT) * b.w) / 2; // par rapport aux pieds
+    const to = (q) => ({ x: +(120 + ((tx - q.x) / q.w) * 240).toFixed(1), y: +((ty / q.w + PFOOT) * 240).toFixed(1) });
+    m.o.handR = to(m); b.o.handL = to(b);
+  });
+  const mid = ms.length ? ms[ms.length - 1].x / 2 : 0;
+  return ms.map((m) => ({ p: m.p, cat: m.cat, o: m.o, w: m.w, dx: m.x - mid }));
 }
 
 function photoBlock(p) {
@@ -910,12 +1397,40 @@ function photoBlock(p) {
   return h;
 }
 
+// Créateur d'avatar : onglets, choix avec aperçu du visage, valeurs par défaut déjà cochées
+const HEADY = { bebe: 42, enfant: 32, ado: 6, adulte: 0, senior: 0 }; // cadrage de l'aperçu sur la tête selon l'âge
+function visChip(p, q, o, v) {
+  const cat = catAt(p, todayStr()) || 'adulte', face = q.sec === 'Visage', y0 = (HEADY[cat] ?? 0) + (face ? 10 : 0); // visage : cadrage serré sur la tête
+  const box = face ? `80 ${y0} 80 70` : { topkind: `68 ${y0 + 40} 104 90`, outfit: `20 ${y0 + 28} 200 174`, shoes: '78 168 84 40' }[q.id] || `62 ${y0} 116 100`;
+  const svg = `<svg viewBox="${box}" aria-hidden="true">${personBody({ ...p, a: { ...p.a, [q.id]: o } }, cat, 'v' + figId++ + '-', '#5a432b', '#f4e8c8')}</svg>`;
+  return `<button type="button" class="vchip" data-pq="${q.id}" data-v="${esc(o)}" aria-pressed="${v === o}"><span>${svg}</span>${o}</button>`;
+}
+function avatarForm(p) {
+  const tab = PSECS.includes(p.tab) ? p.tab : PSECS[0], cat = catAt(p, todayStr()) || 'adulte', r = { ...pa(p), hairstyle: hairstyleOf(p, cat) };
+  const val = (q) => (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? p.a[q.id] || '' : r[q.id]);
+  const next = PSECS[PSECS.indexOf(tab) + 1];
+  return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
+    + PQ.filter((q) => q.sec === tab && !(q.id === 'beard' && sexOf(p) === 'f')).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
+    + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
+}
+// tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
+const RANDOM_KEYS = ['height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
+function randomLook(p) {
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  for (const k of RANDOM_KEYS) {
+    const q = PQ.find((x) => x.id === k), opts = q.options || q.colors || Object.keys(q.palette);
+    p.a[k] = ['glasses', 'beard', 'mark', 'accessory', 'jewel', 'fringe'].includes(k) && Math.random() < 0.6 ? opts[0] : pick(opts);
+  }
+  if (sexOf(p) === 'f') p.a.beard = 'Non';
+  if (sexOf(p) === 'm') { if (['Jupe', 'Jupe longue', 'Robe', 'Robe longue'].includes(p.a.outfit)) p.a.outfit = pick(['Pantalon', 'Jean', 'Jogging', 'Short']); if (p.a.shoes === 'Escarpins') p.a.shoes = 'Baskets'; if (['Couettes', 'Natte'].includes(p.a.hairstyle)) p.a.hairstyle = 'Courts'; }
+}
+
 function peopleStepHTML() {
   const cards = S.people.map((p, i) => {
     const cat = catAt(p, todayStr()), name = p.a.name || 'Nouvelle personne';
     const head = `<div class="phead"><span class="pfig">${personThumb(p)}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
       <button type="button" class="link" data-popen>${p.open ? 'Réduire' : 'Modifier'}</button><button type="button" class="x" data-pdel aria-label="Supprimer ${esc(name)}">×</button></div>`;
-    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L'aperçu se met à jour pendant que vous répondez.</p></div><div>${PQ.map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, p.a[q.id] || '', 'pq')}</div>`).join('')}${photoBlock(p)}</div></div>` : '';
+    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L'aperçu se met à jour pendant que vous répondez.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${avatarForm(p)}</div></div>` : '';
     return `<div class="pcard" data-p="${i}">${head}${form}</div>`;
   }).join('');
   return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Décrivez chaque personne une seule fois : vous pourrez ensuite l'ajouter à vos souvenirs, dessinée à l'âge qu'elle avait ce jour-là. Étape facultative.</p>${cards}
@@ -923,8 +1438,22 @@ function peopleStepHTML() {
 }
 
 const STEPS = 7;
+const PRO = /[?&]pro\b/.test(location.search); // ?pro dans l'adresse : affiche le prompt du tableau (outil interne, pas pour les clients)
 const STEP_NAMES = ['Occasion', 'Pour qui', 'Dates', 'Personnages', 'Format', 'Souvenirs', 'Style'];
 let lastStep = 0;
+// Brouillon : le parcours est gardé dans ce navigateur (sans les photos) pour reprendre là où on s'est arrêté.
+const DRAFT_KEY = 'route-du-temps-brouillon';
+const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); return d && d.s && d.s.occ && d.s.step > 0 ? d : null; } catch (e) { return null; } };
+let draftTimer = 0;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => { try { if (S.occ) localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), s: { ...S, people: S.people.map((p) => ({ ...p, photos: [], consent: false })) } })); } catch (e) { /* stockage indisponible : tant pis */ } }, 500);
+}
+function resumeHTML() {
+  const d = readDraft(); if (!d || S.occ || S.maxStep) return '';
+  const n = (d.s.events || []).length;
+  return `<div class="resume"><p><b>Vous aviez commencé une affiche.</b><br><small>${esc(d.s.title || OCC[d.s.occ].label)} · ${n} souvenir${n > 1 ? 's' : ''}</small></p><div class="row"><button type="button" class="btn small" id="resume">Reprendre</button><button type="button" class="btn ghost small" id="resumeNo">Recommencer</button></div></div>`;
+}
 function stepError() {
   if (S.step === 1 && !S.names.trim()) return 'Indiquez au moins un prénom.';
   if (S.step === 2) {
@@ -945,16 +1474,17 @@ function stepError() {
 function renderJourney() {
   const oc = OCC[S.occ];
   S.maxStep = Math.max(S.maxStep || 0, S.step);
+  saveDraft();
   let h = `<div class="prog"><i style="width:${((S.step + 1) / STEPS) * 100}%"></i></div>
-    <div class="stepper">${STEP_NAMES.map((nm, i) => `<button type="button" class="sd${i < S.step ? ' done' : ''}${i === S.step ? ' cur' : ''}" data-goto="${i}" title="${nm}" aria-label="Étape ${i + 1} : ${nm}" ${i <= S.maxStep && i !== S.step ? '' : 'disabled'}>${i < S.step ? '✓' : i + 1}</button>`).join('')}</div>
-    <p class="step">Étape ${S.step + 1} sur ${STEPS} · ${STEP_NAMES[S.step]}</p>`;
+    <div class="stepper">${STEP_NAMES.map((nm, i) => `<div class="stw${i === S.step ? ' cur' : ''}"><button type="button" class="sd${i < S.step ? ' done' : ''}${i === S.step ? ' cur' : ''}" data-goto="${i}" title="${nm}" aria-label="Étape ${i + 1} : ${nm}" ${i <= S.maxStep && i !== S.step ? '' : 'disabled'}>${i < S.step ? '✓' : i + 1}</button><span class="sl">${nm}</span></div>`).join('')}</div>
+    <p class="step"><b>${STEP_NAMES[S.step]}</b> · étape ${S.step + 1} sur ${STEPS}${S.step < STEPS - 1 ? ` · encore ${STEPS - 1 - S.step}` : ' · la dernière'}</p>`;
   if (S.step === 0) {
-    h += `<h2>Quelle occasion fêtez-vous ?</h2><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
+    h += `${resumeHTML()}<h2>Quelle occasion fêtez-vous ?</h2><p class="lead">Un clic, et l'affiche s'adapte tout de suite : décor, titre, souvenirs suggérés.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
   } else if (S.step === 1) {
-    h += `<h2>Pour qui est cette affiche ?</h2><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
+    h += `<h2>Pour qui est cette affiche ?</h2><p class="lead">Les prénoms et le titre s'écrivent en haut de l'affiche, vous les voyez à droite.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
       <label for="title">Titre de l'affiche</label><input id="title" value="${esc(S.title || oc.title.replace('{n}', S.names.trim() || '…'))}" maxlength="48"><p class="hint">Proposé automatiquement, vous pouvez le modifier.</p>`;
   } else if (S.step === 2) {
-    h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
+    h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Vos souvenirs viendront se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
   } else if (S.step === 3) {
     h += peopleStepHTML();
   } else if (S.step === 4) {
@@ -970,23 +1500,31 @@ function renderJourney() {
     }
     if (S.events.length > maxEvents(S)) h += `<p class="err">Vous avez déjà ${S.events.length} souvenirs : ce format n'en accueille que ${maxEvents(S)}.</p>`;
   } else if (S.step === 5) {
-    h += `<h2>Les moments qui comptent</h2><p class="hint">Choisissez une idée ou écrivez la vôtre. Chaque souvenir devient un petit dessin le long de la route.</p>
+    h += `<h2>Les moments qui comptent</h2><p class="lead">Commencez par 3 ou 4 souvenirs, vous pourrez en ajouter. Chacun devient un petit dessin le long de la route.</p><p class="hint">Touchez une idée pour l'ajouter, ou écrivez la vôtre.</p>
       <div class="chips" id="sugs">${oc.sug.map(([t, ic], i) => `<button type="button" class="chip" data-sug="${i}">${esc(t)}</button>`).join('')}</div><div id="evs"></div>
       <p class="count" id="count"></p><button type="button" class="btn ghost" id="addEv">+ Ajouter un souvenir</button>`;
   } else {
-    const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0);
-    h += `<h2>Style et finition</h2><label>Modèle</label><div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div>
-      <p class="hint">${TPL[tplOf(S)].label} : ${TPL[tplOf(S)].desc}. Les couleurs du modèle s'appliquent, vous pouvez les changer.</p>
-      <label>Sens de la route</label>${FORMATS[S.format].toise ? '<p class="hint">La toise monte toujours, comme une règle.</p>' : `<div class="chips"><button type="button" class="chip" data-dir="up" aria-pressed="${S.dir !== 'down'}">↑ Elle monte : départ en bas</button><button type="button" class="chip" data-dir="down" aria-pressed="${S.dir === 'down'}">↓ Elle descend : départ en haut</button></div><p class="hint">Dans les deux cas, le premier souvenir est posé au départ de la route.</p>`}
-      <label>Couleurs</label><div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>
-      <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Avec cadre (+ ${FRAME_PRICE} €)</span></label>
-      <p class="hint">${FORMATS[S.format].label}, ${S.events.length} souvenir${S.events.length > 1 ? 's' : ''}.</p><div class="total"><span>Total</span><span>${price} €</span></div>`;
+    const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), n = shownEvents(S).length, np = S.people.length;
+    const sec = (num, t, body) => `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
+    h += `<h2>Le style de votre affiche</h2><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
+      + sec(1, 'Style de dessin', `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${dk === k}"><span class="tv">${drawSample(k)}</span><b>${d.label}</b></button>`).join('')}</div><p class="hint">${DRAW[dk].desc[0].toUpperCase() + DRAW[dk].desc.slice(1)}. Même prix pour tous les styles.</p>`)
+      + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
+      + sec(3, 'Sens de la route', `${FORMATS[S.format].toise ? '<p class="hint">La toise monte toujours, comme une règle.</p>' : `<div class="chips"><button type="button" class="chip" data-dir="up" aria-pressed="${S.dir !== 'down'}">↑ Elle monte : départ en bas</button><button type="button" class="chip" data-dir="down" aria-pressed="${S.dir === 'down'}">↓ Elle descend : départ en haut</button></div><p class="hint">Dans les deux cas, le premier souvenir est posé au départ de la route.</p>`}`)
+      + sec(4, 'Couleurs et finition', `${dk === 'trait' ? '<p class="hint">En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ne s\'appliquent pas.</p>' : `<div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>`}
+        <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Ajouter un cadre (+ ${FRAME_PRICE} €)</span></label>`)
+      + `<div class="recap"><h3>Votre commande</h3><ul>
+          <li>Affiche<b>${esc(S.title || OCC[S.occ].title.replace('{n}', S.names.trim() || '…'))}</b></li><li>Format<b>${FORMATS[S.format].label}${S.frame ? ' avec cadre' : ''}</b></li>
+          <li>Contenu<b>${n} souvenir${n > 1 ? 's' : ''} · ${np} personnage${np > 1 ? 's' : ''}</b></li><li>Style<b>${DRAW[dk].label}${FORMATS[S.format].toise ? '' : ' · route ' + (S.dir === 'down' ? 'qui descend' : 'qui monte')}</b></li></ul>
+        <div class="total"><span>Total</span><span>${price} €</span></div>
+        <p class="ok">✓ Rien n'est payé maintenant : nous vous écrivons sous 24 h pour confirmer.</p></div>`;
+    if (PRO && n) h += `<details class="brief tableau"><summary>Prompt du tableau complet, avec vos personnages (génération par IA)</summary><pre>${esc(tableauSpec(S).prompt)}</pre><button type="button" class="btn ghost small" id="dlSpec">Télécharger le prompt et les textes (JSON)</button></details>`;
   }
-  h += `<p class="err" id="err" role="alert"></p><div class="nav"><button type="button" class="btn ghost" id="prev" ${S.step === 0 ? 'hidden' : ''}>Retour</button>${S.step === 0 ? '<span></span>' : ''}<button type="button" class="btn" id="next" ${S.step === 0 ? 'hidden' : ''}>${S.step === STEPS - 1 ? 'Commander' : 'Continuer'} <span class="arr">→</span></button></div>`;
+  h += `<p class="err" id="err" role="alert"></p><div class="nav"><button type="button" class="btn ghost" id="prev" ${S.step === 0 ? 'hidden' : ''}>Retour</button>${S.step === 0 ? '<span></span>' : ''}<button type="button" class="btn ghost pvbtn" id="pvbtn" ${S.occ && S.step > 0 ? '' : 'hidden'}>Aperçu</button><button type="button" class="btn" id="next" ${S.step === 0 ? 'hidden' : ''}>${S.step === STEPS - 1 ? `Commander · ${FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0)} €` : S.step === 3 && !S.people.length ? 'Passer cette étape' : 'Continuer'} <span class="arr">→</span></button></div>`;
   const jn = $('#journey');
   jn.innerHTML = h;
   if (S.step === 5) { renderEvents(); }
   wire();
+  if (S.step !== lastStep) { const hd = jn.querySelector('h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } } // lecteurs d'écran : on annonce la nouvelle étape
   // transition orientée : on avance (vers la gauche) ou on revient (vers la droite)
   if (S.step !== lastStep) {
     [...jn.children].forEach((c, i) => c.style.setProperty('--k', i));
@@ -1022,7 +1560,15 @@ function detailHTML(e) {
       <p class="hint">Trois personnages au maximum par souvenir. Ils sont dessinés à l'âge qu'ils avaient ce jour-là.</p></div>`
     : '<p class="hint">Ajoutez des personnages à l\'étape précédente pour les faire apparaître dans vos souvenirs.</p>';
   return `<p class="hint">Plus vous précisez, plus le dessin vous ressemblera. Tout est facultatif.</p>${who}${allQ(k).map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, a[q.id] || '', 'q')}</div>`).join('')}
-    ${briefHTML(e)}`;
+    ${elemsHTML(e)}${briefHTML(e)}`;
+}
+// Éléments du décor : cartes de questions déjà ajoutées, puis boutons pour en ajouter (suggestions pour ce souvenir d'abord).
+function elemsHTML(e) {
+  const els = e.els || [], used = new Set(els.map((x) => x.k)), sug = ELEM_SUG[vigKey(e.icon)] || [], rest = Object.keys(ELEMS).filter((k) => !sug.includes(k));
+  const chip = (k) => `<button type="button" class="chip" data-addel="${k}" ${used.has(k) || els.length >= MAX_ELEMS ? 'disabled' : ''}>+ ${ELEMS[k].label}</button>`;
+  return `<div class="elems"><h4>Éléments du décor</h4><p class="hint">Ce que vous voulez voir autour de la scène : un panneau avec le nom de la ville, son monument, la météo… Chaque élément pose ses propres questions (${MAX_ELEMS} au maximum).</p>
+    ${els.map((x, i) => `<div class="elem" data-xi="${i}"><div class="elh"><b>${ELEMS[x.k].label}</b><button type="button" class="x" data-delel="${i}" aria-label="Retirer : ${esc(ELEMS[x.k].label)}">×</button></div>${ELEMS[x.k].q.map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, x.a[q.id] || '', 'x').replace(/data-x=/g, `data-xi="${i}" data-x=`)}</div>`).join('')}</div>`).join('')}
+    ${sug.length ? `<p class="mini">Suggérés pour ce souvenir</p><div class="chips">${sug.map(chip).join('')}</div>` : ''}<p class="mini">${sug.length ? 'Autres éléments' : 'Ajouter un élément'}</p><div class="chips">${rest.map(chip).join('')}</div></div>`;
 }
 
 // Les souvenirs sont rangés par date ; ceux qui n'en ont pas encore restent à la fin, dans l'ordre où ils ont été ajoutés.
@@ -1035,11 +1581,11 @@ function renderEvents() {
   $('#evs').innerHTML = S.events.map((e, i) => `<div class="evw" data-i="${i}"><div class="ev ${e.date && (e.date < S.start || e.date > S.end) ? 'bad' : ''}" data-i="${i}"><span class="ei">${thumb(e)}</span>
     <input type="date" data-k="date" min="${S.start}" max="${S.end}" value="${e.date}" aria-label="Date"><input data-k="title" value="${esc(e.title)}" maxlength="40" placeholder="Titre" aria-label="Titre">
     <select data-k="icon" aria-label="Dessin">${opts(e.icon)}</select><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
-    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer' : 'Personnaliser le dessin'} · ${answeredCount(e)} / ${totalQ(e)} détails</button>
+    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer les détails' : 'Ajouter des détails'} · ${detailsLabel(e)}</button>
     ${e.open ? `<div class="detail">${detailHTML(e)}</div>` : ''}</div>`).join('');
   const full = S.events.length >= maxEvents(S);
   const done = S.events.reduce((t, e) => t + answeredCount(e), 0), tot = S.events.reduce((t, e) => t + totalQ(e), 0);
-  $('#count').textContent = `${S.events.length} / ${maxEvents(S)} souvenirs pour le format ${FORMATS[S.format].label}. Détails renseignés : ${done} / ${tot}.`;
+  $('#count').textContent = `${S.events.length} souvenir${S.events.length > 1 ? 's' : ''} sur ${maxEvents(S)} possibles (format ${FORMATS[S.format].label}). Plus vous ajoutez de détails (${done} sur ${tot}), plus l'affiche vous ressemble.`;
   $('#addEv').disabled = full;
   document.querySelectorAll('#sugs .chip').forEach((c) => (c.disabled = full));
 }
@@ -1047,6 +1593,7 @@ function renderEvents() {
 let shownKeys = new Set(), lastStats = '';
 // Redessine l'aperçu : les souvenirs nouvellement visibles « poussent » ; intro = l'affiche se redessine entièrement.
 function update(o = {}) {
+  saveDraft();
   const keys = shownEvents(S).map((e) => (e.id ||= 'e' + ++evSeq));
   const pop = o.intro ? new Set() : new Set(keys.filter((k) => !shownKeys.has(k)));
   shownKeys = new Set(keys);
@@ -1061,7 +1608,11 @@ function update(o = {}) {
   el.innerHTML = demo ? '<span>Choisissez une occasion pour commencer votre affiche.</span>' : st.map((t) => `<span>${t}</span>`).join('<span aria-hidden="true">·</span>');
   if (lastStats && sig !== lastStats) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   lastStats = sig;
+  syncPreviewBtn();
 }
+// Aperçu en plein écran sur téléphone, où l'affiche est sous le formulaire
+function openPreview() { $('#pvbox').innerHTML = $('#poster').innerHTML; $('#pvstats').innerHTML = $('#stats').innerHTML; $('#pv').showModal(); }
+function syncPreviewBtn() { /* le bouton est dans la barre du bas, recréée à chaque étape */ }
 const err = (m) => { const e = $('#err'); if (e) e.textContent = m; };
 
 function wire() {
@@ -1071,6 +1622,13 @@ function wire() {
   const on = (sel, ev, fn) => { const el = j.querySelector(sel); if (el) el['on' + ev] = fn; };
   on('#names', 'input', (e) => { S.names = e.target.value; if (!S.titleEdited) $('#title').value = OCC[S.occ].title.replace('{n}', S.names.trim() || '…'); update(); });
   on('#title', 'input', (e) => { S.title = e.target.value; S.titleEdited = true; update(); });
+  on('#dlSpec', 'click', async () => {
+    const text = JSON.stringify(tableauSpec(S), null, 2);
+    // artefact claude.ai : le lecteur n'autorise pas les liens de téléchargement, on passe par la capacité « downloads »
+    const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
+    if (dl) { try { await dl.save({ filename: 'tableau.json', data: text }); } catch (e) { /* refus du lecteur : rien à faire */ } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'tableau.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
   on('#start', 'input', (e) => { S.start = e.target.value; update(); });
   on('#end', 'input', (e) => { S.end = e.target.value; update(); });
   on('#addEv', 'click', () => { S.events.push({ date: '', title: '', icon: 'ship', a: {} }); renderEvents(); wire(); const l = j.querySelectorAll('.ev [data-k=title]'); l[l.length - 1].focus(); });
@@ -1099,7 +1657,7 @@ function wire() {
       ansOf(e)[f.dataset.q] = f.value;
       w.querySelector('[data-brief]').outerHTML = briefHTML(e);
       animateMeters();
-      w.querySelector('[data-more]').textContent = `Masquer · ${answeredCount(e)} / ${totalQ(e)} détails`;
+      w.querySelector('[data-more]').textContent = `Masquer les détails · ${detailsLabel(e)}`;
       w.querySelector('.ei').innerHTML = thumb(e);
       update();
     }));
@@ -1108,12 +1666,19 @@ function wire() {
       a[id] = a[id] === b.dataset.v ? '' : b.dataset.v;
       renderEvents(); wire(); update();
     }));
+    // éléments du décor
+    w.querySelectorAll('[data-addel]').forEach((b) => (b.onclick = () => { (e.els ||= []).push({ k: b.dataset.addel, a: {} }); renderEvents(); wire(); update(); }));
+    w.querySelectorAll('[data-delel]').forEach((b) => (b.onclick = () => { e.els.splice(+b.dataset.delel, 1); renderEvents(); wire(); update(); }));
+    w.querySelectorAll('input[data-x]').forEach((f) => (f.oninput = () => { e.els[+f.dataset.xi].a[f.dataset.x] = f.value; w.querySelector('[data-brief]').outerHTML = briefHTML(e); animateMeters(); }));
+    w.querySelectorAll('button[data-x]').forEach((b) => (b.onclick = () => { const a = e.els[+b.dataset.xi].a, id = b.dataset.x; a[id] = a[id] === b.dataset.v ? '' : b.dataset.v; renderEvents(); wire(); update(); }));
   });
   on('#addPerson', 'click', () => { S.people.forEach((p) => (p.open = false)); S.people.push(newPerson()); renderJourney(); });
   j.querySelectorAll('.pcard').forEach((card) => {
     const p = S.people[+card.dataset.p];
     const refresh = () => { card.querySelector('.pfig').innerHTML = personThumb(p); const big = card.querySelector('.pbig svg'); if (big) big.outerHTML = personThumb(p); card.querySelector('.pname').innerHTML = `<b>${esc(p.a.name || 'Nouvelle personne')}</b><br><small>${catAt(p, todayStr()) ? CATS[catAt(p, todayStr())] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small>`; update(); };
     card.querySelector('[data-popen]').onclick = () => { p.open = !p.open; renderJourney(); };
+    card.querySelectorAll('[data-ptab]').forEach((b) => (b.onclick = () => { p.tab = b.dataset.ptab; renderJourney(); }));
+    const rnd = card.querySelector('[data-prand]'); if (rnd) rnd.onclick = () => { randomLook(p); renderJourney(); update(); };
     card.querySelector('[data-pdel]').onclick = () => { S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
     card.querySelectorAll('input[data-pq]').forEach((f) => {
       f.oninput = () => { p.a[f.dataset.pq] = f.value; if (f.type !== 'date') refresh(); };
@@ -1160,6 +1725,7 @@ function wire() {
     renderEvents(); wire(); update();
   }));
   j.querySelectorAll('[data-dir]').forEach((b) => (b.onclick = () => { S.dir = b.dataset.dir; renderJourney(); update({ intro: true }); }));
+  j.querySelectorAll('[data-draw]').forEach((b) => (b.onclick = () => { S.draw = b.dataset.draw; renderJourney(); update({ swap: true }); }));
   j.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => { S.theme = b.dataset.theme; renderJourney(); update({ swap: true }); }));
   j.querySelectorAll('[name=fmt]').forEach((r) => (r.onchange = () => { S.format = r.value; renderJourney(); update({ intro: true }); }));
   on('#addMeasure', 'click', () => { S.measures.push({ date: '', cm: '' }); renderJourney(); j.querySelector('.mrow:last-child [data-mk=date]')?.focus(); });
@@ -1170,6 +1736,15 @@ function wire() {
   });
   on('#frame', 'change', (e) => { S.frame = e.target.checked; renderJourney(); update(); });
   on('#prev', 'click', () => { S.step--; renderJourney(); });
+  on('#pvbtn', 'click', openPreview);
+  on('#resume', 'click', () => {
+    const d = readDraft(); if (!d) return;
+    S = { ...blank(), ...d.s }; S.people.forEach((p) => { p.photos = []; p.open = false; p.consent = false; });
+    personSeq = Math.max(personSeq, ...S.people.map((p) => +String(p.id).replace(/\D/g, '') || 0));
+    evSeq = Math.max(evSeq, ...S.events.map((e) => +String(e.id || '').replace(/\D/g, '') || 0));
+    lastStep = 0; renderJourney(); update({ intro: true });
+  });
+  on('#resumeNo', 'click', () => { try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* rien */ } renderJourney(); });
   j.querySelectorAll('[data-goto]').forEach((b) => (b.onclick = () => {
     const t = +b.dataset.goto;
     if (t > S.step) { const m = stepError(); if (m) return err(m); }
@@ -1222,7 +1797,7 @@ $('#orderForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const m = $('#orderMsg');
   try {
-    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, people: S.people.map((p) => ({ ...p, photos: p.photos.map((f) => f.name) })), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })) }), caption: S.title }) });
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, people: S.people.map((p) => ({ ...p, photos: p.photos.map((f) => f.name) })), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })), tableau: tableauSpec(S) }), caption: S.title }) });
     if (!r.ok) throw new Error();
     m.className = 'done'; m.textContent = 'Merci ! Votre demande est envoyée.';
     confetti(m, 60);
@@ -1269,6 +1844,8 @@ $('#tgrid').onclick = (ev) => {
   lastStep = 0; renderJourney(); update({ intro: true });
   $('#creer').scrollIntoView({ behavior: 'smooth' });
 };
+$('#pvclose').onclick = () => $('#pv').close();
+$('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
 $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 const heroPlay = () => { $('#heroArt').innerHTML = poster(SAMPLE(), { intro: true, walker: true }); };
 $('#heroArt').onclick = heroPlay;
