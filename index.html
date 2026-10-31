@@ -188,6 +188,7 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(154
 dialog .confetti{position:absolute}
 /* ---------- parcours plus clair ---------- */
 .hdrcta{padding:7px 16px;font-size:.88rem}
+.topr{display:flex;align-items:center;gap:18px}.navlink{color:var(--ink);text-decoration:none;font-size:.92rem}.navlink:hover{color:var(--acc);text-decoration:underline}
 .trust{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.9rem}
 .trust li:before{content:"✓";color:var(--ok);font-weight:700;margin-right:6px}
 .stepper{align-items:flex-start}.stepper:before{top:14px;transform:none}
@@ -219,7 +220,7 @@ dialog .confetti{position:absolute}
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" href="#">La route du temps</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></header>
+<header class="top"><a class="logo" href="#">La route du temps</a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
 
 <section class="hero">
   <div>
