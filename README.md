@@ -26,6 +26,10 @@ Modèles par type d'événement (`TPL` dans `index.html`) : Nuit étoilée (nais
 
 Animations (motion design) : l'affiche se dessine (route tracée, souvenirs et arbres qui apparaissent quand la route passe, petit cœur voyageur sur l'affiche d'accueil), chaque nouveau souvenir « pousse » sur l'aperçu, transitions orientées entre étapes, frise d'étapes cliquable, retour visuel sur chaque choix, jauges de détails animées, inclinaison de l'affiche sous la souris, apparition au défilement, confettis à la commande. Tout est désactivé si le système demande de réduire les animations.
 
+Ordre et sens : les souvenirs sont rangés par date (ceux sans date restent à la fin, le rangement se fait quand on quitte le champ date, jamais pendant la frappe). Le premier est posé au départ de la route et les suivants s'échelonnent jusqu'à l'arrivée. La route peut monter (départ en bas) ou descendre (départ en haut) : choix à l'étape Style, `dir` dans l'état ; la toise monte toujours.
+
+Dates de naissance : une date n'est retenue que si elle est complète et comprise entre 1900 et aujourd'hui (`plausible()`), sinon la saisie au clavier de l'année (« 0002 », « 0020 »…) transformait la personne en senior.
+
 Les textes et les dates sont écrits par le code, jamais par une IA d'images.
 
 Test local : `python3 -m http.server 8000`, puis http://localhost:8000/ (créateur) et http://localhost:8000/precommande.html.
