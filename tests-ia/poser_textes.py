@@ -67,7 +67,7 @@ def board_candidates():
     for c in cnts:
         (cx, cy), (rw, rh), _ = cv2.minAreaRect(c)
         L, S = max(rw, rh), min(rw, rh)
-        if S < 6 or not 0.0006 * W * H <= L * S <= 0.012 * W * H or not 1.25 <= L / S <= 5: continue
+        if S < 6 or L < 0.05 * W or not 0.0006 * W * H <= L * S <= 0.15 * W * H or not 1.25 <= L / S <= 5: continue   # ni lucarne minuscule, ni cadre qui prend toute l'image
         if cv2.contourArea(c) < 0.7 * L * S or not 4 <= len(cv2.approxPolyDP(c, 0.03 * cv2.arcLength(c, True), True)) <= 8: continue
         box = cv2.boxPoints(cv2.minAreaRect(c))
         zone = lambda k: ((box - [cx, cy]) * k + [cx, cy]).astype(np.int32)       # le rectangle agrandi ou réduit autour de son centre
@@ -76,7 +76,8 @@ def board_candidates():
         rgb = np.asarray(im); pin, pr = rgb[inner > 0], rgb[ring > 0]
         if len(pin) < 20 or len(pr) < 20: continue
         std = float(pin.std(axis=0).mean()); contrast = float(np.abs(pin.mean(axis=0) - pr.mean(axis=0)).max())
-        if std > 16 or contrast < 10: continue                   # planche à l'intérieur uni, qui se distingue de ce qui l'entoure
+        big = L * S > 0.004 * W * H                              # une grande planche peut être en bois veiné et peu contrastée ; une petite doit être nette
+        if std > (28 if big else 16) or contrast < (7 if big else 10): continue   # planche à l'intérieur uni, qui se distingue de ce qui l'entoure
         if any(abs(cx - (x + w / 2)) < w * 0.6 and abs(cy - (y + h / 2)) < h * 0.8 for x, y, w, h in taken): continue
         e1, e2 = box[1] - box[0], box[2] - box[1]; v = e1 if np.linalg.norm(e1) >= np.linalg.norm(e2) else e2    # le long côté
         ang = (float(np.degrees(np.arctan2(v[1], v[0]))) + 90) % 180 - 90                                     # inclinaison dans (-90, 90]
