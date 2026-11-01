@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Variante pour la route décorée « un an de bébé » (assets/route-bebe.jpg). Pose les vignettes IA (assets/ia/*.png) sur la route dessinée au crayon (assets/route-crayon.jpg), ajoute titre, dates et cadre.
+Usage : python3 -I outils/composer_route_ia.py sortie.png      (les 7 clairières de la route sont rangées de bas en haut, gauche/droite en alternance)"""
+import math, random, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+random.seed(7); np.random.seed(7)
+K, TOP, BOT = 2, 125, 62                      # agrandissement, bandeau du titre (px d'origine)
+src = Image.open('assets/route-bebe.jpg').convert('RGB')
+W, H = src.size                      # 848 x 1264
+arr = np.asarray(src, dtype=float)
+patch = arr[420:440, 60:100]; paper = patch.reshape(-1, 3).mean(0); sd = patch.reshape(-1, 3).std(0).mean()
+Wk, Hk = W * K, (H + TOP + BOT) * K
+bg = np.clip(paper + np.random.normal(0, sd, (Hk, Wk, 1)) * np.ones(3), 0, 255)
+bg = np.asarray(Image.fromarray(bg.astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)), dtype=float)
+canvas = Image.fromarray(bg.astype(np.uint8))
+inner = src.crop((60, 60, 708, 1316)).resize((648 * K, 1256 * K), Image.LANCZOS)
+canvas.paste(inner, (60 * K, (60 + TOP) * K))
+d = ImageDraw.Draw(canvas)
+ink = (86, 86, 90)
+F = lambda n, s: ImageFont.truetype(f'/usr/share/fonts/truetype/liberation/LiberationSerif-{n}.ttf', int(s * K))
+def wob(x0, y0, x1, y1, w, col, step=None):
+    n = int(max(abs(x1 - x0), abs(y1 - y0)) / 3)
+    pts = [(x0 + (x1 - x0) * i / n + random.uniform(-.7, .7) * K, y0 + (y1 - y0) * i / n + random.uniform(-.7, .7) * K) for i in range(n + 1)]
+    d.line(pts, fill=col, width=w)
+def dots(x0, y0, x1, y1, gap, r, col):
+    n = int(math.hypot(x1 - x0, y1 - y0) / gap)
+    for i in range(n + 1):
+        x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n; d.ellipse((x - r, y - r, x + r, y + r), fill=col)
+# cadre : trait fin tremblé + rang de petits points, sur toute la hauteur
+a, b, hh = 22 * K, 34 * K, (H + TOP + BOT) * K
+for e, c in ((a, (110, 110, 114)),):
+    wob(e, e, Wk - e, e, 2, c); wob(Wk - e, e, Wk - e, hh - e, 2, c); wob(Wk - e, hh - e, e, hh - e, 2, c); wob(e, hh - e, e, e, 2, c)
+dots(b, b, Wk - b, b, 9 * K, 1.5 * K, (120, 120, 124)); dots(Wk - b, b, Wk - b, hh - b, 9 * K, 1.5 * K, (120, 120, 124))
+dots(Wk - b, hh - b, b, hh - b, 9 * K, 1.5 * K, (120, 120, 124)); dots(b, hh - b, b, b, 9 * K, 1.5 * K, (120, 120, 124))
+def ctext(x, y, t, font, col=ink, spacing=0):
+    w = d.textlength(t, font=font); d.text((x * K - w / 2, y * K), t, font=font, fill=col)
+# titre
+ctext(W / 2, 40, 'La première année de Léa', F('Regular', 46))
+ctext(W / 2, 96, 'du 12 mars 2025 au 12 mars 2026', F('Italic', 25), (110, 110, 114))
+def ornament(y):
+    x0, x1 = W / 2 - 150, W / 2 + 150
+    d.line([(x0 * K, y * K), ((W / 2 - 14) * K, y * K)], fill=(120, 120, 124), width=2); d.line([((W / 2 + 14) * K, y * K), (x1 * K, y * K)], fill=(120, 120, 124), width=2)
+    c = (W / 2 * K, y * K); r = 9 * K; d.polygon([(c[0], c[1] - r), (c[0] + r * .3, c[1] - r * .3), (c[0] + r, c[1]), (c[0] + r * .3, c[1] + r * .3), (c[0], c[1] + r), (c[0] - r * .3, c[1] + r * .3), (c[0] - r, c[1]), (c[0] - r * .3, c[1] - r * .3)], outline=(120, 120, 124), width=2)
+ornament(150)
+# les 7 souvenirs : (fichier, date, titre sur 1 ou 2 lignes, centre du disque dans l'image d'origine) ; clairières d'origine à effacer : OLD
+OLD = [(537, 1160), (259, 981), (429, 804), (565, 821), (238, 591), (555, 390), (442, 347), (228, 287)]
+S = [('01-premier-sourire', '24 avril 2025', ['Premier sourire'], (540, 1128), (-8, 0)),
+     ('02-bapteme', '8 juin 2025', ['Baptême'], (259, 981), (0, 0)),
+     ('03-bain-de-mer', '19 juillet 2025', ['Premier bain', 'de mer'], (412, 783), (-6, 0)),
+     ('04-premiere-dent', '14 septembre 2025', ['Première dent'], (588, 808), (6, 0)),
+     ('05-moka', '8 novembre 2025', ['Rencontre', 'avec Moka'], (232, 575), (-4, 0)),
+     ('06-premier-noel', '25 décembre 2025', ['Premier Noël'], (560, 390), (0, 0)),
+     ('07-premier-anniversaire', '12 mars 2026', ['Le premier', 'anniversaire'], (214, 268), (-4, 0))]
+m = Image.new('L', canvas.size, 0); md = ImageDraw.Draw(m)
+for ox, oy in OLD: md.ellipse(((ox - 56) * K, (oy + TOP - 56) * K, (ox + 56) * K, (oy + TOP + 56) * K), fill=255)
+canvas.paste(Image.fromarray(bg.astype(np.uint8)), (0, 0), m.filter(ImageFilter.GaussianBlur(3)))
+d = ImageDraw.Draw(canvas)
+D = 114
+def halo(x, y, t, font, col):  # texte cerné de papier : lisible même sur un décor
+    w = d.textlength(t, font=font); d.text((x * K - w / 2, y * K), t, font=font, fill=col, stroke_width=4, stroke_fill=tuple(int(c) for c in paper))
+for n, date, lignes, (cx, cy), (lx, ly) in S:
+    v = Image.open(f'assets/ia/{n}.png').convert('RGBA').resize((D * K, D * K), Image.LANCZOS)
+    x, y = (cx - D / 2) * K, (cy + TOP - D / 2) * K
+    base = np.asarray(canvas.crop((int(x), int(y), int(x) + D * K, int(y) + D * K)), dtype=float)
+    al = np.asarray(v, dtype=float)[:, :, 3:4] / 255; rgb = np.asarray(v, dtype=float)[:, :, :3]
+    canvas.paste(Image.fromarray((base * (1 - al) + base * rgb / 255 * al).astype(np.uint8)), (int(x), int(y)))
+    d = ImageDraw.Draw(canvas)
+    ty = cy + TOP + D / 2 - 3
+    halo(cx + lx, ty + ly, date, F('Italic', 14), (100, 100, 104))
+    for i, t in enumerate(lignes): halo(cx + lx, ty + ly + 16 + 20 * i, t, F('Regular', 19), ink)
+# départ et arrivée
+ctext(W / 2, H + TOP - 2, 'Naissance · 12 mars 2025', F('Regular', 22))
+out = sys.argv[1] if len(sys.argv) > 1 else 'affiche-route.png'
+canvas.save(out, optimize=True); print(out, canvas.size)

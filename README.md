@@ -84,3 +84,5 @@ Dans l'étape « Souvenirs », chaque souvenir déplié a un bloc **Dessin de ce
 ## Affiche « route au crayon » (vignettes IA posées sur une route dessinée)
 
 `python3 -I outils/composer_route_ia.py sortie.png` pose les 7 vignettes de `assets/ia/` dans les clairières de la route dessinée au crayon (`assets/route-crayon.jpg`), efface les clairières vides, ajoute titre, dates, fils pointillés et cadre. Exemple : `exemples/premiere-annee-lea-route-crayon.png`. Le prompt de la route est dans l'historique de la conversation : route verticale en S, sept clairières vides, sans texte ni personnage.
+
+Variante « un an de bébé » (route décorée : berceau, empreintes, guirlandes, ballons, mobile…) : `python3 -I outils/composer_route_bebe.py sortie.png` avec `assets/route-bebe.jpg` (8 clairières, 7 utilisées). Exemple : `exemples/premiere-annee-lea-route-bebe.png`.
