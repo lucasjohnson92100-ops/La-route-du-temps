@@ -54,3 +54,11 @@ Sixième style de dessin (`DRAW.crayon`) : graphite gris très fin, sans aucune 
 
 Exemple complet : `exemples/premier-anniversaire-crayon.md` (prompt de la première année d'un bébé, 7 souvenirs, 3 personnages, 30 × 40 cm) et `exemples/premier-anniversaire-crayon-apercu.png` (rendu par le moteur du site, pas par une IA).
 Le prompt est celui de `tableauSpec()` ; les réponses libres du client (en français) doivent être traduites en anglais avant l'envoi au modèle d'images.
+
+## Générer une affiche par IA
+
+- `outils/generer_cloudflare.py` : FLUX.2 dev sur Cloudflare Workers AI, quota gratuit (quelques images par jour). Prompt court (moins de 2 000 caractères) : `exemples/premier-anniversaire-crayon-prompt-flux.txt`.
+- `outils/generer_gemini.py` : Gemini 3 Pro Image, demande la facturation Google. Prompt complet : `exemples/premier-anniversaire-crayon-prompt-complet.txt`.
+- Résultats de la première année de Léa en crayon : `exemples/premier-anniversaire-crayon-flux-essai1.png` et `essai2.png`.
+
+Constat : une seule génération de l'affiche entière ne tient pas le nombre de scènes (6 ou 8 vignettes au lieu de 7) et dessine parfois des couleurs. Piste retenue : une image par souvenir, avec les mêmes personnages décrits, assemblées ensuite par le site, qui pose les textes.
