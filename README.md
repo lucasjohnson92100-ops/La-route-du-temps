@@ -62,3 +62,7 @@ Le prompt est celui de `tableauSpec()` ; les réponses libres du client (en fran
 - Résultats de la première année de Léa en crayon : `exemples/premier-anniversaire-crayon-flux-essai1.png` et `essai2.png`.
 
 Constat : une seule génération de l'affiche entière ne tient pas le nombre de scènes (6 ou 8 vignettes au lieu de 7) et dessine parfois des couleurs. Piste retenue : une image par souvenir, avec les mêmes personnages décrits, assemblées ensuite par le site, qui pose les textes.
+
+### Vignettes IA, une par souvenir
+
+`outils/generer_vignettes.py` génère les 7 vignettes de la première année de Léa avec Leonardo Phoenix 1.0 (Cloudflare Workers AI) ; résultats dans `exemples/vignettes-ia/` (planche : `planche.png`). Enseignements : décrire seulement les personnages présents dans chaque scène, ne mettre ni titre ni date dans la scène (le modèle les écrit), ne pas nommer de couleurs pour les vêtements dans un style sans couleur.
