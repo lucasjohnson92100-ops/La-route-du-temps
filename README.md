@@ -70,3 +70,13 @@ Constat : une seule génération de l'affiche entière ne tient pas le nombre de
 ### Assembler des dessins IA sur la route
 
 Un souvenir peut porter un dessin fourni (`e.img`, chemin ou adresse d'une image) : il remplace la vignette vectorielle et les personnages du site, et se pose en mode « produit » sur le papier (`mix-blend-mode: multiply`). Préparer les images avec `outils/preparer_vignettes.py` (recadrage du cercle, extérieur transparent, niveaux de gris, papier ramené au blanc). L'exemple `SAMPLE_IA()` (bouton « Voir un exemple dessiné par IA » sur l'accueil) assemble les 7 vignettes de `assets/ia/` ; rendu final : `exemples/premiere-annee-lea-affiche-crayon-ia.png`.
+
+## Bouton « Dessiner ce souvenir » (génération directe depuis le site)
+
+Dans l'étape « Souvenirs », chaque souvenir déplié a un bloc **Dessin de ce souvenir** : le bouton envoie la scène (en anglais, tirée du brief : personnages, détails, éléments du décor ; jamais de photo, de nom, de titre ni de date) à `POST /api/dessiner`, puis le navigateur nettoie l'image (papier → blanc, bords fondus, gris seuls pour les styles sans couleur) et la pose sur la route. « Revenir à la vignette » remet le dessin vectoriel.
+
+- Serveur : `functions/dessiner.mjs` (Netlify Function v2, Leonardo Phoenix sur Cloudflare Workers AI). Les consignes de style et le prompt négatif sont côté serveur ; le client n'envoie que la scène et la clé du style.
+- Variables d'environnement Netlify : `CLOUDFLARE_API_TOKEN` (permission Workers AI), `CLOUDFLARE_ACCOUNT_ID`. Facultatives : `DESSIN_OFF=1` (coupe la génération), `ALLOWED_ORIGINS` (liste d'origines séparées par des virgules).
+- Garde-fous : 12 requêtes par minute et par IP (`config.rateLimit`), 12 essais par visite côté page, 10 000 neurones gratuits par jour côté Cloudflare. Phoenix peut dépasser 10 s : prévoir une fonction avec délai étendu si Netlify coupe (le serveur abandonne à 24 s).
+- Hors du site publié (ouverture du fichier, artefact claude.ai) le bouton répond que le dessin n'est disponible que sur le site publié.
+- Les images générées ne sont pas gardées dans le brouillon du navigateur (trop lourdes) ; elles sont à régénérer si l'on revient plus tard.

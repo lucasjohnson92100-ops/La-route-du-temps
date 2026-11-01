@@ -62,6 +62,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .sws{display:flex;gap:8px;flex-wrap:wrap}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .brief{margin-top:14px;font-size:.9rem;border-top:1px solid var(--line);padding-top:10px}.brief ul{margin:6px 0;padding-left:18px}.brief summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 .elems{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.elems h4{margin:0 0 4px}.elem{border:1px solid var(--line);border-radius:12px;padding:8px 12px 4px;margin:8px 0;background:var(--card)}.elh{display:flex;justify-content:space-between;align-items:center}.mini{margin:10px 0 4px;font-size:.78rem;color:var(--muted)}
+.gen{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.gen h4{margin:0 0 6px}.genimg{max-width:240px;margin-bottom:8px}.genimg img{width:100%;display:block;border-radius:50%;background:#fff;mix-blend-mode:multiply}
 .brief pre{white-space:pre-wrap;font:.76rem/1.45 ui-monospace,monospace;background:var(--card);padding:8px;border-radius:8px;border:1px solid var(--line);margin:6px 0 0}
 .meter{height:4px;background:var(--line);border-radius:4px;margin:6px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
 .pcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(154,91,60,.04)}
@@ -1468,7 +1469,7 @@ const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT_
 let draftTimer = 0;
 function saveDraft() {
   clearTimeout(draftTimer);
-  draftTimer = setTimeout(() => { try { if (S.occ) localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), s: { ...S, people: S.people.map((p) => ({ ...p, photos: [], consent: false })) } })); } catch (e) { /* stockage indisponible : tant pis */ } }, 500);
+  draftTimer = setTimeout(() => { try { if (S.occ) localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), s: { ...S, people: S.people.map((p) => ({ ...p, photos: [], consent: false })), events: S.events.map(({ img, genBusy, genErr, ...v }) => (img && img.startsWith('data:') ? v : { ...v, img, genBusy: undefined })) } })); } catch (e) { /* stockage indisponible : tant pis */ } }, 500);
 }
 function resumeHTML() {
   const d = readDraft(); if (!d || S.occ || S.maxStep) return '';
@@ -1574,6 +1575,52 @@ function fieldHTML(q, v, key) {
   return `<div class="sws">${(q.colors || Object.keys(pal)).map((c) => `<button type="button" class="sw" style="background:${pal[c][1]}" title="${pal[c][0]}" aria-label="${pal[c][0]}" data-${key}="${q.id}" data-v="${c}" aria-pressed="${v === c}"></button>`).join('')}</div>`;
 }
 
+// ---- Dessin IA d'un souvenir (bouton « Dessiner ce souvenir », fonction Netlify /api/dessiner) ----
+// Le navigateur n'envoie que la scène en anglais (jamais de photo, ni nom, ni titre, ni date) ; la clé reste côté serveur.
+const MONO_DRAW = ['crayon', 'trait'];
+function vignetteSpec(e) {
+  const k = vigKey(e.icon), { en } = eventDetails(e), el = elemDetails(e), ppl = eventPeople(e).map((p) => personDesc(p, e.date));
+  const mono = MONO_DRAW.includes(drawOf(S));
+  const COL = /\b(?:(?:light|dark|pale|bright|deep|sky|navy|baby|golden)[ -])?(?:white|black|grey|gray|red|pink|blue|green|yellow|orange|purple|violet|brown|beige|cream|turquoise|burgundy|khaki|mustard|salmon|lilac|coral)\b ?/gi, GARM = /onesie|dress|skirt|shirt|sweater|jumper|jeans|trousers|pants|shorts|shoes|boots|sneakers|sandals|coat|jacket|cardigan|top\b|scarf|hat|cap\b/i;
+  const cast = ppl.map((d) => d.en.replace(/^[^:]*:\s*/, '')).map((t) => (mono ? t.split(', ').map((seg) => (GARM.test(seg) ? seg.replace(COL, '') : seg)).join(', ') : t));
+  const baby = ppl.some((_, i) => catAt(eventPeople(e)[i], e.date) === 'bebe');
+  const who = ppl.length ? `Cast, exactly ${ppl.length} ${ppl.length > 1 ? 'people' : 'person'} and nobody else: ${cast.join(' | ')}.${baby ? (ppl.length > 1 ? ' The baby is carried in an adult\'s arms, never standing.' : ' The baby sits, never standing.') : ''}` : '';
+  const scene = `Scene: ${SPECIFIC[k].base}.${en.length ? ' Details: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Around them: ' + el.en.join('; ') + '.' : ''}`;
+  return { style: drawOf(S), scene: `${who} ${scene} Clothing suits the place and the season.`.trim() };
+}
+// Papier → blanc, bords fondus dans le papier : l'image se pose sur l'affiche avec mix-blend-mode:multiply.
+async function prepareImage(blob, mono) {
+  const bmp = await createImageBitmap(blob), N = 512, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N), px = d.data, hist = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)];
+  for (let i = 0; i < px.length; i += 4) { if (mono) { const g = Math.round(0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2]); px[i] = px[i + 1] = px[i + 2] = g; } for (let c3 = 0; c3 < 3; c3++) hist[c3][px[i + c3]]++; }
+  const paper = hist.map((h) => { let t = 0, v = 255; for (let b = 255; b >= 0; b--) { t += h[b]; if (t > N * N * 0.12) { v = b; break; } } return Math.max(v, 120); }); // 88e centile = ton du papier
+  const R = N / 2, edge = R * 0.78;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const o = (j * N + i) * 4, r = Math.hypot(i - R, j - R), m = r <= edge ? 1 : Math.max(0, 1 - (r - edge) / (R * 0.2));
+    for (let q = 0; q < 3; q++) { const v = Math.min(255, (px[o + q] * 255) / paper[q]); px[o + q] = v * m + 255 * (1 - m); }
+  }
+  x.putImageData(d, 0, 0);
+  return c.toDataURL('image/jpeg', 0.86);
+}
+let genCount = 0; const GEN_MAX = 12; // plafond par visite, en plus de la limite du serveur
+async function generateVignette(e) {
+  const spec = vignetteSpec(e);
+  let r; try { r = await fetch('/api/dessiner', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(spec) }); } catch { throw new Error('Pas de connexion.'); }
+  if (r.status === 404 || r.status === 405) throw new Error('Le dessin par IA n\'est disponible que sur le site publié.');
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Le dessin n\'a pas pu être fait.');
+  genCount++;
+  return prepareImage(await r.blob(), MONO_DRAW.includes(spec.style));
+}
+function aiHTML(e) {
+  const busy = !!e.genBusy, tail = `<p class="hint">Dessiné à partir de votre brief, sans aucune photo. Comptez 10 à 20 secondes. ${GEN_MAX - genCount} essais restants sur cette visite.</p>`;
+  return `<div class="gen"><h4>Dessin de ce souvenir</h4>
+    ${e.img ? `<div class="genimg"><img src="${esc(e.img)}" alt="Dessin généré pour ce souvenir"></div>` : ''}
+    ${e.genErr ? `<p class="warn" role="alert">${esc(e.genErr)}</p>` : ''}
+    <div class="row"><button type="button" class="btn small" data-gen ${busy || genCount >= GEN_MAX ? 'disabled' : ''}>${busy ? 'Dessin en cours…' : e.img ? 'Redessiner' : 'Dessiner ce souvenir'}</button>
+    ${e.img ? '<button type="button" class="btn ghost small" data-unimg>Revenir à la vignette</button>' : ''}</div>${tail}</div>`;
+}
+
 function detailHTML(e) {
   const k = vigKey(e.icon), a = ansOf(e), sel = e.people || [];
   const who = S.people.length
@@ -1581,7 +1628,7 @@ function detailHTML(e) {
       <p class="hint">Trois personnages au maximum par souvenir. Ils sont dessinés à l'âge qu'ils avaient ce jour-là.</p></div>`
     : '<p class="hint">Ajoutez des personnages à l\'étape précédente pour les faire apparaître dans vos souvenirs.</p>';
   return `<p class="hint">Plus vous précisez, plus le dessin vous ressemblera. Tout est facultatif.</p>${who}${allQ(k).map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, a[q.id] || '', 'q')}</div>`).join('')}
-    ${elemsHTML(e)}${briefHTML(e)}`;
+    ${elemsHTML(e)}${aiHTML(e)}${briefHTML(e)}`;
 }
 // Éléments du décor : cartes de questions déjà ajoutées, puis boutons pour en ajouter (suggestions pour ce souvenir d'abord).
 function elemsHTML(e) {
@@ -1674,6 +1721,14 @@ function wire() {
     });
     row.querySelector('[data-del]').onclick = () => { S.events.splice(+w.dataset.i, 1); renderEvents(); wire(); update(); };
     w.querySelector('[data-more]').onclick = () => { e.open = !e.open; renderEvents(); wire(); };
+    const gb = w.querySelector('[data-gen]');
+    if (gb) gb.onclick = async () => {
+      e.genBusy = true; e.genErr = ''; renderEvents(); wire();
+      try { e.img = await generateVignette(e); } catch (err) { e.genErr = err.message; }
+      e.genBusy = false; renderEvents(); wire(); update();
+    };
+    const ub = w.querySelector('[data-unimg]');
+    if (ub) ub.onclick = () => { e.img = ''; renderEvents(); wire(); update(); };
     w.querySelectorAll('input[data-q]').forEach((f) => (f.oninput = () => {
       ansOf(e)[f.dataset.q] = f.value;
       w.querySelector('[data-brief]').outerHTML = briefHTML(e);
