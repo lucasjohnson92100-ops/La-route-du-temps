@@ -51,13 +51,24 @@ S = [('01-premier-sourire', '24 avril 2025', ['Premier sourire'], (604, 1090), (
      ('04-premiere-dent', '14 septembre 2025', ['Première dent'], (150, 715), (0, 0)),
      ('05-moka', '8 novembre 2025', ['Rencontre', 'avec Moka'], (610, 528), (0, 0)),
      ('06-premier-noel', '25 décembre 2025', ['Premier Noël'], (160, 450), (0, 0)),
-     ('07-premier-anniversaire', '12 mars 2026', ['Le premier', 'anniversaire'], (596, 262), (0, 0))]
+     ('07-premier-anniversaire', '12 mars 2026', ['Le premier', 'anniversaire'], (596, 276), (0, 0))]
+# la lune endormie est déplacée en haut à droite, où il y a de la place : on la découpe avant d'effacer l'ancien emplacement
+MOVES = [((100, 280, 196, 400), (562, 40)), ((488, 168, 568, 300), (262, 50))]   # (boîte d'origine, nouvel emplacement) : lune endormie, montgolfière
+m0 = Image.new('L', canvas.size, 0); m0d = ImageDraw.Draw(m0)
+for ox, oy in OLD: m0d.ellipse(((ox - 56) * K, (oy + TOP - 56) * K, (ox + 56) * K, (oy + TOP + 56) * K), fill=255)
+canvas.paste(Image.fromarray(bg.astype(np.uint8)), (0, 0), m0.filter(ImageFilter.GaussianBlur(3)))   # d'abord les clairières vides, pour qu'aucun bout de cercle ne suive les éléments déplacés
+patches = [(np.asarray(canvas.crop((x0 * K, (y0 + TOP) * K, x1 * K, (y1 + TOP) * K)), dtype=float), to) for (x0, y0, x1, y1), to in MOVES]
 m = Image.new('L', canvas.size, 0); md = ImageDraw.Draw(m)
+for (x0, y0, x1, y1), _ in MOVES: md.rectangle((x0 * K, (y0 + TOP) * K, x1 * K, (y1 + TOP) * K), fill=255)
 ERASE = [(85, 470, 200, 625), (70, 635, 205, 740), (85, 845, 150, 925), (95, 945, 180, 1015), (92, 1032, 135, 1072), (115, 1060, 270, 1135), (88, 748, 150, 815),
          (615, 455, 695, 560), (610, 575, 700, 670), (630, 800, 700, 862), (595, 875, 695, 970), (575, 1045, 690, 1135), (485, 165, 570, 300), (540, 90, 695, 322), (80, 1095, 130, 1138), (528, 128, 562, 162)]
 for x0, y0, x1, y1 in ERASE: md.rectangle(((x0 + 60 - 60) * K, (y0 + TOP - 60 + 60) * K, (x1 + 0) * K, (y1 + TOP) * K), fill=255)
 for ox, oy in OLD: md.ellipse(((ox - 56) * K, (oy + TOP - 56) * K, (ox + 56) * K, (oy + TOP + 56) * K), fill=255)
 canvas.paste(Image.fromarray(bg.astype(np.uint8)), (0, 0), m.filter(ImageFilter.GaussianBlur(3)))
+for mp, (tx, ty0) in patches:
+    px0, py0 = tx * K, (ty0 + TOP) * K
+    tgt = np.asarray(canvas.crop((px0, py0, px0 + mp.shape[1], py0 + mp.shape[0])), dtype=float)
+    canvas.paste(Image.fromarray(np.clip(tgt * mp / paper, 0, 255).astype(np.uint8)), (px0, py0))   # « produit » : seul le trait passe
 d = ImageDraw.Draw(canvas)
 D = 192
 def halo(x, y, t, font, col):  # texte cerné de papier : lisible même sur un décor
