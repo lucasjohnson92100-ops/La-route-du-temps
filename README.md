@@ -47,3 +47,10 @@ Test local : `python3 -m http.server 8000`, puis http://localhost:8000/ (créate
 ## Historique de la fusion
 
 Fusion avec la version publiée de l'artefact (style de dessin, avatar détaillé, parcours plus clair, prompt du tableau complet) : `index.html` contient désormais ces ajouts et les correctifs d'ordre, de sens et de date de naissance. L'artefact est fabriqué à partir de ce fichier (`build_artifact.py`) : toujours modifier `index.html` dans le dépôt, puis republier, pour éviter que deux versions divergent.
+
+## Style « Crayon de papier, fait main »
+
+Sixième style de dessin (`DRAW.crayon`) : graphite gris très fin, sans aucune couleur, trait qui tremble, hachures et grain de papier. Dans l'aperçu, c'est un filtre SVG appliqué à nos vignettes et à nos personnages (`drawFilter`, `drawTheme`) ; dans le prompt d'IA, c'est la description détaillée de `POSTER_STYLE.crayon`.
+
+Exemple complet : `exemples/premier-anniversaire-crayon.md` (prompt de la première année d'un bébé, 7 souvenirs, 3 personnages, 30 × 40 cm) et `exemples/premier-anniversaire-crayon-apercu.png` (rendu par le moteur du site, pas par une IA).
+Le prompt est celui de `tableauSpec()` ; les réponses libres du client (en français) doivent être traduites en anglais avant l'envoi au modèle d'images.
