@@ -20,6 +20,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 .5
 .top span{color:var(--muted);font-size:.85rem}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;max-width:1040px;margin:0 auto;padding:44px 20px}
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:28px}.hero .art{order:-1;max-width:340px;margin:auto}}
+.showcase{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:36px;align-items:center;max-width:900px;margin:8px auto 24px;padding:20px}.shimg img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 10px 34px rgba(80,60,30,.22)}.showcase h2{margin:0 0 8px}@media(max-width:700px){.showcase{grid-template-columns:1fr;gap:20px}.shimg{max-width:300px;margin:auto}}
 .hero h1{font-size:clamp(2rem,5.5vw,3.2rem)}
 .hero h1 em{color:var(--acc)}
 .hero p{color:var(--muted);font-size:1.08rem}
@@ -231,6 +232,16 @@ dialog .confetti{position:absolute}
     <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
   </div>
   <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Exemple d'affiche : cliquez pour la voir se dessiner à nouveau"></div>
+</section>
+
+<section class="showcase" id="exemple" aria-label="Un exemple d'affiche">
+  <a class="shimg" href="assets/exemple-route-bebe.jpg" target="_blank" rel="noopener"><img src="assets/exemple-route-bebe.jpg" alt="Affiche « La première année de Léa » : une route dessinée au crayon, du berceau au gâteau d'un an, avec sept souvenirs en médaillons" loading="lazy" width="384" height="781"></a>
+  <div>
+    <h2>La première année de Léa</h2>
+    <p>Un exemple d'affiche : une route au crayon, du berceau jusqu'au premier gâteau, et sept souvenirs dessinés comme dans un carnet de croquis. Le premier sourire, le baptême, le bain de mer, la première dent, la rencontre avec Moka, Noël, l'anniversaire.</p>
+    <p class="hint">Chaque dessin est fait à partir de vos réponses, sans aucune photo. Cliquez sur l'image pour la voir en grand.</p>
+    <p><a class="btn cta" href="#creer">Créer la mienne <span class="arr">→</span></a></p>
+  </div>
 </section>
 
 <section class="how" aria-label="Comment ça marche">
