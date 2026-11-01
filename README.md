@@ -80,3 +80,7 @@ Dans l'étape « Souvenirs », chaque souvenir déplié a un bloc **Dessin de ce
 - Garde-fous : 12 requêtes par minute et par IP (`config.rateLimit`), 12 essais par visite côté page, 10 000 neurones gratuits par jour côté Cloudflare. Phoenix peut dépasser 10 s : prévoir une fonction avec délai étendu si Netlify coupe (le serveur abandonne à 24 s).
 - Hors du site publié (ouverture du fichier, artefact claude.ai) le bouton répond que le dessin n'est disponible que sur le site publié.
 - Les images générées ne sont pas gardées dans le brouillon du navigateur (trop lourdes) ; elles sont à régénérer si l'on revient plus tard.
+
+## Affiche « route au crayon » (vignettes IA posées sur une route dessinée)
+
+`python3 -I outils/composer_route_ia.py sortie.png` pose les 7 vignettes de `assets/ia/` dans les clairières de la route dessinée au crayon (`assets/route-crayon.jpg`), efface les clairières vides, ajoute titre, dates, fils pointillés et cadre. Exemple : `exemples/premiere-annee-lea-route-crayon.png`. Le prompt de la route est dans l'historique de la conversation : route verticale en S, sept clairières vides, sans texte ni personnage.
