@@ -4,6 +4,7 @@ Usage : python3 -I outils/composer_route_ia.py sortie.png      (les 7 clairière
 import math, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+FOND = '--fond' in sys.argv; ARGS = [a for a in sys.argv[1:] if a != '--fond']   # --fond : route seule (sans titre, vignettes ni étiquettes) + positions des 7 emplacements, pour le site
 random.seed(7); np.random.seed(7)
 K, TOP, BOT = 2, 125, 62                      # agrandissement, bandeau du titre (px d'origine)
 src = Image.open('assets/route-bebe.jpg').convert('RGB')
@@ -36,13 +37,14 @@ dots(Wk - b, hh - b, b, hh - b, 9 * K, 1.5 * K, (120, 120, 124)); dots(b, hh - b
 def ctext(x, y, t, font, col=ink, spacing=0):
     w = d.textlength(t, font=font); d.text((x * K - w / 2, y * K), t, font=font, fill=col)
 # titre
-ctext(W / 2, 40, 'La première année de Léa', F('Regular', 46))
-ctext(W / 2, 96, 'du 12 mars 2025 au 12 mars 2026', F('Italic', 25), (110, 110, 114))
+if not FOND:
+    ctext(W / 2, 40, 'La première année de Léa', F('Regular', 46))
+    ctext(W / 2, 96, 'du 12 mars 2025 au 12 mars 2026', F('Italic', 25), (110, 110, 114))
 def ornament(y):
     x0, x1 = W / 2 - 150, W / 2 + 150
     d.line([(x0 * K, y * K), ((W / 2 - 14) * K, y * K)], fill=(120, 120, 124), width=2); d.line([((W / 2 + 14) * K, y * K), (x1 * K, y * K)], fill=(120, 120, 124), width=2)
     c = (W / 2 * K, y * K); r = 9 * K; d.polygon([(c[0], c[1] - r), (c[0] + r * .3, c[1] - r * .3), (c[0] + r, c[1]), (c[0] + r * .3, c[1] + r * .3), (c[0], c[1] + r), (c[0] - r * .3, c[1] + r * .3), (c[0] - r, c[1]), (c[0] - r * .3, c[1] - r * .3)], outline=(120, 120, 124), width=2)
-ornament(150)
+if not FOND: ornament(150)
 # les 7 souvenirs : (fichier, date, titre sur 1 ou 2 lignes, centre du disque dans l'image d'origine) ; clairières d'origine à effacer : OLD
 OLD = [(537, 1160), (259, 981), (429, 804), (565, 821), (238, 591), (555, 390), (442, 347), (228, 287)]
 S = [('01-premier-sourire', '24 avril 2025', ['Premier sourire'], (604, 1090), (0, 0)),
@@ -75,7 +77,7 @@ d = ImageDraw.Draw(canvas)
 D = 192
 def halo(x, y, t, font, col):  # texte cerné de papier : lisible même sur un décor
     w = d.textlength(t, font=font); d.text((x * K - w / 2, y * K), t, font=font, fill=col, stroke_width=4, stroke_fill=tuple(int(c) for c in paper))
-for n, date, lignes, (cx, cy), (lx, ly) in S:
+for n, date, lignes, (cx, cy), (lx, ly) in ([] if FOND else S):
     v = Image.open(f'assets/ia/{n}.png').convert('RGBA').resize((D * K, D * K), Image.LANCZOS)
     x, y = (cx - D / 2) * K, (cy + TOP - D / 2) * K
     base = np.asarray(canvas.crop((int(x), int(y), int(x) + D * K, int(y) + D * K)), dtype=float)
@@ -87,6 +89,11 @@ for n, date, lignes, (cx, cy), (lx, ly) in S:
     halo(cx + lx, ty + ly, date, F('Italic', 17), (100, 100, 104))
     for i, t in enumerate(lignes): halo(cx + lx, ty + ly + 19 + 24 * i, t, F('Regular', 23), ink)
 # départ et arrivée
-ctext(W / 2, H + TOP - 2, 'Naissance · 12 mars 2025', F('Regular', 22))
-out = sys.argv[1] if len(sys.argv) > 1 else 'affiche-route.png'
-canvas.save(out, optimize=True); print(out, canvas.size)
+if not FOND: ctext(W / 2, H + TOP - 2, 'Naissance · 12 mars 2025', F('Regular', 22))
+out = ARGS[0] if ARGS else 'affiche-route.png'
+if FOND:
+    import json
+    canvas = canvas.convert('RGB').resize((1000, round(1000 * canvas.size[1] / canvas.size[0])), Image.LANCZOS); canvas.save(out, quality=84, optimize=True)
+    print(json.dumps({'w': W, 'h': H + TOP + BOT, 'D': D, 'slots': [[cx, cy + TOP, lx, ly] for _, _, _, (cx, cy), (lx, ly) in S]}))   # coordonnées en unités d'origine (largeur 768)
+else: canvas.save(out, optimize=True)
+print(out, canvas.size)

@@ -326,6 +326,7 @@ const FORMATS = {
   '30x40': { label: '30 × 40 cm', price: 29, w: 600, h: 800 },
   '50x70': { label: '50 × 70 cm', price: 49, w: 1000, h: 1400 },
   toise: { label: 'Toise 30 × 100 cm', price: 59, w: 600, h: 2000, toise: true },
+  route: { label: 'Route illustrée 30 × 60 cm', price: 49, w: 768, h: 1563, route: true }, // route dessinée au crayon (un an de bébé), 7 emplacements fixes
 };
 const TOISE = { base: 50, top: 140, bottom: 40 }; // centimètres imprimés sur la règle ; bottom = marge basse en unités
 const toiseY = (H, cm) => H - TOISE.bottom - (cm - TOISE.base) * 20;
@@ -339,7 +340,7 @@ function ageLabel(birth, date) {
 }
 const FRAME_PRICE = 19;
 const Y_END = 205, Y_MARGIN = 75, SLOT = 58; // route : de h - Y_MARGIN à Y_END, un souvenir tous les 58 unités
-const maxEvents = (s) => Math.min(FORMATS[s.format].toise ? MAX_TOISE_EVENTS : Infinity, Math.floor((FORMATS[s.format].h - Y_MARGIN - Y_END) / SLOT) - 1);
+const maxEvents = (s) => FORMATS[s.format].route ? 7 : Math.min(FORMATS[s.format].toise ? MAX_TOISE_EVENTS : Infinity, Math.floor((FORMATS[s.format].h - Y_MARGIN - Y_END) / SLOT) - 1);
 
 // Questions posées pour chaque souvenir : elles servent à (1) recolorer le dessin dans l'aperçu et (2) rédiger un brief détaillé
 // pour l'illustrateur (ou la génération par IA, relue ensuite). `target` = couleur de la vignette remplacée par le choix du client.
@@ -566,7 +567,7 @@ function brief(e) {
   const k = vigKey(e.icon), { lines, en } = eventDetails(e);
   const ppl = eventPeople(e).map((p) => personDesc(p, e.date));
   if (ppl.length) lines.unshift(['Personnages', ppl.map((d) => `${d.name} (${d.fr})`).join(' ; ')]);
-  const D = DRAW[drawOf(S)];
+  const D = DRAW[FORMATS[S.format].route ? 'crayon' : drawOf(S)];
   lines.unshift(['Style de dessin', D.label]);
   const el = elemDetails(e);
   lines.push(...el.lines);
@@ -1093,7 +1094,7 @@ const SAMPLE = () => {
 const SAMPLE_IA = () => {
   const s = SAMPLE(), [lea, maman, papa] = s.people;
   const ev = (date, title, icon, img, ppl) => ({ date, title, icon, a: {}, img, people: ppl.map((p) => p.id), open: false });
-  return { ...s, step: 6, draw: 'crayon', theme: 'parchemin', tpl: 'naissance', dir: 'up', format: '30x40', title: 'La première année de Léa',
+  return { ...s, step: 6, draw: 'crayon', theme: 'parchemin', tpl: 'naissance', dir: 'up', format: 'route', title: 'La première année de Léa',
     events: [ev('2025-04-24', 'Premier sourire', 'cradle', 'assets/ia/01-premier-sourire.png', [lea, maman]), ev('2025-06-08', 'Baptême', 'chapel', 'assets/ia/02-bapteme.png', [lea, maman, papa]),
       ev('2025-07-19', 'Premier bain de mer', 'ship', 'assets/ia/03-bain-de-mer.png', [lea, papa]), ev('2025-09-14', 'Première dent', 'cradle', 'assets/ia/04-premiere-dent.png', [lea, maman]),
       ev('2025-11-08', 'Rencontre avec Moka', 'puppy', 'assets/ia/05-moka.png', [lea]), ev('2025-12-25', 'Premier Noël', 'house', 'assets/ia/06-premier-noel.png', [lea, maman, papa]),
@@ -1309,7 +1310,35 @@ function drawSample(k) {
 }
 const thumb = (e) => e.img ? `<svg viewBox="0 0 240 240" aria-hidden="true"><image href="${esc(e.img)}" width="240" height="240" style="mix-blend-mode:multiply"/></svg>` : `<svg viewBox="0 0 240 240" aria-hidden="true">${tint(VIG[vigKey(e.icon)].body, 't' + thumbId++ + '-', '#5a432b', '#f4e8c8', recolor(e))}</svg>`;
 
+
+// ---- Route illustrée « un an de bébé » : fond dessiné au crayon (assets/route-bebe-fond.jpg, fait avec outils/composer_route_bebe.py --fond), 7 emplacements fixes ----
+const ROUTE = { w: 768, h: 1563, D: 192, img: 'assets/route-bebe-fond.jpg', slots: [[604, 1215], [150, 1110], [612, 945], [150, 840], [610, 653], [160, 575], [596, 401]] };
+const routeSlots = (n) => (n <= 1 ? [0] : Array.from({ length: n }, (_, i) => Math.round((i * (ROUTE.slots.length - 1)) / (n - 1)))); // moins de 7 souvenirs : on les répartit du berceau au gâteau
+function routePoster(s, o = {}) {
+  const id = 'p' + posterId++, ink = '#3d3d40', soft = '#6e6e72', paper = '#fbfaf3', oc = OCC[s.occ] || OCC.autre, R = ROUTE.D / 2;
+  const evs = shownEvents(s), at = routeSlots(evs.length), title = s.title.trim() || oc.title.replace('{n}', s.names.trim() || '…');
+  const ts = Math.max(26, Math.min(46, (ROUTE.w - 130) / (title.length * 0.5)));
+  evs.forEach((e) => (e.id ||= 'e' + ++evSeq));
+  let g = `<image href="${ROUTE.img}" width="${ROUTE.w}" height="${ROUTE.h}" preserveAspectRatio="none"/>`;
+  g += `<text x="${ROUTE.w / 2}" y="82" text-anchor="middle" font-family="${SERIF}" font-size="${ts.toFixed(1)}" fill="${ink}">${esc(title)}</text>`;
+  if (s.start && s.end) g += `<text x="${ROUTE.w / 2}" y="120" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="24" fill="${soft}">du ${esc(fmt(s.start))} au ${esc(fmt(s.end))}</text>`;
+  const cx0 = ROUTE.w / 2;
+  g += `<g stroke="${soft}" stroke-width="1.2" fill="none"><path d="M${cx0 - 150} 150H${cx0 - 14}M${cx0 + 14} 150H${cx0 + 150}"/><path d="M${cx0} 141L${cx0 + 3} 147L${cx0 + 9} 150L${cx0 + 3} 153L${cx0} 159L${cx0 - 3} 153L${cx0 - 9} 150L${cx0 - 3} 147Z"/></g>`;
+  evs.forEach((e, i) => {
+    const [cx, cy] = ROUTE.slots[at[i]], rid = `${id}-r${i}`, halo = `stroke="${paper}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`;
+    g += `<g class="rv${o.pop && o.pop.has(e.id) ? ' pop' : ''}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${paper}"/>`;
+    if (e.img) g += `<image href="${esc(e.img)}" x="${cx - R}" y="${cy - R}" width="${ROUTE.D}" height="${ROUTE.D}" style="mix-blend-mode:multiply"/>`;
+    else g += `<circle cx="${cx}" cy="${cy}" r="${R - 3}" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="2 4"/><symbol id="${rid}" viewBox="0 0 240 240">${tint(VIG[vigKey(e.icon)].body, rid + '-', ink, paper, recolor(e))}</symbol><use href="#${rid}" style="filter:grayscale(.9) opacity(.8)" x="${cx - R * 0.78}" y="${cy - R * 0.78}" width="${R * 1.56}" height="${R * 1.56}"/>`;
+    g += `<text x="${cx}" y="${cy + R + 14}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="17" fill="${soft}" ${halo}>${esc(fmt(e.date))}</text>`;
+    wrap(e.title.trim(), 17).forEach((ln, k) => { g += `<text x="${cx}" y="${cy + R + 38 + k * 24}" text-anchor="middle" font-family="${SERIF}" font-size="23" fill="${ink}" ${halo}>${esc(ln)}</text>`; });
+    g += '</g>';
+  });
+  g += `<text x="${ROUTE.w / 2}" y="${ROUTE.h - 44}" text-anchor="middle" font-family="${SERIF}" font-size="22" fill="${ink}">${esc(oc.start)}${s.start ? ' · ' + esc(fmt(s.start)) : ''}</text>`;
+  return `<svg viewBox="0 0 ${ROUTE.w} ${ROUTE.h}" class="${o.intro ? 'intro' : ''}" role="img" aria-label="Aperçu de l'affiche : ${esc(title)}">${g}</svg>`;
+}
+
 function poster(s, o = {}) {
+  if (FORMATS[s.format].route) return routePoster(s, o);
   const pop = o.pop || new Set();
   const dk = drawOf(s), th = drawTheme(THEMES[s.theme], dk), oc = OCC[s.occ] || OCC.autre, id = 'p' + posterId++, F = FORMATS[s.format], W = F.w, H = F.h, CX = W / 2;
   const evs = shownEvents(s), n = evs.length, Y0 = H - Y_MARGIN, Y1 = Y_END;
@@ -1522,7 +1551,7 @@ function renderJourney() {
     h += peopleStepHTML();
   } else if (S.step === 4) {
     h += `<h2>Quelle taille d'affiche ?</h2><p class="hint">Plus l'affiche est grande, plus elle peut raconter de moments sans devenir illisible.</p>
-      <div class="fmt">${Object.entries(FORMATS).filter(([, f]) => !f.toise).map(([k, f]) => `<label><input type="radio" name="fmt" value="${k}" ${S.format === k ? 'checked' : ''}><span><b>${f.label}</b><br><small>jusqu'à ${maxEvents({ format: k })} souvenirs · ${f.price} €</small></span></label>`).join('')}</div>
+      <div class="fmt">${Object.entries(FORMATS).filter(([, f]) => !f.toise && (!f.route || S.occ === 'naissance')).map(([k, f]) => `<label><input type="radio" name="fmt" value="${k}" ${S.format === k ? 'checked' : ''}><span><b>${f.label}</b><br><small>jusqu'à ${maxEvents({ format: k })} souvenirs · ${f.price} €</small></span></label>`).join('')}</div>
       <label>Pour une chambre d'enfant</label>
       <div class="fmt"><label class="toisecard"><input type="radio" name="fmt" value="toise" ${S.format === 'toise' ? 'checked' : ''}><span><b>Toise de croissance 30 × 100 cm · ${FORMATS.toise.price} €</b><br><small>La route monte le long d'une règle graduée de 50 à 140 cm, à accrocher à 50 cm du sol. Jusqu'à ${MAX_TOISE_EVENTS} souvenirs, et les tailles déjà mesurées imprimées sur la règle.</small></span></label></div>`;
     if (S.format === 'toise') {
@@ -1537,17 +1566,17 @@ function renderJourney() {
       <div class="chips" id="sugs">${oc.sug.map(([t, ic], i) => `<button type="button" class="chip" data-sug="${i}">${esc(t)}</button>`).join('')}</div><div id="evs"></div>
       <p class="count" id="count"></p><button type="button" class="btn ghost" id="addEv">+ Ajouter un souvenir</button>`;
   } else {
-    const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), n = shownEvents(S).length, np = S.people.length;
+    const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), RT = !!FORMATS[S.format].route, n = shownEvents(S).length, np = S.people.length;
     const sec = (num, t, body) => `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
     h += `<h2>Le style de votre affiche</h2><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
-      + sec(1, 'Style de dessin', `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${dk === k}"><span class="tv">${drawSample(k)}</span><b>${d.label}</b></button>`).join('')}</div><p class="hint">${DRAW[dk].desc[0].toUpperCase() + DRAW[dk].desc.slice(1)}. Même prix pour tous les styles.</p>`)
+      + (RT ? sec(1, 'Votre route', '<p class="hint">La route illustrée est dessinée au crayon, du berceau jusqu\'au premier gâteau : le style, le décor et le sens sont déjà choisis. Vos souvenirs viennent se poser dans les sept médaillons.</p>') : sec(1, 'Style de dessin', `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${dk === k}"><span class="tv">${drawSample(k)}</span><b>${d.label}</b></button>`).join('')}</div><p class="hint">${DRAW[dk].desc[0].toUpperCase() + DRAW[dk].desc.slice(1)}. Même prix pour tous les styles.</p>`)
       + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
       + sec(3, 'Sens de la route', `${FORMATS[S.format].toise ? '<p class="hint">La toise monte toujours, comme une règle.</p>' : `<div class="chips"><button type="button" class="chip" data-dir="up" aria-pressed="${S.dir !== 'down'}">↑ Elle monte : départ en bas</button><button type="button" class="chip" data-dir="down" aria-pressed="${S.dir === 'down'}">↓ Elle descend : départ en haut</button></div><p class="hint">Dans les deux cas, le premier souvenir est posé au départ de la route.</p>`}`)
-      + sec(4, 'Couleurs et finition', `${dk === 'trait' ? '<p class="hint">En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ne s\'appliquent pas.</p>' : `<div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>`}
+      ) + sec(RT ? 2 : 4, RT ? 'Finition' : 'Couleurs et finition', `${RT ? '' : dk === 'trait' ? '<p class="hint">En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ne s\'appliquent pas.</p>' : `<div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>`}
         <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Ajouter un cadre (+ ${FRAME_PRICE} €)</span></label>`)
       + `<div class="recap"><h3>Votre commande</h3><ul>
           <li>Affiche<b>${esc(S.title || OCC[S.occ].title.replace('{n}', S.names.trim() || '…'))}</b></li><li>Format<b>${FORMATS[S.format].label}${S.frame ? ' avec cadre' : ''}</b></li>
-          <li>Contenu<b>${n} souvenir${n > 1 ? 's' : ''} · ${np} personnage${np > 1 ? 's' : ''}</b></li><li>Style<b>${DRAW[dk].label}${FORMATS[S.format].toise ? '' : ' · route ' + (S.dir === 'down' ? 'qui descend' : 'qui monte')}</b></li></ul>
+          <li>Contenu<b>${n} souvenir${n > 1 ? 's' : ''} · ${np} personnage${np > 1 ? 's' : ''}</b></li><li>Style<b>${RT ? 'Route illustrée au crayon' : DRAW[dk].label}${FORMATS[S.format].toise || RT ? '' : ' · route ' + (S.dir === 'down' ? 'qui descend' : 'qui monte')}</b></li></ul>
         <div class="total"><span>Total</span><span>${price} €</span></div>
         <p class="ok">✓ Rien n'est payé maintenant : nous vous écrivons sous 24 h pour confirmer.</p></div>`;
     if (PRO && n) h += `<details class="brief tableau"><summary>Prompt du tableau complet, avec vos personnages (génération par IA)</summary><pre>${esc(tableauSpec(S).prompt)}</pre><button type="button" class="btn ghost small" id="dlSpec">Télécharger le prompt et les textes (JSON)</button></details>`;
@@ -1591,13 +1620,13 @@ function fieldHTML(q, v, key) {
 const MONO_DRAW = ['crayon', 'trait'];
 function vignetteSpec(e) {
   const k = vigKey(e.icon), { en } = eventDetails(e), el = elemDetails(e), ppl = eventPeople(e).map((p) => personDesc(p, e.date));
-  const mono = MONO_DRAW.includes(drawOf(S));
+  const dk = FORMATS[S.format].route ? 'crayon' : drawOf(S), mono = MONO_DRAW.includes(dk);
   const COL = /\b(?:(?:light|dark|pale|bright|deep|sky|navy|baby|golden)[ -])?(?:white|black|grey|gray|red|pink|blue|green|yellow|orange|purple|violet|brown|beige|cream|turquoise|burgundy|khaki|mustard|salmon|lilac|coral)\b ?/gi, GARM = /onesie|dress|skirt|shirt|sweater|jumper|jeans|trousers|pants|shorts|shoes|boots|sneakers|sandals|coat|jacket|cardigan|top\b|scarf|hat|cap\b/i;
   const cast = ppl.map((d) => d.en.replace(/^[^:]*:\s*/, '')).map((t) => (mono ? t.split(', ').map((seg) => (GARM.test(seg) ? seg.replace(COL, '') : seg)).join(', ') : t));
   const baby = ppl.some((_, i) => catAt(eventPeople(e)[i], e.date) === 'bebe');
   const who = ppl.length ? `Cast, exactly ${ppl.length} ${ppl.length > 1 ? 'people' : 'person'} and nobody else: ${cast.join(' | ')}.${baby ? (ppl.length > 1 ? ' The baby is carried in an adult\'s arms, never standing.' : ' The baby sits, never standing.') : ''}` : '';
   const scene = `Scene: ${SPECIFIC[k].base}.${en.length ? ' Details: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Around them: ' + el.en.join('; ') + '.' : ''}`;
-  return { style: drawOf(S), scene: `${who} ${scene} Clothing suits the place and the season.`.trim() };
+  return { style: dk, scene: `${who} ${scene} Clothing suits the place and the season.`.trim() };
 }
 // Papier → blanc, bords fondus dans le papier : l'image se pose sur l'affiche avec mix-blend-mode:multiply.
 async function prepareImage(blob, mono) {
@@ -1679,7 +1708,7 @@ function update(o = {}) {
   const box = $('#poster'), demo = !S.occ;
   box.innerHTML = demo ? poster(DEMO, { intro: o.intro }) : poster(S, { intro: o.intro, pop });
   box.classList.toggle('demo', demo);
-  box.classList.toggle('tall', !demo && !!FORMATS[S.format].toise);
+  box.classList.toggle('tall', !demo && !!(FORMATS[S.format].toise || FORMATS[S.format].route));
   if (o.swap) { box.classList.remove('m-swap'); void box.offsetWidth; box.classList.add('m-swap'); }
   const n = keys.length, np = S.people.length, price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0);
   const st = [`${n} souvenir${n > 1 ? 's' : ''}`, `${np} personnage${np > 1 ? 's' : ''}`, FORMATS[S.format].label, `${price} €`];
