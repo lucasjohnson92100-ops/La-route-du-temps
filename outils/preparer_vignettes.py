@@ -10,8 +10,8 @@ size = int(sys.argv[3]) if len(sys.argv) > 3 else 512
 dst.mkdir(parents=True, exist_ok=True)
 # Cercles repérés à la main (centre x, centre y, rayon en pixels de l'image d'origine 768 x 768) : la détection automatique se trompe
 # quand un bord de page, des fleurs ou un chien dépassent du cercle. Sans entrée ici, la détection automatique s'applique.
-CERCLES = {'01-premier-sourire': (398, 392, 305), '02-bapteme': (385, 392, 292), '03-bain-de-mer': (386, 394, 306), '04-premiere-dent': (382, 386, 312),
-           '05-moka': (386, 378, 256), '06-premier-noel': (382, 365, 294), '07-premier-anniversaire': (385, 375, 268)}
+CERCLES = {'01-premier-sourire': (384, 384, 350), '02-bapteme': (384, 384, 350), '03-bain-de-mer': (384, 384, 344), '04-premiere-dent': (384, 384, 342),
+           '05-moka': (384, 384, 344), '06-premier-noel': (384, 384, 345), '07-premier-anniversaire': (384, 384, 346)}
 for f in sorted(src.glob('*.jpg')):
     im = Image.open(f).convert('RGB')
     a = np.asarray(im.convert('L').filter(ImageFilter.GaussianBlur(1.2)), dtype=float)
