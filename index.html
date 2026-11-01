@@ -26,6 +26,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 .5
 .hero p{color:var(--muted);font-size:1.08rem}
 .art{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;box-shadow:0 14px 34px rgba(74,54,35,.18)}
 .art svg,.poster svg{display:block;width:100%;height:auto}
+.hero .art svg{max-height:620px;width:auto;max-width:100%;margin:0 auto}
 .btn{display:inline-block;background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:11px 24px;font:600 1rem inherit;cursor:pointer;text-decoration:none}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -218,6 +219,19 @@ dialog .confetti{position:absolute}
   .more{margin-left:52px}
 }
 #pv{max-width:460px;padding:14px}#pv .pvbox svg{display:block;width:100%;height:auto;max-height:70vh}#pv .pvbox{background:#fff;border-radius:6px;overflow:auto;max-height:72vh}#pv .stats{margin:10px 0 0}#pv .stats span[aria-hidden]{display:none}
+/* route illustrée : dévoilement du berceau vers le gâteau, médaillons qui s'ouvrent, décor qui flotte */
+@keyframes r-wipe{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes r-float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-9px) rotate(1.2deg)}}
+@keyframes r-sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@keyframes r-kite{0%,100%{transform:rotate(-8deg) translateX(-3px)}50%{transform:rotate(7deg) translateX(4px)}}
+@keyframes r-swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes r-twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(25deg)}}
+@keyframes r-flick{0%,100%{opacity:.35;transform:scale(1)}30%{opacity:.7;transform:scale(1.15,1.25)}60%{opacity:.45;transform:scale(.95,1.05)}}
+.rs,.rv,.r-spark,.r-flame,.rl,.r-wipe{transform-box:fill-box}.rv,.r-spark,.r-flame{transform-origin:50% 50%}.r-wipe{transform-origin:50% 100%}.r-flame{transform-origin:50% 90%}
+.intro .r-wipe{animation:r-wipe 3s cubic-bezier(.45,.1,.3,1) both}
+.intro .rs{animation:m-fade 1s var(--d) both}
+.intro .rv{animation:m-pop .75s cubic-bezier(.2,1.3,.4,1) var(--d) both}
+.anim .rl{animation:var(--a)}.anim .r-spark{animation:r-twinkle var(--t) var(--e) ease-in-out infinite;opacity:0}.anim .r-flame{animation:r-flick 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.m-walk{display:none}}
 </style>
 </head>
@@ -1313,20 +1327,31 @@ const thumb = (e) => e.img ? `<svg viewBox="0 0 240 240" aria-hidden="true"><ima
 
 // ---- Route illustrée « un an de bébé » : fond dessiné au crayon (assets/route-bebe-fond.jpg, fait avec outils/composer_route_bebe.py --fond), 7 emplacements fixes ----
 const ROUTE = { w: 768, h: 1563, D: 192, img: 'assets/route-bebe-fond.jpg', slots: [[604, 1215], [150, 1110], [612, 945], [150, 840], [610, 653], [160, 575], [596, 401]] };
+ROUTE.sprites = [{ n: 'lune', x: 562, y: 165, w: 96, h: 120, o: '50% 50%', a: 'r-sway 7s ease-in-out infinite' }, { n: 'montgolfiere', x: 262, y: 175, w: 80, h: 132, o: '50% 100%', a: 'r-float 6s ease-in-out infinite' },
+  { n: 'ballons', x: 452, y: 151, w: 89, h: 162, o: '45% 100%', a: 'r-sway 5s ease-in-out infinite' }, { n: 'cerfvolant', x: 150, y: 353, w: 82, h: 107, o: '35% 0%', a: 'r-kite 4.2s ease-in-out infinite' },
+  { n: 'mobile', x: 92, y: 187, w: 146, h: 152, o: '50% 0%', a: 'r-swing 5.5s ease-in-out infinite' }]; // éléments du décor qui bougent (images à part, voir composer_route_bebe.py --fond)
+ROUTE.sparks = [[205, 332, 7], [60, 235, 6], [706, 172, 7], [345, 395, 5], [88, 468, 5]]; // petites étoiles qui scintillent
 const routeSlots = (n) => (n <= 1 ? [0] : Array.from({ length: n }, (_, i) => Math.round((i * (ROUTE.slots.length - 1)) / (n - 1)))); // moins de 7 souvenirs : on les répartit du berceau au gâteau
 function routePoster(s, o = {}) {
   const id = 'p' + posterId++, ink = '#3d3d40', soft = '#6e6e72', paper = '#fbfaf3', oc = OCC[s.occ] || OCC.autre, R = ROUTE.D / 2;
   const evs = shownEvents(s), at = routeSlots(evs.length), title = s.title.trim() || oc.title.replace('{n}', s.names.trim() || '…');
   const ts = Math.max(26, Math.min(46, (ROUTE.w - 130) / (title.length * 0.5)));
   evs.forEach((e) => (e.id ||= 'e' + ++evSeq));
-  let g = `<image href="${ROUTE.img}" width="${ROUTE.w}" height="${ROUTE.h}" preserveAspectRatio="none"/>`;
-  g += `<text x="${ROUTE.w / 2}" y="82" text-anchor="middle" font-family="${SERIF}" font-size="${ts.toFixed(1)}" fill="${ink}">${esc(title)}</text>`;
-  if (s.start && s.end) g += `<text x="${ROUTE.w / 2}" y="120" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="24" fill="${soft}">du ${esc(fmt(s.start))} au ${esc(fmt(s.end))}</text>`;
+  const wipe = (y) => (0.35 + 2.5 * (1 - y / ROUTE.h)).toFixed(2) + 's'; // la route se dévoile du berceau vers le gâteau : chaque élément apparaît quand elle passe
+  let g = o.intro ? `<defs><linearGradient id="${id}-gy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".09" stop-color="#fff"/></linearGradient><mask id="${id}-w" maskUnits="userSpaceOnUse" x="0" y="-200" width="${ROUTE.w}" height="${ROUTE.h + 200}"><rect class="r-wipe" x="0" y="-200" width="${ROUTE.w}" height="${ROUTE.h + 200}" fill="url(#${id}-gy)"/></mask></defs>` : '';
+  g += `<g${o.intro ? ` mask="url(#${id}-w)"` : ''}><image href="${ROUTE.img}" width="${ROUTE.w}" height="${ROUTE.h}" preserveAspectRatio="none"/></g>`;
+  for (const sp of ROUTE.sprites) g += `<g class="rs" style="--d:${wipe(sp.y + sp.h)}"><image class="rl" href="assets/route-bebe-fond-${sp.n}.png" x="${sp.x}" y="${sp.y}" width="${sp.w}" height="${sp.h}" style="mix-blend-mode:multiply;transform-origin:${sp.o};--a:${sp.a}"/></g>`;
+  if (o.anim) { // flamme de la bougie et étoiles qui scintillent (page d'accueil)
+    g += `<ellipse class="r-flame" cx="385" cy="226" rx="9" ry="14" fill="#f3d98b" opacity=".0"/>`;
+    ROUTE.sparks.forEach(([x, y, r], k) => { g += `<path class="r-spark" style="--t:${(2.6 + (k % 3) * 0.7).toFixed(1)}s;--e:${(k * 0.55).toFixed(2)}s" d="M${x} ${y - r * 1.6}L${x + r * 0.35} ${y - r * 0.35}L${x + r * 1.6} ${y}L${x + r * 0.35} ${y + r * 0.35}L${x} ${y + r * 1.6}L${x - r * 0.35} ${y + r * 0.35}L${x - r * 1.6} ${y}L${x - r * 0.35} ${y - r * 0.35}Z" fill="#fff6d8" stroke="${soft}" stroke-width="1"/>`; });
+  }
+  g += `<text class="m-ttl" x="${ROUTE.w / 2}" y="82" text-anchor="middle" font-family="${SERIF}" font-size="${ts.toFixed(1)}" fill="${ink}">${esc(title)}</text>`;
+  if (s.start && s.end) g += `<text class="m-ttl" x="${ROUTE.w / 2}" y="120" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="24" fill="${soft}">du ${esc(fmt(s.start))} au ${esc(fmt(s.end))}</text>`;
   const cx0 = ROUTE.w / 2;
   g += `<g stroke="${soft}" stroke-width="1.2" fill="none"><path d="M${cx0 - 150} 150H${cx0 - 14}M${cx0 + 14} 150H${cx0 + 150}"/><path d="M${cx0} 141L${cx0 + 3} 147L${cx0 + 9} 150L${cx0 + 3} 153L${cx0} 159L${cx0 - 3} 153L${cx0 - 9} 150L${cx0 - 3} 147Z"/></g>`;
   evs.forEach((e, i) => {
     const [cx, cy] = ROUTE.slots[at[i]], rid = `${id}-r${i}`, halo = `stroke="${paper}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`;
-    g += `<g class="rv${o.pop && o.pop.has(e.id) ? ' pop' : ''}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${paper}"/>`;
+    g += `<g class="rv${o.pop && o.pop.has(e.id) ? ' pop' : ''}" style="--d:${wipe(cy)}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${paper}"/>`;
     if (e.img) g += `<image href="${esc(e.img)}" x="${cx - R}" y="${cy - R}" width="${ROUTE.D}" height="${ROUTE.D}" style="mix-blend-mode:multiply"/>`;
     else g += `<circle cx="${cx}" cy="${cy}" r="${R - 3}" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="2 4"/><symbol id="${rid}" viewBox="0 0 240 240">${tint(VIG[vigKey(e.icon)].body, rid + '-', ink, paper, recolor(e))}</symbol><use href="#${rid}" style="filter:grayscale(.9) opacity(.8)" x="${cx - R * 0.78}" y="${cy - R * 0.78}" width="${R * 1.56}" height="${R * 1.56}"/>`;
     g += `<text x="${cx}" y="${cy + R + 14}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="17" fill="${soft}" ${halo}>${esc(fmt(e.date))}</text>`;
@@ -1334,7 +1359,7 @@ function routePoster(s, o = {}) {
     g += '</g>';
   });
   g += `<text x="${ROUTE.w / 2}" y="${ROUTE.h - 44}" text-anchor="middle" font-family="${SERIF}" font-size="22" fill="${ink}">${esc(oc.start)}${s.start ? ' · ' + esc(fmt(s.start)) : ''}</text>`;
-  return `<svg viewBox="0 0 ${ROUTE.w} ${ROUTE.h}" class="${o.intro ? 'intro' : ''}" role="img" aria-label="Aperçu de l'affiche : ${esc(title)}">${g}</svg>`;
+  return `<svg viewBox="0 0 ${ROUTE.w} ${ROUTE.h}" class="${o.intro ? 'intro' : ''}${o.anim ? ' anim' : ''}" role="img" aria-label="Aperçu de l'affiche : ${esc(title)}">${g}</svg>`;
 }
 
 function poster(s, o = {}) {
@@ -1964,7 +1989,7 @@ $('#pvclose').onclick = () => $('#pv').close();
 $('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
 $('#sampleIA').onclick = () => { S = SAMPLE_IA(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
-const heroPlay = () => { $('#heroArt').innerHTML = poster(SAMPLE(), { intro: true, walker: true }); };
+const heroPlay = () => { $('#heroArt').innerHTML = poster(SAMPLE_IA(), { intro: true, anim: true }); };
 $('#heroArt').onclick = heroPlay;
 $('#heroArt').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); heroPlay(); } };
 heroPlay();
