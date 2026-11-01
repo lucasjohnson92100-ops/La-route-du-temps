@@ -45,18 +45,21 @@ def ornament(y):
 ornament(150)
 # les 7 souvenirs : (fichier, date, titre sur 1 ou 2 lignes, centre du disque dans l'image d'origine) ; clairières d'origine à effacer : OLD
 OLD = [(537, 1160), (259, 981), (429, 804), (565, 821), (238, 591), (555, 390), (442, 347), (228, 287)]
-S = [('01-premier-sourire', '24 avril 2025', ['Premier sourire'], (540, 1128), (-8, 0)),
-     ('02-bapteme', '8 juin 2025', ['Baptême'], (259, 981), (0, 0)),
-     ('03-bain-de-mer', '19 juillet 2025', ['Premier bain', 'de mer'], (412, 783), (-6, 0)),
-     ('04-premiere-dent', '14 septembre 2025', ['Première dent'], (588, 808), (6, 0)),
-     ('05-moka', '8 novembre 2025', ['Rencontre', 'avec Moka'], (232, 575), (-4, 0)),
-     ('06-premier-noel', '25 décembre 2025', ['Premier Noël'], (560, 390), (0, 0)),
-     ('07-premier-anniversaire', '12 mars 2026', ['Le premier', 'anniversaire'], (214, 268), (-4, 0))]
+S = [('01-premier-sourire', '24 avril 2025', ['Premier sourire'], (610, 1105), (0, 0)),
+     ('02-bapteme', '8 juin 2025', ['Baptême'], (140, 990), (0, 0)),
+     ('03-bain-de-mer', '19 juillet 2025', ['Premier bain', 'de mer'], (620, 842), (0, 0)),
+     ('04-premiere-dent', '14 septembre 2025', ['Première dent'], (140, 725), (0, 0)),
+     ('05-moka', '8 novembre 2025', ['Rencontre', 'avec Moka'], (615, 548), (0, 0)),
+     ('06-premier-noel', '25 décembre 2025', ['Premier Noël'], (150, 465), (0, 0)),
+     ('07-premier-anniversaire', '12 mars 2026', ['Le premier', 'anniversaire'], (600, 288), (0, 0))]
 m = Image.new('L', canvas.size, 0); md = ImageDraw.Draw(m)
+ERASE = [(85, 470, 200, 625), (70, 635, 205, 740), (85, 845, 150, 925), (95, 945, 180, 1015), (92, 1032, 135, 1072), (115, 1060, 270, 1135), (88, 748, 150, 815),
+         (615, 455, 695, 560), (610, 575, 700, 670), (630, 800, 700, 862), (595, 875, 695, 970), (575, 1045, 690, 1135), (485, 165, 570, 300), (540, 90, 695, 322), (80, 1095, 130, 1138), (528, 128, 562, 162)]
+for x0, y0, x1, y1 in ERASE: md.rectangle(((x0 + 60 - 60) * K, (y0 + TOP - 60 + 60) * K, (x1 + 0) * K, (y1 + TOP) * K), fill=255)
 for ox, oy in OLD: md.ellipse(((ox - 56) * K, (oy + TOP - 56) * K, (ox + 56) * K, (oy + TOP + 56) * K), fill=255)
 canvas.paste(Image.fromarray(bg.astype(np.uint8)), (0, 0), m.filter(ImageFilter.GaussianBlur(3)))
 d = ImageDraw.Draw(canvas)
-D = 114
+D = 168
 def halo(x, y, t, font, col):  # texte cerné de papier : lisible même sur un décor
     w = d.textlength(t, font=font); d.text((x * K - w / 2, y * K), t, font=font, fill=col, stroke_width=4, stroke_fill=tuple(int(c) for c in paper))
 for n, date, lignes, (cx, cy), (lx, ly) in S:
@@ -64,11 +67,12 @@ for n, date, lignes, (cx, cy), (lx, ly) in S:
     x, y = (cx - D / 2) * K, (cy + TOP - D / 2) * K
     base = np.asarray(canvas.crop((int(x), int(y), int(x) + D * K, int(y) + D * K)), dtype=float)
     al = np.asarray(v, dtype=float)[:, :, 3:4] / 255; rgb = np.asarray(v, dtype=float)[:, :, :3]
-    canvas.paste(Image.fromarray((base * (1 - al) + base * rgb / 255 * al).astype(np.uint8)), (int(x), int(y)))
+    pap = bg[int(y):int(y) + D * K, int(x):int(x) + D * K]            # le disque est opaque : il recouvre la route au lieu de la laisser transparaître
+    canvas.paste(Image.fromarray((base * (1 - al) + pap * rgb / 255 * al).astype(np.uint8)), (int(x), int(y)))
     d = ImageDraw.Draw(canvas)
-    ty = cy + TOP + D / 2 - 3
-    halo(cx + lx, ty + ly, date, F('Italic', 14), (100, 100, 104))
-    for i, t in enumerate(lignes): halo(cx + lx, ty + ly + 16 + 20 * i, t, F('Regular', 19), ink)
+    ty = cy + TOP + D / 2 - 6
+    halo(cx + lx, ty + ly, date, F('Italic', 17), (100, 100, 104))
+    for i, t in enumerate(lignes): halo(cx + lx, ty + ly + 19 + 24 * i, t, F('Regular', 23), ink)
 # départ et arrivée
 ctext(W / 2, H + TOP - 2, 'Naissance · 12 mars 2025', F('Regular', 22))
 out = sys.argv[1] if len(sys.argv) > 1 else 'affiche-route.png'
