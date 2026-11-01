@@ -66,3 +66,7 @@ Constat : une seule génération de l'affiche entière ne tient pas le nombre de
 ### Vignettes IA, une par souvenir
 
 `outils/generer_vignettes.py` génère les 7 vignettes de la première année de Léa avec Leonardo Phoenix 1.0 (Cloudflare Workers AI) ; résultats dans `exemples/vignettes-ia/` (planche : `planche.png`). Enseignements : décrire seulement les personnages présents dans chaque scène, ne mettre ni titre ni date dans la scène (le modèle les écrit), ne pas nommer de couleurs pour les vêtements dans un style sans couleur.
+
+### Assembler des dessins IA sur la route
+
+Un souvenir peut porter un dessin fourni (`e.img`, chemin ou adresse d'une image) : il remplace la vignette vectorielle et les personnages du site, et se pose en mode « produit » sur le papier (`mix-blend-mode: multiply`). Préparer les images avec `outils/preparer_vignettes.py` (recadrage du cercle, extérieur transparent, niveaux de gris, papier ramené au blanc). L'exemple `SAMPLE_IA()` (bouton « Voir un exemple dessiné par IA » sur l'accueil) assemble les 7 vignettes de `assets/ia/` ; rendu final : `exemples/premiere-annee-lea-affiche-crayon-ia.png`.

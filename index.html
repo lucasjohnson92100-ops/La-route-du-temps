@@ -226,7 +226,7 @@ dialog .confetti{position:absolute}
   <div>
     <h1>Toute une histoire, <em>une seule route</em>.</h1>
     <p>Choisissez deux dates : celle du début et celle de la fin. Racontez les moments qui comptent entre les deux. Nous les dessinons le long d'un chemin, sur une affiche à encadrer.</p>
-    <p><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a> &nbsp; <button class="link" id="sample" type="button">Voir un exemple complet</button></p>
+    <p><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a> &nbsp; <button class="link" id="sampleIA" type="button">Voir un exemple dessiné par IA</button> &nbsp; <button class="link" id="sample" type="button">Voir un exemple complet</button></p>
     <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
   </div>
   <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Exemple d'affiche : cliquez pour la voir se dessiner à nouveau"></div>
@@ -1077,6 +1077,17 @@ const SAMPLE = () => {
       ev('2026-02-14', 'Premiers pas', 'steps', { toycolor: 'rose', ground: 'Parquet' }, [lea, maman])] };
 };
 
+// Exemple « dessiné par IA » : la première année de Léa en crayon, une image générée par souvenir (assets/ia/, voir outils/).
+const SAMPLE_IA = () => {
+  const s = SAMPLE(), [lea, maman, papa] = s.people;
+  const ev = (date, title, icon, img, ppl) => ({ date, title, icon, a: {}, img, people: ppl.map((p) => p.id), open: false });
+  return { ...s, step: 6, draw: 'crayon', theme: 'parchemin', tpl: 'naissance', dir: 'up', format: '30x40', title: 'La première année de Léa',
+    events: [ev('2025-04-24', 'Premier sourire', 'cradle', 'assets/ia/01-premier-sourire.png', [lea, maman]), ev('2025-06-08', 'Baptême', 'chapel', 'assets/ia/02-bapteme.png', [lea, maman, papa]),
+      ev('2025-07-19', 'Premier bain de mer', 'ship', 'assets/ia/03-bain-de-mer.png', [lea, papa]), ev('2025-09-14', 'Première dent', 'cradle', 'assets/ia/04-premiere-dent.png', [lea, maman]),
+      ev('2025-11-08', 'Rencontre avec Moka', 'puppy', 'assets/ia/05-moka.png', [lea]), ev('2025-12-25', 'Premier Noël', 'house', 'assets/ia/06-premier-noel.png', [lea, maman, papa]),
+      ev('2026-03-12', 'Le premier anniversaire', 'cake', 'assets/ia/07-premier-anniversaire.png', [lea, maman, papa])] };
+};
+
 const shownEvents = (s) => s.events.filter((e) => e.date && e.title.trim()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, maxEvents(s));
 
 function wrap(t, n) {
@@ -1284,7 +1295,7 @@ function drawSample(k) {
   const per = p ? `<svg x="104" y="104" width="124" height="124" viewBox="0 0 240 240">${personBody(p, catAt(p, e?.date || todayStr()) || 'adulte', `dp${n}-`, ink, bg)}</svg>` : '';
   return `<svg viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" fill="${bg}"/>${flt ? `<defs>${flt}</defs>` : ''}<g${flt ? ` filter="url(#${fid})"` : ''}><svg width="240" height="240" viewBox="0 0 240 240">${vig}</svg>${per}</g></svg>`;
 }
-const thumb = (e) => `<svg viewBox="0 0 240 240" aria-hidden="true">${tint(VIG[vigKey(e.icon)].body, 't' + thumbId++ + '-', '#5a432b', '#f4e8c8', recolor(e))}</svg>`;
+const thumb = (e) => e.img ? `<svg viewBox="0 0 240 240" aria-hidden="true"><image href="${esc(e.img)}" width="240" height="240" style="mix-blend-mode:multiply"/></svg>` : `<svg viewBox="0 0 240 240" aria-hidden="true">${tint(VIG[vigKey(e.icon)].body, 't' + thumbId++ + '-', '#5a432b', '#f4e8c8', recolor(e))}</svg>`;
 
 function poster(s, o = {}) {
   const pop = o.pop || new Set();
@@ -1304,14 +1315,15 @@ function poster(s, o = {}) {
   const title = s.title.trim() || oc.title.replace('{n}', s.names.trim() || '…');
   const ts = Math.max(18, Math.min(35, (W - 90) / (title.length * 0.48)));
   const ink = th.ink, variants = new Map(); // une définition par dessin et par jeu de couleurs
-  const vid = (e) => { const k = vigKey(e.icon), r = recolor(e), sig = k + JSON.stringify(r); if (!variants.has(sig)) variants.set(sig, { k, r, n: variants.size }); return `${id}-v${variants.get(sig).n}`; };
+  const vid = (e) => { if (e.img) return ''; // un dessin fourni (par IA ou par l'illustrateur) remplace la vignette
+    const k = vigKey(e.icon), r = recolor(e), sig = k + JSON.stringify(r); if (!variants.has(sig)) variants.set(sig, { k, r, n: variants.size }); return `${id}-v${variants.get(sig).n}`; };
   const ids = evs.map(vid);
   const pvars = new Map(); // un personnage par tranche d'âge et par pose
   const pvid = (p, cat, o = {}) => { const sig = p.id + cat + JSON.stringify(pa(p)) + JSON.stringify([o.carry && [o.carry.id, pa(o.carry)], o.handL, o.handR]); if (!pvars.has(sig)) pvars.set(sig, { p, cat, o, n: pvars.size }); return `${id}-q${pvars.get(sig).n}`; };
   // Souvenirs plus grands quand la route laisse de la place (texte compris, sans toucher le souvenir suivant du même côté).
   const gap = (Y0 - Y1) * (1 - u0) * (n <= 1 ? 0.5 : (EV_TO - EV_FROM) / (n - 1)), vmax = Math.min(140, 2 * Math.min(colL - 30, W - colR - 30));
   const V = Math.round(Math.max(VSIZE, Math.min(vmax, 2 * gap - 40))), kz = V / VSIZE;
-  const avail = 0.78 * 2 * Math.min(colL - 28, W - colR - 28), crowd = evs.map((e) => groupOf(e, V, avail).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) })));
+  const avail = 0.78 * 2 * Math.min(colL - 28, W - colR - 28), crowd = evs.map((e) => (e.img ? [] : groupOf(e, V, avail).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) }))));
   let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg, v.o)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
   g += `<rect width="${W}" height="${H}" fill="${th.bg}"/>`;
   const dfl = drawFilter(`${id}-df`, dk), fa = dfl ? ` filter="url(#${id}-df)"` : ''; // style de dessin choisi : dessins et personnages
@@ -1334,18 +1346,20 @@ function poster(s, o = {}) {
   g += `<g${fd}>${scenery(c, d) + tplRoad(c, d) + tplExtras(c)}</g>`;
   evs.forEach((e, i) => {
     const p = at(evU(evF(i))), left = i % 2 === 0, cx = left ? colL : colR, y = p.y;
-    const ex = +(left ? cx + V * 0.44 : cx - V * 0.44).toFixed(1), rx = left ? p.x - 9 : p.x + 9;
+    const big = e.img ? Math.max(VSIZE, Math.min(V * 1.2, 2 * gap - 54)) : V, yo = (big - V) / 2; // un dessin fourni montre toute la scène : un peu plus grand, étiquettes décalées d'autant
+    const ex = +(left ? cx + big * 0.44 : cx - big * 0.44).toFixed(1), rx = left ? p.x - 9 : p.x + 9;
     const lines = wrap(e.title.trim(), wrapN);
     g += `<g class="m-ev${pop.has(e.id) ? ' pop' : ''}" style="--d:${delay(evU(evF(i)))}">`;
     g += `<path d="M${rx.toFixed(1)} ${y.toFixed(1)}L${ex} ${y.toFixed(1)}" stroke="${ink}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".8"/>`;
     g += `<circle cx="${p.x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${th.road}" stroke="${ink}" stroke-width="1.6"/>`;
     // avec des personnages : le dessin se décale vers la route, le groupe se place à côté, vers l'extérieur
     const grp = crowd[i], out = left ? -1 : 1, has = grp.length > 0, vs = has ? V * 0.8 : V, vx = cx - (has ? out * V * 0.2 : 0), vy = y - (has ? V * 0.1 : 0);
-    g += `<use href="#${ids[i]}" x="${(vx - vs / 2).toFixed(1)}" y="${(vy - vs / 2).toFixed(1)}" width="${vs.toFixed(1)}" height="${vs.toFixed(1)}"${fa}/>`;
+    g += e.img ? `<image href="${esc(e.img)}" x="${(cx - big / 2).toFixed(1)}" y="${(y - big / 2).toFixed(1)}" width="${big.toFixed(1)}" height="${big.toFixed(1)}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>`
+      : `<use href="#${ids[i]}" x="${(vx - vs / 2).toFixed(1)}" y="${(vy - vs / 2).toFixed(1)}" width="${vs.toFixed(1)}" height="${vs.toFixed(1)}"${fa}/>`;
     const ext = has ? Math.max(...grp.map((m) => Math.abs(m.dx) + m.w * 0.17)) : 0, gx = Math.max(28 + ext, Math.min(W - 28 - ext, cx + out * V * 0.26));
     grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + V * 0.4 - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
-    g += `<text x="${cx}" y="${(y + V / 2 + 9).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
-    lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + V / 2 + 22 + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
+    g += `<text x="${cx}" y="${(y + V / 2 + 9 + yo).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
+    lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + V / 2 + 22 + yo + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
     g += '</g>';
   });
   g += `<g${fd}>${tplEnds(c, at(u0), at(1))}</g>`;
@@ -1853,6 +1867,7 @@ $('#tgrid').onclick = (ev) => {
 };
 $('#pvclose').onclick = () => $('#pv').close();
 $('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
+$('#sampleIA').onclick = () => { S = SAMPLE_IA(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 const heroPlay = () => { $('#heroArt').innerHTML = poster(SAMPLE(), { intro: true, walker: true }); };
 $('#heroArt').onclick = heroPlay;
