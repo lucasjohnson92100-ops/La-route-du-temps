@@ -54,11 +54,6 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;background:transparent;color:inherit;font:inherit;font-size:.9rem}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip:disabled{opacity:.4;cursor:not-allowed}
-.ev{display:grid;grid-template-columns:46px 1fr 1fr 30px;gap:6px;align-items:center;margin:10px 0}
-.ev .ei{grid-row:1/3;background:#f4e8c8;border-radius:8px;display:grid;place-items:center;width:46px;height:46px}.ev .ei svg{width:42px;height:42px}
-.ev [data-k=date]{grid-column:2;grid-row:1}.ev [data-k=icon]{grid-column:3;grid-row:1}.ev .x{grid-column:4;grid-row:1}.ev [data-k=title]{grid-column:2/5;grid-row:2}
-.evw{border-bottom:1px dashed var(--line);padding:10px 0}.evw .ev{margin:0}
-.more{display:block;margin:6px 0 0 52px;font-size:.88rem}
 .detail{background:rgba(154,91,60,.06);border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px;margin:8px 0 0}
 .q label{font-size:.88rem;margin:12px 0 5px}
 .sws{display:flex;gap:8px;flex-wrap:wrap}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
@@ -215,8 +210,6 @@ dialog .confetti{position:absolute}
   .nav{gap:8px}.nav .btn{padding:10px 16px;font-size:.92rem}
 }
 @media(max-width:560px){
-  .ev{grid-template-columns:46px 1fr 30px}.ev .ei{grid-row:1/4}.ev [data-k=date]{grid-column:2;grid-row:1}.ev .x{grid-column:3;grid-row:1}.ev [data-k=icon]{grid-column:2/4;grid-row:2}.ev [data-k=title]{grid-column:2/4;grid-row:3}
-  .more{margin-left:52px}
 }
 #pv{max-width:460px;padding:14px}#pv .pvbox svg{display:block;width:100%;height:auto;max-height:70vh}#pv .pvbox{background:#fff;border-radius:6px;overflow:auto;max-height:72vh}#pv .stats{margin:10px 0 0}#pv .stats span[aria-hidden]{display:none}
 /* route illustrée : dévoilement du berceau vers le gâteau, médaillons qui s'ouvrent, décor qui flotte */
@@ -233,6 +226,27 @@ dialog .confetti{position:absolute}
 .intro .rv{animation:m-pop .75s cubic-bezier(.2,1.3,.4,1) var(--d) both}
 .anim .rl{animation:var(--a)}.anim .r-spark{animation:r-twinkle var(--t) var(--e) ease-in-out infinite;opacity:0}.anim .r-flame{animation:r-flick 1.6s ease-in-out infinite}
 
+/* ---- parcours : entrée par le héros, cartes de souvenirs ---- */
+#creer{scroll-margin-top:76px}
+@media(max-width:600px){.top{padding:10px 14px}.top .navlink{display:none}.logo{font-size:1.15rem;white-space:nowrap}.hdrcta{white-space:nowrap}}
+.hero .art svg{aspect-ratio:768/1563}@media(max-width:800px){.hero .art{max-width:260px;order:0!important}.hero .art svg{width:100%;max-height:none}}
+.hero .typed{font:italic 1.45rem var(--serif);color:var(--acc);min-height:1.7em;margin:.1em 0 .5em}.caret{display:inline-block;width:2px;height:1.05em;background:var(--acc);margin-left:2px;vertical-align:-.15em;animation:t-blink 1s steps(1) infinite}
+@keyframes t-blink{50%{opacity:0}}
+.hero .sub{color:var(--muted);font-size:1.05rem;max-width:520px}
+.qs{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;margin:18px 0 6px;max-width:540px;box-shadow:0 10px 26px rgba(60,50,40,.08);animation:m-up .8s .55s both}
+.qs label{display:block;font:1.15rem var(--serif);margin:0 0 8px}.qsrow{display:flex;gap:8px;flex-wrap:wrap}.qsrow input{flex:1 1 180px;min-width:0;font-size:1.05rem;padding:11px 14px;border-radius:999px}.qsrow .btn{flex:0 0 auto}
+.qocc{margin-top:10px}.qocc .chip{font-size:.85rem;padding:5px 11px}
+.ev{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start;margin:0}
+.ev .ei{grid-row:auto;width:72px;height:72px;border-radius:50%;background:#fbfaf3;border:1px dashed var(--line);overflow:hidden}.ev .ei svg{width:64px;height:64px}
+.evmain{display:grid;gap:6px;min-width:0}.evtop{display:flex;gap:6px;align-items:center}.evtop .x{flex:0 0 30px}
+.evtitle{flex:1;min-width:0;font:1.25rem var(--serif)!important;border:0!important;border-bottom:1px dashed var(--line)!important;border-radius:0!important;background:transparent!important;padding:4px 2px!important}.evtitle:focus{outline:0;border-bottom:1px solid var(--acc)!important}
+.evmain [data-k=date]{max-width:190px;font-size:.92rem;padding:6px 10px}
+.evmain textarea{width:100%;resize:vertical;min-height:54px;font:inherit;font-size:.95rem;line-height:1.45;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit}.evmain textarea::placeholder{color:var(--muted);font-style:italic;opacity:.85}
+.evw{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:color-mix(in srgb,var(--card) 70%,transparent);border-bottom:1px solid var(--line);transition:box-shadow .25s,transform .25s}.evw:focus-within{box-shadow:0 8px 22px rgba(60,50,40,.1);transform:translateY(-1px)}
+.more{margin:8px 0 0 84px}.chip.sug{border-style:dashed}.chip.sug:hover{border-style:solid;border-color:var(--acc);color:var(--acc)}
+.empty{text-align:center;border:1px dashed var(--line);border-radius:16px;padding:22px 16px;margin:14px 0;color:var(--muted)}.empty b{font:1.15rem var(--serif);color:var(--ink);font-weight:400}.empty svg{width:120px;height:60px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}.empty path{stroke-dasharray:.02 .04}.empty circle{fill:var(--acc);stroke:none}
+.count{font-style:italic}
+@media(max-width:560px){.ev{grid-template-columns:54px 1fr;gap:10px}.ev .ei{width:54px;height:54px}.ev .ei svg{width:48px;height:48px}.more{margin-left:0}.qsrow .btn{flex:1 1 100%}}
 /* ---- habillage : papier, crayon, mouvement ---- */
 :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -263,14 +277,20 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" href="#"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path class="mk-road" pathLength="1" d="M9 36C28 32 6 22 20 17C34 12 14 8 28 4"/><path d="M28 4l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" class="mk-star"/></svg><span>La route du temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
+<header class="top"><a class="logo" href="#"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path class="mk-road" pathLength="1" d="M9 36C28 32 6 22 20 17C34 12 14 8 28 4"/><path d="M28 4l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" class="mk-star"/></svg><span>La route du temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Écrire mon histoire</a></span></header>
 
 <section class="hero">
   <div>
     <h1><span class="hl">Toute une histoire,</span> <em class="ul">une seule route<svg class="ulsvg" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 9C60 2 120 12 180 6S270 4 298 8"/></svg></em>.</h1>
-    <p>Choisissez deux dates : celle du début et celle de la fin. Racontez les moments qui comptent entre les deux. Nous les dessinons le long d'un chemin, sur une affiche à encadrer.</p>
-    <p class="ctas"><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a><button class="link" id="sampleIA" type="button">Voir un exemple dessiné par IA</button></p>
-    <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
+    <p class="typed" aria-hidden="true">« <span id="typed"></span><i class="caret"></i> »</p>
+    <p class="sub">Racontez les moments qui comptent entre deux dates. Nous les dessinons au crayon, le long d'un chemin, sur une affiche à encadrer.</p>
+    <form class="qs" id="quick" autocomplete="off">
+      <label for="qname">Pour qui écrit-on cette histoire ?</label>
+      <div class="qsrow"><input id="qname" maxlength="40" placeholder="Un prénom, ou deux"><button class="btn cta" type="submit">Commencer l'histoire <span class="arr">→</span></button></div>
+      <div class="chips qocc" role="group" aria-label="Occasion"><button type="button" class="chip" data-qocc="naissance" aria-pressed="true">Une naissance</button><button type="button" class="chip" data-qocc="couple" aria-pressed="false">Un couple</button><button type="button" class="chip" data-qocc="anniversaire" aria-pressed="false">Un anniversaire</button><button type="button" class="chip" data-qocc="mariage" aria-pressed="false">Un mariage</button><button type="button" class="chip" data-qocc="autre" aria-pressed="false">Autre chose</button></div>
+    </form>
+    <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Aucune photo demandée</li></ul>
+    <p class="ctas"><button class="link" id="sampleIA" type="button">Voir un exemple terminé</button></p>
   </div>
   <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Exemple d'affiche : cliquez pour la voir se dessiner à nouveau"></div>
 </section>
@@ -614,9 +634,10 @@ function brief(e) {
   const D = DRAW[FORMATS[S.format].route ? 'crayon' : drawOf(S)];
   lines.unshift(['Style de dessin', D.label]);
   const el = elemDetails(e);
+  if ((e.story || '').trim()) lines.push(['Votre récit', e.story.trim()]);
   lines.push(...el.lines);
   const exc = el.signs.length ? ` Exception to the no-text rule: ${el.signs.length > 1 ? 'the signs read' : 'the sign reads'} ${el.signs.map((t) => `"${t}"`).join(' and ')}, neatly lettered, and that is the only text in the picture.` : '';
-  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as ' + D.people + ': ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Scene elements to add around them: ' + el.en.join('; ') + '.' : ''} ${D.prompt}${exc}`;
+  const prompt = `A small isolated vignette of ${SPECIFIC[k].base}, personalised for the life event "${e.title.trim()}"${e.date ? ' (' + fmt(e.date) + ')' : ''}.${ppl.length ? ' Draw these people as ' + D.people + ': ' + ppl.map((d) => d.en).join(' | ') + '.' : ''}${en.length ? ' Personal details to include: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Scene elements to add around them: ' + el.en.join('; ') + '.' : ''}${(e.story || '').trim() ? ` The moment in the client's own words (French, for inspiration, never to be written in the picture): « ${e.story.trim()} ».` : ''} ${D.prompt}${exc}`;
   return { lines, prompt };
 }
 
@@ -1370,7 +1391,7 @@ function routePoster(s, o = {}) {
   const wipe = (y) => (0.35 + 2.5 * (1 - y / ROUTE.h)).toFixed(2) + 's'; // la route se dévoile du berceau vers le gâteau : chaque élément apparaît quand elle passe
   let g = o.intro ? `<defs><linearGradient id="${id}-gy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".09" stop-color="#fff"/></linearGradient><mask id="${id}-w" maskUnits="userSpaceOnUse" x="0" y="-200" width="${ROUTE.w}" height="${ROUTE.h + 200}"><rect class="r-wipe" x="0" y="-200" width="${ROUTE.w}" height="${ROUTE.h + 200}" fill="url(#${id}-gy)"/></mask></defs>` : '';
   g += `<g${o.intro ? ` mask="url(#${id}-w)"` : ''}><image href="${ROUTE.img}" width="${ROUTE.w}" height="${ROUTE.h}" preserveAspectRatio="none"/></g>`;
-  for (const sp of ROUTE.sprites) g += `<g class="rs" style="--d:${wipe(sp.y + sp.h)}"><image class="rl" href="assets/route-bebe-fond-${sp.n}.png" x="${sp.x}" y="${sp.y}" width="${sp.w}" height="${sp.h}" style="mix-blend-mode:multiply;transform-origin:${sp.o};--a:${sp.a}"/></g>`;
+  for (const sp of ROUTE.sprites) g += `<g class="rs" style="--d:${wipe(sp.y + sp.h)}"><image class="rl" href="assets/route-bebe-fond-${sp.n}.png" x="${sp.x}" y="${sp.y}" width="${sp.w}" height="${sp.h}" style="transform-origin:${sp.o};--a:${sp.a}"/></g>`;
   if (o.anim) { // flamme de la bougie et étoiles qui scintillent (page d'accueil)
     g += `<ellipse class="r-flame" cx="385" cy="226" rx="9" ry="14" fill="#f3d98b" opacity=".0"/>`;
     ROUTE.sparks.forEach(([x, y, r], k) => { g += `<path class="r-spark" style="--t:${(2.6 + (k % 3) * 0.7).toFixed(1)}s;--e:${(k * 0.55).toFixed(2)}s" d="M${x} ${y - r * 1.6}L${x + r * 0.35} ${y - r * 0.35}L${x + r * 1.6} ${y}L${x + r * 0.35} ${y + r * 0.35}L${x} ${y + r * 1.6}L${x - r * 0.35} ${y + r * 0.35}L${x - r * 1.6} ${y}L${x - r * 0.35} ${y - r * 0.35}Z" fill="#fff6d8" stroke="${soft}" stroke-width="1"/>`; });
@@ -1596,12 +1617,12 @@ function renderJourney() {
     <div class="stepper">${STEP_NAMES.map((nm, i) => `<div class="stw${i === S.step ? ' cur' : ''}"><button type="button" class="sd${i < S.step ? ' done' : ''}${i === S.step ? ' cur' : ''}" data-goto="${i}" title="${nm}" aria-label="Étape ${i + 1} : ${nm}" ${i <= S.maxStep && i !== S.step ? '' : 'disabled'}>${i < S.step ? '✓' : i + 1}</button><span class="sl">${nm}</span></div>`).join('')}</div>
     <p class="step"><b>${STEP_NAMES[S.step]}</b> · étape ${S.step + 1} sur ${STEPS}${S.step < STEPS - 1 ? ` · encore ${STEPS - 1 - S.step}` : ' · la dernière'}</p>`;
   if (S.step === 0) {
-    h += `${resumeHTML()}<h2>Quelle occasion fêtez-vous ?</h2><p class="lead">Un clic, et l'affiche s'adapte tout de suite : décor, titre, souvenirs suggérés.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
+    h += `${resumeHTML()}<h2>Quelle histoire racontons-nous ?</h2><p class="lead">Choisissez l'occasion : le décor, le titre et les idées de souvenirs s'adaptent aussitôt.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
   } else if (S.step === 1) {
-    h += `<h2>Pour qui est cette affiche ?</h2><p class="lead">Les prénoms et le titre s'écrivent en haut de l'affiche, vous les voyez à droite.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
+    h += `<h2>Qui est le héros de cette histoire ?</h2><p class="lead">Son prénom et le titre s'écrivent en haut de l'affiche : regardez-les apparaître dans l'aperçu.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
       <label for="title">Titre de l'affiche</label><input id="title" value="${esc(S.title || oc.title.replace('{n}', S.names.trim() || '…'))}" maxlength="48"><p class="hint">Proposé automatiquement, vous pouvez le modifier.</p>`;
   } else if (S.step === 2) {
-    h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Vos souvenirs viendront se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
+    h += `<h2>Où commence l'histoire, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Tout ce que vous raconterez viendra se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
   } else if (S.step === 3) {
     h += peopleStepHTML();
   } else if (S.step === 4) {
@@ -1617,9 +1638,9 @@ function renderJourney() {
     }
     if (S.events.length > maxEvents(S)) h += `<p class="err">Vous avez déjà ${S.events.length} souvenirs : ce format n'en accueille que ${maxEvents(S)}.</p>`;
   } else if (S.step === 5) {
-    h += `<h2>Les moments qui comptent</h2><p class="lead">Commencez par 3 ou 4 souvenirs, vous pourrez en ajouter. Chacun devient un petit dessin le long de la route.</p><p class="hint">Touchez une idée pour l'ajouter, ou écrivez la vôtre.</p>
-      <div class="chips" id="sugs">${oc.sug.map(([t, ic], i) => `<button type="button" class="chip" data-sug="${i}">${esc(t)}</button>`).join('')}</div><div id="evs"></div>
-      <p class="count" id="count"></p><button type="button" class="btn ghost" id="addEv">+ Ajouter un souvenir</button>`;
+    h += `<h2>Racontez les moments qui comptent</h2><p class="lead">Un souvenir à la fois : un titre, une date, et quelques mots si le cœur vous en dit. Chacun devient un petit dessin le long de la route.</p>
+      <p class="mini">Besoin d'une idée ? Touchez-en une.</p><div class="chips" id="sugs">${oc.sug.map(([t, ic], i) => `<button type="button" class="chip sug" data-sug="${i}">+ ${esc(t)}</button>`).join('')}</div><div id="evs"></div>
+      <p class="count" id="count"></p><button type="button" class="btn ghost" id="addEv">+ Écrire un autre souvenir</button>`;
   } else {
     const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), RT = !!FORMATS[S.format].route, n = shownEvents(S).length, np = S.people.length;
     const sec = (num, t, body) => `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
@@ -1680,7 +1701,7 @@ function vignetteSpec(e) {
   const cast = ppl.map((d) => d.en.replace(/^[^:]*:\s*/, '')).map((t) => (mono ? t.split(', ').map((seg) => (GARM.test(seg) ? seg.replace(COL, '') : seg)).join(', ') : t));
   const baby = ppl.some((_, i) => catAt(eventPeople(e)[i], e.date) === 'bebe');
   const who = ppl.length ? `Cast, exactly ${ppl.length} ${ppl.length > 1 ? 'people' : 'person'} and nobody else: ${cast.join(' | ')}.${baby ? (ppl.length > 1 ? ' The baby is carried in an adult\'s arms, never standing.' : ' The baby sits, never standing.') : ''}` : '';
-  const scene = `Scene: ${SPECIFIC[k].base}.${en.length ? ' Details: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Around them: ' + el.en.join('; ') + '.' : ''}`;
+  const scene = `Scene: ${SPECIFIC[k].base}.${en.length ? ' Details: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Around them: ' + el.en.join('; ') + '.' : ''}${(e.story || '').trim() ? ` The moment in the client's own words (French, for inspiration only, never written in the picture): « ${e.story.trim().slice(0, 220)} ».` : ''}`;
   return { style: dk, scene: `${who} ${scene} Clothing suits the place and the season.`.trim() };
 }
 // Papier → blanc, bords fondus dans le papier : l'image se pose sur l'affiche avec mix-blend-mode:multiply.
@@ -1738,17 +1759,25 @@ function elemsHTML(e) {
 function sortEvents() {
   S.events = S.events.map((e, k) => [e, k]).sort(([a, i], [b, j]) => (a.date && b.date ? a.date.localeCompare(b.date) || i - j : a.date ? -1 : b.date ? 1 : i - j)).map(([e]) => e);
 }
+const ICON_WORDS = [['chapel', /mariage|bapt[eê]me|fian[cç]|[eé]glise|communion/], ['cake', /anniversaire|g[aâ]teau|bougie|f[eê]te/], ['puppy', /chien|chat|chiot|animal|compagnon|moka/], ['house', /maison|emm[eé]nag|no[eë]l|appartement|chez/],
+  ['steps', /premiers? pas|marche/], ['school', /[eé]cole|rentr[eé]e|cr[eè]che|classe/], ['cap', /dipl[oô]me|bac\b|examen|permis/], ['music', /concert|musique|danse|spectacle|festival/], ['heart', /rencontre|amour|baiser|coup de foudre/],
+  ['ship', /voyage|mer\b|vacances|plage|bateau|avion|bain/], ['cradle', /naissance|sourire|b[eé]b[eé]|dent|nuit|berceau/]];
+const guessIcon = (t) => (ICON_WORDS.find(([, re]) => re.test(t.toLowerCase())) || [])[0];
 function renderEvents() {
   sortEvents();
-  const opts = (sel) => Object.entries(VIG).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v.label}</option>`).join('');
-  $('#evs').innerHTML = S.events.map((e, i) => `<div class="evw" data-i="${i}"><div class="ev ${e.date && (e.date < S.start || e.date > S.end) ? 'bad' : ''}" data-i="${i}"><span class="ei">${thumb(e)}</span>
-    <input type="date" data-k="date" min="${S.start}" max="${S.end}" value="${e.date}" aria-label="Date"><input data-k="title" value="${esc(e.title)}" maxlength="40" placeholder="Titre" aria-label="Titre">
-    <select data-k="icon" aria-label="Dessin">${opts(e.icon)}</select><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
-    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer les détails' : 'Ajouter des détails'} · ${detailsLabel(e)}</button>
-    ${e.open ? `<div class="detail">${detailHTML(e)}</div>` : ''}</div>`).join('');
+  const optsRaw = 0, opts = (sel) => Object.entries(VIG).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v.label}</option>`).join('');
+  const PH = ['Le jour où…', 'La première fois que…', 'Ce matin-là…', 'Notre plus beau fou rire…', 'Le voyage à…'];
+  $('#evs').innerHTML = S.events.length ? S.events.map((e, i) => `<div class="evw" data-i="${i}"><div class="ev ${e.date && (e.date < S.start || e.date > S.end) ? 'bad' : ''}" data-i="${i}"><span class="ei">${thumb(e)}</span>
+    <div class="evmain"><div class="evtop"><input data-k="title" class="evtitle" value="${esc(e.title)}" maxlength="40" placeholder="${PH[i % PH.length]}" aria-label="Titre du souvenir"><button type="button" class="x" data-del aria-label="Supprimer ce souvenir">×</button></div>
+    <input type="date" data-k="date" min="${S.start}" max="${S.end}" value="${e.date}" aria-label="Date du souvenir">
+    <textarea data-k="story" rows="2" maxlength="220" placeholder="Racontez ce moment en une phrase : où étiez-vous, qui était là, ce qui vous a fait sourire…" aria-label="Votre récit de ce moment">${esc(e.story || '')}</textarea></div></div>
+    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer les détails du dessin' : 'Préciser le dessin'} · ${detailsLabel(e)}</button>
+    ${e.open ? `<div class="detail"><div class="q"><label>Dessin de départ</label><select data-icon aria-label="Dessin de départ">${opts(e.icon)}</select></div>${detailHTML(e)}</div>` : ''}</div>`).join('')
+    : `<div class="empty"><svg viewBox="0 0 120 60" aria-hidden="true"><path pathLength="1" d="M6 50C30 46 20 26 44 26S66 44 84 30 100 10 114 8"/><circle cx="114" cy="8" r="3"/></svg><p><b>Votre route attend son premier souvenir.</b><br>Quel est le tout premier moment qui vous vient en tête ?</p></div>`;
   const full = S.events.length >= maxEvents(S);
   const done = S.events.reduce((t, e) => t + answeredCount(e), 0), tot = S.events.reduce((t, e) => t + totalQ(e), 0);
-  $('#count').textContent = `${S.events.length} souvenir${S.events.length > 1 ? 's' : ''} sur ${maxEvents(S)} possibles (format ${FORMATS[S.format].label}). Plus vous ajoutez de détails (${done} sur ${tot}), plus l'affiche vous ressemble.`;
+  const n = S.events.length, mx = maxEvents(S);
+  $('#count').textContent = n === 0 ? 'Un premier souvenir, et la route commence à se dessiner.' : n >= mx ? `Votre route est complète : ${n} souvenirs, le maximum pour le format ${FORMATS[S.format].label}.` : n < 3 ? `Beau début. Encore ${3 - n === 1 ? 'un souvenir' : 'deux souvenirs'} et la route prend forme (${n} sur ${mx} possibles).` : `Votre histoire prend forme : ${n} souvenirs sur ${mx} possibles. Les détails comptent aussi (${done} sur ${tot} précisés).`;
   $('#addEv').disabled = full;
   document.querySelectorAll('#sugs .chip').forEach((c) => (c.disabled = full));
 }
@@ -1795,12 +1824,13 @@ function wire() {
   on('#start', 'input', (e) => { S.start = e.target.value; update(); });
   on('#end', 'input', (e) => { S.end = e.target.value; update(); });
   on('#addEv', 'click', () => { S.events.push({ date: '', title: '', icon: 'ship', a: {} }); renderEvents(); wire(); const l = j.querySelectorAll('.ev [data-k=title]'); l[l.length - 1].focus(); });
-  j.querySelectorAll('[data-sug]').forEach((b) => (b.onclick = () => { const [title, ic] = OCC[S.occ].sug[+b.dataset.sug]; S.events.push({ date: '', title, icon: ic, a: {} }); renderEvents(); wire(); update(); const l = j.querySelectorAll('.ev [data-k=date]'); l[l.length - 1].focus(); }));
+  j.querySelectorAll('[data-sug]').forEach((b) => (b.onclick = () => { const [title, ic] = OCC[S.occ].sug[+b.dataset.sug]; S.events.push({ date: '', title, icon: ic, iconSet: true, a: {} }); renderEvents(); wire(); update(); const l = j.querySelectorAll('.ev [data-k=date]'); l[l.length - 1].focus(); }));
   j.querySelectorAll('.evw').forEach((w) => {
     const row = w.querySelector('.ev'), e = S.events[+w.dataset.i];
     row.querySelectorAll('[data-k]').forEach((f) => f.addEventListener('input', () => {
       e[f.dataset.k] = f.dataset.k === 'date' && f.value && +f.value.slice(0, 4) < 1900 ? '' : f.value; // année en cours de frappe (0002…) : on attend qu'elle soit complète
-      if (f.dataset.k === 'icon') { renderEvents(); wire(); update(); return; } // les questions dépendent du dessin
+      if (f.dataset.k === 'title' && !e.iconSet) { const g = guessIcon(f.value); if (g && g !== e.icon) { e.icon = g; w.querySelector('.ei').innerHTML = thumb(e); } } // le dessin suit le titre tant qu'il n'a pas été choisi à la main
+      if (f.dataset.k === 'story') { const bf = w.querySelector('[data-brief]'); if (bf) { bf.outerHTML = briefHTML(e); animateMeters(); } saveDraft(); return; }
       row.classList.toggle('bad', !!e.date && (e.date < S.start || e.date > S.end));
       update();
     }));
@@ -1816,6 +1846,7 @@ function wire() {
     });
     row.querySelector('[data-del]').onclick = () => { S.events.splice(+w.dataset.i, 1); renderEvents(); wire(); update(); };
     w.querySelector('[data-more]').onclick = () => { e.open = !e.open; renderEvents(); wire(); };
+    const isel = w.querySelector('[data-icon]'); if (isel) isel.oninput = () => { e.icon = isel.value; e.iconSet = true; renderEvents(); wire(); update(); }; // les questions dépendent du dessin
     const gb = w.querySelector('[data-gen]');
     if (gb) gb.onclick = async () => {
       e.genBusy = true; e.genErr = ''; renderEvents(); wire();
@@ -2023,6 +2054,24 @@ const heroPlay = () => { $('#heroArt').innerHTML = poster(SAMPLE_IA(), { intro: 
 $('#heroArt').onclick = heroPlay;
 $('#heroArt').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); heroPlay(); } };
 heroPlay();
+// Démarrage rapide depuis le haut de page : un prénom, une occasion, et le parcours s'ouvre déjà rempli.
+{
+  let qocc = 'naissance';
+  const PHQ = { naissance: 'Le prénom du bébé', couple: 'Vos deux prénoms', anniversaire: 'Le prénom de la personne fêtée', mariage: 'Vos deux prénoms', autre: 'Un prénom, ou deux' };
+  document.querySelectorAll('[data-qocc]').forEach((b) => (b.onclick = () => { qocc = b.dataset.qocc; document.querySelectorAll('[data-qocc]').forEach((x) => x.setAttribute('aria-pressed', x === b)); $('#qname').placeholder = PHQ[qocc]; $('#qname').focus(); }));
+  $('#qname').placeholder = PHQ[qocc];
+  $('#quick').onsubmit = (ev) => {
+    ev.preventDefault();
+    const names = $('#qname').value.trim();
+    S = { ...blank(), occ: qocc, tpl: qocc, theme: TPL[qocc].theme, names, format: qocc === 'naissance' ? 'route' : '30x40', step: names ? 2 : 1 };
+    lastStep = 0; renderJourney(); update({ intro: true });
+    $('#creer').scrollIntoView({ behavior: 'smooth' });
+  };
+  // phrases qui s'écrivent sous le titre : des débuts d'histoires
+  const lines = ['Le premier sourire de Léa', 'Notre rencontre, un soir de juin', 'Le jour où Moka est arrivé', 'Les 50 ans de papa', 'Notre premier appartement', 'Ses premiers pas dans le jardin'], el = $('#typed');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) el.textContent = lines[0];
+  else { let li = 0, ci = 0, dir = 1; const tick = () => { const t = lines[li]; ci += dir; el.textContent = t.slice(0, ci); let d = dir > 0 ? 55 + Math.random() * 45 : 24; if (ci === t.length) { dir = -1; d = 1900; } else if (ci === 0) { dir = 1; li = (li + 1) % lines.length; d = 350; } setTimeout(tick, d); }; setTimeout(tick, 1200); }
+}
 // révélation au défilement : les blocs marqués .reveal et les traits .roadline s'animent en entrant dans l'écran
 document.documentElement.classList.add('js');
 {

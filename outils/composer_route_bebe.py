@@ -72,7 +72,8 @@ for (mp, (tx, ty0)), (_b, _t, fade, name) in zip(patches, MOVES):
     if fade:  # le bas du motif (ficelles) se fond dans le papier
         g = np.clip((mp.shape[0] / K - fade) , 1, None); ramp = np.clip(1 - (np.arange(mp.shape[0])[:, None, None] / K - fade) / (mp.shape[0] / K - fade) * 1.0, 0, 1); ramp = np.where(np.arange(mp.shape[0])[:, None, None] / K < fade, 1.0, ramp); mp = paper + (mp - paper) * ramp
     if FOND:  # pour le site : chaque élément mobile devient une image à part (posée en « produit »), que la page fait flotter
-        out_png = ARGS[0].rsplit('.', 1)[0] + '-' + name + '.png'; Image.fromarray(np.clip(mp, 0, 255).astype(np.uint8)).save(out_png, optimize=True)
+        out_png = ARGS[0].rsplit('.', 1)[0] + '-' + name + '.png'; lum = mp.mean(axis=2); pl = float(np.mean(paper)); al = np.clip((pl - 4 - lum) / (pl - 80), 0, 1) ** 0.85   # trait de crayon sur fond transparent : pas besoin de fusion « produit » dans la page
+        Image.fromarray(np.dstack([np.full(lum.shape, 62), np.full(lum.shape, 62), np.full(lum.shape, 66), al * 255]).astype(np.uint8), 'RGBA').save(out_png, optimize=True)
         SPR.append({'name': name, 'x': tx, 'y': ty0 + TOP, 'w': mp.shape[1] // K, 'h': mp.shape[0] // K}); continue
     px0, py0 = tx * K, (ty0 + TOP) * K
     tgt = np.asarray(canvas.crop((px0, py0, px0 + mp.shape[1], py0 + mp.shape[0])), dtype=float)
