@@ -70,7 +70,9 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .pcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(154,91,60,.04)}
 .phead{display:flex;align-items:center;gap:12px}.pname{flex:1}.pname small{color:var(--muted)}
 .pfig{width:54px;height:54px;background:#f4e8c8;border-radius:8px;flex:none;display:block}.pfig svg{width:54px;height:54px;display:block}
-.pform{display:grid;grid-template-columns:150px 1fr;gap:16px;margin-top:8px}
+.pform{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-top:8px}
+.pform textarea{display:block;width:100%;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.portrait-controls{margin-bottom:12px}.portrait-controls img{display:block;width:min(100%,160px);height:auto;border-radius:8px;margin-top:8px}
 @media(max-width:560px){.pform{grid-template-columns:1fr}.pform .pbig{position:static;display:grid;grid-template-columns:112px 1fr;gap:4px 12px;align-items:center}.pform .pbig svg{width:112px;height:112px;grid-row:span 2}.pform .pbig .hint{margin:0}}
 .pbig{position:sticky;top:12px;align-self:start}.pbig svg{display:block;width:150px;height:150px;background:#f4e8c8;border-radius:10px}
 .ptabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.btn.small{padding:7px 16px;font-size:.88rem;margin-top:8px}
@@ -584,7 +586,7 @@ function drawFilter(fid, k) {
 const allQ = (k) => [...(SPECIFIC[k] ? SPECIFIC[k].q : []), ...COMMON];
 const ansOf = (e) => e.a || (e.a = {});
 const totalQ = (e) => allQ(vigKey(e.icon)).length + 1; // + la liste des personnages
-const eventPeople = (e) => (e.people || []).map((id) => S.people.find((p) => p.id === id)).filter(Boolean).slice(0, 3);
+const eventPeople = (e, people = S.people) => (e.people || []).map((id) => people.find((p) => p.id === id)).filter(Boolean).slice(0, 3);
 const answeredCount = (e) => allQ(vigKey(e.icon)).filter((q) => ansOf(e)[q.id]).length + (eventPeople(e).length ? 1 : 0);
 // Couleurs choisies par le client : paires [couleur d'origine, nouvelle couleur] appliquées à la vignette.
 function recolor(e) {
@@ -676,19 +678,78 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 // Tranche d'âge de la personne à une date donnée (date de naissance prioritaire, sinon la tranche choisie).
 // Une date n'est retenue que si elle est complète et plausible : en tapant l'année au clavier, le navigateur annonce d'abord « 0002 », « 0020 »…
 const plausible = (v) => /^\d{4}-\d\d-\d\d$/.test(v || '') && +v.slice(0, 4) >= 1900 && v <= todayStr();
-function catAt(p, date) {
+// Traits reconnus dans une description libre, avec priorité aux choix du créateur d'avatar.
+const HAIR_WORD = 'noirs?|bruns?|brunes?|chatains?|blonds?|blondes?|roux|rousse?s?|gris(?:es)?|blancs?|blanches?';
+const CLOTH_WORD = 'bleu(?:e)?|vert(?:e)?|gris(?:e)?|noir(?:e)?|blanc(?:he)?|rouge|rose|jaune|violet(?:te)?|marron|brun(?:e)?|creme|orange';
+const baseColor = (word) => ({ blanche: 'blanc', rousse: 'roux', verte: 'vert', violette: 'violet', grise: 'gris', brune: 'brun', blonde: 'blond', bleue: 'bleu', noire: 'noir' }[word] || word);
+const TOP_WORDS = { pull: 'Pull', veste: 'Veste', chemise: 'Chemise', 't-shirt': 'T-shirt', tshirt: 'T-shirt', manteau: 'Manteau', polo: 'Polo', gilet: 'Gilet', doudoune: 'Doudoune', sweat: 'Sweat à capuche' };
+const BOTTOM_WORDS = { jean: 'Jean', pantalon: 'Pantalon', jupe: 'Jupe', robe: 'Robe', salopette: 'Salopette', short: 'Short' };
+const DESCRIPTION_TRAITS = {
+  cat: [[/\b(?:bebe|nourrisson|nouveau-ne)\b/, 'Bébé'], [/\b(?:enfant|fillette|petit garcon|petite fille)\b/, 'Enfant'], [/\b(?:ado|adolescent(?:e)?)\b/, 'Adolescent'], [/\b(?:senior|agee?|grand-mere|grand-pere)\b/, 'Senior'], [/\b(?:adulte|femme|homme)\b/, 'Adulte']],
+  sex: [[/\b(?:femme|fille|fillette|adolescente|grand-mere)\b/, 'Féminin'], [/\b(?:homme|garcon|adolescent|grand-pere)\b/, 'Masculin']],
+  height: [[/\b(?:de petite taille|petit(?:e)? de taille)\b/, 'Petite'], [/\b(?:de grande taille|grand(?:e)? de taille)\b/, 'Grande']],
+  build: [[/\b(?:mince|svelte|elancee?)\b/, 'Mince'], [/\b(?:costaud(?:e)?|corpulente?|silhouette forte)\b/, 'Forte']],
+  skin: [[/\bpeau tres claire\b/, 's1'], [/\bpeau claire\b/, 's2'], [/\bpeau mate claire\b/, 's3'], [/\bpeau (?:mate|bronzee)\b/, 's4'], [/\bpeau (?:brune|marron)\b/, 's5'], [/\bpeau (?:foncee|noire)\b/, 's6']],
+  face: [[/\bvisage rond\b/, 'Rond'], [/\bvisage carre\b/, 'Carré'], [/\bvisage allonge\b/, 'Allongé'], [/\bvisage ovale\b/, 'Ovale']],
+  hairstyle: [[/\b(?:chauve|crane rase)\b/, 'Chauve'], [/\bchignon\b/, 'Chignon'], [/\bqueue de cheval\b/, 'Queue de cheval'], [/\b(?:tresses?|nattes?)\b/, 'Tresses'], [/\b(?:bouclee?s?|boucles)\b/, 'Bouclés'], [/\bfrisee?s?\b/, 'Frisés'], [/\bondulee?s?\b/, 'Ondulés'], [/\bcarre court\b/, 'Carré court'], [/\bmi-longs?\b/, 'Mi-longs'], [/\bcheveux[^,.!?]{0,40}\blongs?\b/, 'Longs'], [/\bcheveux[^,.!?]{0,40}\bcourts?\b/, 'Courts']],
+  fringe: [[/\bfrange\b/, 'Oui']],
+  glasses: [[/\b(?:sans|pas de) lunettes\b/, 'Non'], [/\blunettes (?:de soleil|solaires)\b/, 'Solaires'], [/\blunettes rectangulaires\b/, 'Rectangulaires'], [/\blunettes papillon\b/, 'Papillon'], [/\blunettes\b/, 'Rondes']],
+  beard: [[/\b(?:sans|pas de) barbe\b/, 'Non'], [/\bbarbe (?:longue|fournie)\b/, 'Longue'], [/\bbarbe de trois jours\b/, 'Trois jours'], [/\bbouc\b/, 'Bouc'], [/\bmoustache\b/, 'Moustache'], [/\bbarbe\b/, 'Courte']],
+  mark: [[/\btaches? de rousseur\b/, 'Taches de rousseur'], [/\bgrain de beaute\b/, 'Grain de beauté'], [/\bfossettes?\b/, 'Fossettes']],
+  accessory: [[/\bchapeau\b/, 'Chapeau'], [/\bbonnet\b/, 'Bonnet'], [/\bcasquette\b/, 'Casquette'], [/\becharpe\b/, 'Écharpe']],
+};
+function describedTraits(description) {
+  const text = (description || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const traits = {};
+  for (const [key, rules] of Object.entries(DESCRIPTION_TRAITS)) {
+    const match = rules.find(([pattern]) => pattern.test(text));
+    if (match) traits[key] = match[1];
+  }
+  const age = text.match(/\b(\d{1,3})\s*(ans?|mois)\b/);
+  if (age && +age[1] <= 125) {
+    const years = +age[1] / (age[2] === 'mois' ? 12 : 1);
+    traits.cat = CATS[years < 2 ? 'bebe' : years < 12 ? 'enfant' : years < 18 ? 'ado' : years < 65 ? 'adulte' : 'senior'];
+  }
+  const hair = text.match(new RegExp(`\\bcheveux ((?:[a-z-]+ ){0,3}?)(${HAIR_WORD})\\b`));
+  if (hair) { const word = hair[2]; traits.haircolor = HAIRC[word] ? word : baseColor(word.replace(/s$/, '')); }
+  const eyes = text.match(/\byeux (bleus?|verts?|gris|marron|noisette)\b/);
+  if (eyes) traits.eyes = eyes[1] === 'gris' ? 'gris' : eyes[1].replace(/s$/, '');
+  const clothing = (words, key, colorKey) => {
+    const match = text.match(new RegExp(`\\b(${Object.keys(words).join('|')})\\b(?: (${CLOTH_WORD})\\b)?`));
+    if (!match) return;
+    traits[key] = words[match[1]];
+    if (match[2]) {
+      const color = baseColor(match[2]);
+      if (DRESSY.includes(color)) traits[colorKey] = color;
+    }
+  };
+  clothing(TOP_WORDS, 'topkind', 'top');
+  clothing(BOTTOM_WORDS, 'outfit', /\brobe\b/.test(text) ? 'top' : 'bottom');
+  return Object.fromEntries(Object.entries(traits).filter(([, value]) => value));
+}
+const traitsCache = new WeakMap();
+function inferredLook(p) {
+  const previous = traitsCache.get(p);
+  if (previous && previous.description === p.a.description) return previous.traits;
+  const traits = describedTraits(p.a.description);
+  traitsCache.set(p, { description: p.a.description, traits });
+  return traits;
+}
+const personTrait = (p, key) => p.a[key] || inferredLook(p)[key];
+
+function catAt(p, date, inferAge = true) {
   if (plausible(p.a.birth) && date) {
     const yrs = (new Date(date) - new Date(p.a.birth)) / 3.15576e10;
     return yrs < 2 ? 'bebe' : yrs < 12 ? 'enfant' : yrs < 18 ? 'ado' : yrs < 65 ? 'adulte' : 'senior';
   }
-  return catKey(p.a.cat) || null;
+  return catKey(p.a.cat || (inferAge ? inferredLook(p).cat : undefined)) || null;
 }
 const isChild = (p) => ['bebe', 'enfant', 'ado'].includes(catAt(p, todayStr()));
 const PDEF = { height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
   topkind: 'Pull', top: 'bleu', outfit: 'Pantalon', bottom: 'gris', shoes: 'Bottines', shoecolor: 'marron', accessory: 'Aucun', jewel: 'Aucun' };
 // anciennes valeurs (avant le créateur d'avatar) ramenées aux nouvelles
 const LEGACY = { glasses: { Oui: 'Rondes' }, beard: { Barbe: 'Courte' }, outfit: { 'Robe ou jupe': 'Jupe' } };
-const pa = (p) => { const r = { ...PDEF, ...Object.fromEntries(Object.entries(p.a).filter(([, v]) => v)) }; for (const [k, m] of Object.entries(LEGACY)) if (m[r[k]]) r[k] = m[r[k]]; return r; };
+const pa = (p) => { const r = { ...PDEF, ...inferredLook(p), ...Object.fromEntries(Object.entries(p.a).filter(([, v]) => v)) }; for (const [k, m] of Object.entries(LEGACY)) if (m[r[k]]) r[k] = m[r[k]]; return r; };
 const EYES = { marron: ['Marron', '#6b4a33', 'brown'], noisette: ['Noisette', '#9a6b3f', 'hazel'], vert: ['Vert', '#6f8f5a', 'green'], bleu: ['Bleu', '#5f87b3', 'blue'], gris: ['Gris', '#8a9096', 'grey'] };
 const DRESSY = ['rose', 'rouge', 'bleu', 'vert', 'jaune', 'violet', 'marron', 'noir', 'gris', 'blanc', 'creme'];
 // Créateur d'avatar : questions groupées en onglets ; « vis » = choix montrés avec un aperçu du visage
@@ -734,12 +795,12 @@ const EN = { Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short'
   'Taches de rousseur': 'freckles', 'Grain de beauté': 'beauty mark', Fossettes: 'dimples', Pantalon: 'trousers', 'Robe ou jupe': 'dress or skirt', Chapeau: 'hat', Bonnet: 'beanie', Nœud: 'hair bow', Écharpe: 'scarf',
   bebe: 'baby', enfant: 'child', ado: 'teenager', adulte: 'adult', senior: 'senior' };
 const en = (v) => EN[v] || HAIRC[v]?.[0].toLowerCase().replace('châtain', 'chestnut').replace('brun', 'brown').replace('noir', 'black').replace('blond', 'blond').replace('roux', 'red').replace('gris', 'grey').replace('blanc', 'white') || v;
-const sexOf = (p) => (p.a.sex === 'Féminin' ? 'f' : p.a.sex === 'Masculin' ? 'm' : 'n');
+const sexOf = (p) => (personTrait(p, 'sex') === 'Féminin' ? 'f' : personTrait(p, 'sex') === 'Masculin' ? 'm' : 'n');
 const WHO = { f: { bebe: ['bébé fille', 'baby girl'], enfant: ['fille', 'girl'], ado: ['adolescente', 'teenage girl'], adulte: ['femme', 'woman'], senior: ['femme âgée', 'elderly woman'] },
   m: { bebe: ['bébé garçon', 'baby boy'], enfant: ['garçon', 'boy'], ado: ['adolescent', 'teenage boy'], adulte: ['homme', 'man'], senior: ['homme âgé', 'elderly man'] } };
 const whoWord = (p, cat, lang) => (WHO[sexOf(p)] ? WHO[sexOf(p)][cat][lang] : lang ? en(cat) : CATS[cat].toLowerCase());
 // Coiffure par défaut quand le client ne l'a pas précisée.
-const hairstyleOf = (p, cat) => p.a.hairstyle || (sexOf(p) === 'f' && cat !== 'bebe' ? 'Longs' : 'Courts');
+const hairstyleOf = (p, cat) => personTrait(p, 'hairstyle') || (sexOf(p) === 'f' && cat !== 'bebe' ? 'Longs' : 'Courts');
 // Description d'une personne à la date d'un souvenir : texte français (brief) et anglais (prompt).
 // mots pour décrire la peau et les accords au pluriel (yeux, cheveux)
 const SKIN_WORDS = { s1: ['très claire', 'very fair'], s2: ['claire', 'fair'], s3: ['mate claire', 'light olive'], s4: ['mate', 'tan'], s5: ['brune', 'brown'], s6: ['foncée', 'dark brown'] };
@@ -782,7 +843,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   cat = cat || 'adulte';
   const r = pa(p), sex = sexOf(p), baby = cat === 'bebe', adult = cat === 'adulte' || cat === 'senior';
   r.hairstyle = hairstyleOf(p, cat);
-  if (!p.a.haircolor && cat === 'senior') r.haircolor = 'gris';
+  if (!personTrait(p, 'haircolor') && cat === 'senior') r.haircolor = 'gris';
   const skin = SKINS[r.skin][1], hair = HAIRC[r.haircolor][1], hairD = shade(hair, 0.68), top = COLORS[r.top][1], bot = COLORS[r.bottom][1];
   const out = [], F = `filter="url(#${pre}h)"`;
   let clips = 0;
@@ -1354,8 +1415,10 @@ function drawSample(k) {
   const per = p ? `<svg x="104" y="104" width="124" height="124" viewBox="0 0 240 240">${personBody(p, catAt(p, e?.date || todayStr()) || 'adulte', `dp${n}-`, ink, bg)}</svg>` : '';
   return `<svg viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" fill="${bg}"/>${flt ? `<defs>${flt}</defs>` : ''}<g${flt ? ` filter="url(#${fid})"` : ''}><svg width="240" height="240" viewBox="0 0 240 240">${vig}</svg>${per}</g></svg>`;
 }
-const thumb = (e) => e.img ? `<svg viewBox="0 0 240 240" aria-hidden="true"><image href="${esc(e.img)}" width="240" height="240" style="mix-blend-mode:multiply"/></svg>` : `<svg viewBox="0 0 240 240" aria-hidden="true">${tint(VIG[vigKey(e.icon)].body, 't' + thumbId++ + '-', '#5a432b', '#f4e8c8', recolor(e))}</svg>`;
-
+const thumb = (e) => {
+  const img = currentVignette(e);
+  return img ? `<svg viewBox="0 0 240 240" aria-hidden="true"><image href="${esc(img)}" width="240" height="240" style="mix-blend-mode:multiply"/></svg>` : `<svg viewBox="0 0 240 240" aria-hidden="true">${tint(VIG[vigKey(e.icon)].body, 't' + thumbId++ + '-', '#5a432b', '#f4e8c8', recolor(e))}</svg>`;
+};
 
 // ---- Route illustrée. Le fond historique et ses éléments animés servent à l'accueil. ----
 const CLASSIC_ROUTE = { w: 768, h: 1563, D: 192, img: 'assets/route-bebe-fond.jpg', slots: [[604, 1215], [150, 1110], [612, 945], [150, 840], [610, 653], [160, 575], [596, 401]] };
@@ -1388,16 +1451,20 @@ function routePoster(s, o = {}) {
   if (s.start && s.end) g += `<text class="m-ttl" x="${route.w / 2}" y="120" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="24" fill="${soft}">du ${esc(fmt(s.start))} au ${esc(fmt(s.end))}</text>`;
   const cx0 = route.w / 2;
   g += `<g stroke="${soft}" stroke-width="1.2" fill="none"><path d="M${cx0 - 150} 150H${cx0 - 14}M${cx0 + 14} 150H${cx0 + 150}"/><path d="M${cx0} 141L${cx0 + 3} 147L${cx0 + 9} 150L${cx0 + 3} 153L${cx0} 159L${cx0 - 3} 153L${cx0 - 9} 150L${cx0 - 3} 147Z"/></g>`;
-  if (evs.some((e) => !e.img)) g += `<defs><filter id="${id}-graphite"><feColorMatrix type="saturate" values="0"/></filter></defs>`;
+  const images = evs.map((e) => currentVignette(e, s));
+  if (images.some((img) => !img)) g += `<defs><filter id="${id}-graphite"><feColorMatrix type="saturate" values="0"/></filter></defs>`;
   evs.forEach((e, i) => {
     const [cx, cy] = at[i], rid = `${id}-r${i}`, halo = `stroke="${paper}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`;
     g += `<g class="rv${o.pop && o.pop.has(e.id) ? ' pop' : ''}" style="--d:${wipe(cy)}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${paper}"/>`;
-    if (e.img) g += `<image href="${esc(e.img)}" x="${cx - R}" y="${cy - R}" width="${route.D}" height="${route.D}" style="mix-blend-mode:multiply"/>`;
+    if (images[i]) g += `<image href="${esc(images[i])}" x="${cx - R}" y="${cy - R}" width="${route.D}" height="${route.D}" style="mix-blend-mode:multiply"/>`;
     else {
       const drawing = tint(VIG[vigKey(e.icon)].body, rid + '-', ink, paper, recolor(e));
+      const cast = groupOf(e, R * 1.18, R * 1.5, s.people);
+      const vignetteSize = R * (cast.length ? 1.08 : 1.56);
+      const figures = cast.map((m, j) => `<svg x="${cx + m.dx - m.w / 2}" y="${cy + R * 0.62 - PFOOT * m.w}" width="${m.w}" height="${m.w}" viewBox="0 0 240 240">${personBody(m.p, m.cat, rid + '-person' + j + '-', ink, paper, m.o)}</svg>`).join('');
       g += `<circle cx="${cx}" cy="${cy}" r="${R - 3}" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="2 4"/>
         <symbol id="${rid}" viewBox="0 0 240 240">${drawing}</symbol>
-        <use href="#${rid}" filter="url(#${id}-graphite)" opacity=".8" x="${cx - R * 0.78}" y="${cy - R * 0.78}" width="${R * 1.56}" height="${R * 1.56}"/>`;
+        <g filter="url(#${id}-graphite)"><use href="#${rid}" opacity="${cast.length ? '.55' : '.8'}" x="${cx - vignetteSize / 2}" y="${cy - R * 0.78}" width="${vignetteSize}" height="${vignetteSize}"/>${figures}</g>`;
     }
     g += `<text x="${cx}" y="${cy + R + 14}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="17" fill="${soft}" ${halo}>${esc(fmt(e.date))}</text>`;
     wrap(e.title.trim(), 17).forEach((ln, k) => { g += `<text x="${cx}" y="${cy + R + 38 + k * 24}" text-anchor="middle" font-family="${SERIF}" font-size="23" fill="${ink}" ${halo}>${esc(ln)}</text>`; });
@@ -1426,7 +1493,8 @@ function poster(s, o = {}) {
   const title = s.title.trim() || oc.title.replace('{n}', s.names.trim() || '…');
   const ts = Math.max(18, Math.min(35, (W - 90) / (title.length * 0.48)));
   const ink = th.ink, variants = new Map(); // une définition par dessin et par jeu de couleurs
-  const vid = (e) => { if (e.img) return ''; // un dessin fourni (par IA ou par l'illustrateur) remplace la vignette
+  const images = evs.map((e) => currentVignette(e, s));
+  const vid = (e, i) => { if (images[i]) return ''; // un dessin fourni (par IA ou par l'illustrateur) remplace la vignette
     const k = vigKey(e.icon), r = recolor(e), sig = k + JSON.stringify(r); if (!variants.has(sig)) variants.set(sig, { k, r, n: variants.size }); return `${id}-v${variants.get(sig).n}`; };
   const ids = evs.map(vid);
   const pvars = new Map(); // un personnage par tranche d'âge et par pose
@@ -1434,7 +1502,7 @@ function poster(s, o = {}) {
   // Souvenirs plus grands quand la route laisse de la place (texte compris, sans toucher le souvenir suivant du même côté).
   const gap = (Y0 - Y1) * (1 - u0) * (n <= 1 ? 0.5 : (EV_TO - EV_FROM) / (n - 1)), vmax = Math.min(140, 2 * Math.min(colL - 30, W - colR - 30));
   const V = Math.round(Math.max(VSIZE, Math.min(vmax, 2 * gap - 40))), kz = V / VSIZE;
-  const avail = 0.78 * 2 * Math.min(colL - 28, W - colR - 28), crowd = evs.map((e) => (e.img ? [] : groupOf(e, V, avail).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) }))));
+  const avail = 0.78 * 2 * Math.min(colL - 28, W - colR - 28), crowd = evs.map((e, i) => (images[i] ? [] : groupOf(e, V, avail, s.people).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) }))));
   let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg, v.o)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
   g += `<rect width="${W}" height="${H}" fill="${th.bg}"/>`;
   const dfl = drawFilter(`${id}-df`, dk), fa = dfl ? ` filter="url(#${id}-df)"` : ''; // style de dessin choisi : dessins et personnages
@@ -1457,7 +1525,7 @@ function poster(s, o = {}) {
   g += `<g${fd}>${scenery(c, d) + tplRoad(c, d) + tplExtras(c)}</g>`;
   evs.forEach((e, i) => {
     const p = at(evU(evF(i))), left = i % 2 === 0, cx = left ? colL : colR, y = p.y;
-    const big = e.img ? Math.max(VSIZE, Math.min(V * 1.2, 2 * gap - 54)) : V, yo = (big - V) / 2; // un dessin fourni montre toute la scène : un peu plus grand, étiquettes décalées d'autant
+    const big = images[i] ? Math.max(VSIZE, Math.min(V * 1.2, 2 * gap - 54)) : V, yo = (big - V) / 2; // un dessin fourni montre toute la scène : un peu plus grand, étiquettes décalées d'autant
     const ex = +(left ? cx + big * 0.44 : cx - big * 0.44).toFixed(1), rx = left ? p.x - 9 : p.x + 9;
     const lines = wrap(e.title.trim(), wrapN);
     g += `<g class="m-ev${pop.has(e.id) ? ' pop' : ''}" style="--d:${delay(evU(evF(i)))}">`;
@@ -1465,7 +1533,7 @@ function poster(s, o = {}) {
     g += `<circle cx="${p.x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${th.road}" stroke="${ink}" stroke-width="1.6"/>`;
     // avec des personnages : le dessin se décale vers la route, le groupe se place à côté, vers l'extérieur
     const grp = crowd[i], out = left ? -1 : 1, has = grp.length > 0, vs = has ? V * 0.8 : V, vx = cx - (has ? out * V * 0.2 : 0), vy = y - (has ? V * 0.1 : 0);
-    g += e.img ? `<image href="${esc(e.img)}" x="${(cx - big / 2).toFixed(1)}" y="${(y - big / 2).toFixed(1)}" width="${big.toFixed(1)}" height="${big.toFixed(1)}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>`
+    g += images[i] ? `<image href="${esc(images[i])}" x="${(cx - big / 2).toFixed(1)}" y="${(y - big / 2).toFixed(1)}" width="${big.toFixed(1)}" height="${big.toFixed(1)}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>`
       : `<use href="#${ids[i]}" x="${(vx - vs / 2).toFixed(1)}" y="${(vy - vs / 2).toFixed(1)}" width="${vs.toFixed(1)}" height="${vs.toFixed(1)}"${fa}/>`;
     const ext = has ? Math.max(...grp.map((m) => Math.abs(m.dx) + m.w * 0.17)) : 0, gx = Math.max(28 + ext, Math.min(W - 28 - ext, cx + out * V * 0.26));
     grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + V * 0.4 - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
@@ -1488,9 +1556,9 @@ function poster(s, o = {}) {
 // par rapport au centre du groupe (unités de l'affiche), et ses options de dessin o (repère 240 du personnage).
 const PFOOT = 0.86; // haut du personnage = pieds - 0,86 × sa taille
 function monthsAt(p, date) { if (!p.a.birth || !date) return 0; const b = new Date(p.a.birth), d = new Date(date); return (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth(); }
-function groupOf(e, V, avail) {
+function groupOf(e, V, avail, people) {
   const ZS = { bebe: 0.6, enfant: 0.8, ado: 0.93, adulte: 1, senior: 0.97 }, pose = ansOf(e).pose || '';
-  let ms = eventPeople(e).map((p) => ({ p, cat: catAt(p, e.date) || 'adulte', o: {} }));
+  let ms = eventPeople(e, people).map((p) => ({ p, cat: catAt(p, e.date) || 'adulte', o: {} }));
   const holder = ms.find((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), baby = ms.find((m) => m.cat === 'bebe');
   if (holder && baby && vigKey(e.icon) !== 'steps' && (pose === 'Dans les bras' || monthsAt(baby.p, e.date) < 12)) { holder.o.carry = baby.p; ms = ms.filter((m) => m !== baby); }
   // taille : un adulte mesure environ 80 % de la hauteur du dessin (il occupe 76 % de sa case de 240) ; groupe serré
@@ -1518,10 +1586,10 @@ function groupOf(e, V, avail) {
 }
 
 function photoBlock(p) {
-  const cat = catAt(p, todayStr());
+  const cat = catAt(p, todayStr(), false);
   let h = '<div class="photos"><b>Photo de référence (facultative)</b>';
   if (!cat) return h + '<p class="hint">Indiquez d\'abord la date de naissance ou la tranche d\'âge.</p></div>';
-  if (isChild(p)) return h + '<p class="warn">Nous n\'acceptons pas les photos de personnes de moins de 18 ans. Décrivez cette personne avec les questions ci-dessus : le dessin est réalisé sans photo.</p></div>';
+  if (['bebe', 'enfant', 'ado'].includes(cat)) return h + '<p class="warn">Nous n\'acceptons pas les photos de personnes de moins de 18 ans. Décrivez cette personne avec les questions ci-dessus : le dessin est réalisé sans photo.</p></div>';
   h += `<label class="chk"><input type="checkbox" data-consent ${p.consent ? 'checked' : ''}> J'ai l'accord de cette personne pour utiliser sa photo comme modèle.</label>
     <input type="file" data-file accept="image/jpeg,image/png,image/webp" multiple ${p.consent && p.photos.length < 2 ? '' : 'disabled'}>
     <div class="thumbs">${p.photos.map((f, i) => `<span class="ph"><img src="${f.url}" alt="${esc(f.name)}"><button type="button" class="x" data-rmphoto="${i}" aria-label="Retirer la photo">×</button></span>`).join('')}</div>
@@ -1539,7 +1607,7 @@ function visChip(p, q, o, v) {
 }
 function avatarForm(p) {
   const tab = PSECS.includes(p.tab) ? p.tab : PSECS[0], cat = catAt(p, todayStr()) || 'adulte', r = { ...pa(p), hairstyle: hairstyleOf(p, cat) };
-  const val = (q) => (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? p.a[q.id] || '' : r[q.id]);
+  const val = (q) => (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? personTrait(p, q.id) || '' : r[q.id]);
   const next = PSECS[PSECS.indexOf(tab) + 1];
   return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
     + PQ.filter((q) => q.sec === tab && !(q.id === 'beard' && sexOf(p) === 'f')).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
@@ -1562,7 +1630,7 @@ function peopleStepHTML() {
     const cat = catAt(p, todayStr()), name = p.a.name || 'Nouvelle personne';
     const head = `<div class="phead"><span class="pfig">${personThumb(p)}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
       <button type="button" class="link" data-popen>${p.open ? 'Réduire' : 'Modifier'}</button><button type="button" class="x" data-pdel aria-label="Supprimer ${esc(name)}">×</button></div>`;
-    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L'aperçu se met à jour pendant que vous répondez.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${avatarForm(p)}</div></div>` : '';
+    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L'aperçu se met à jour pendant la saisie.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div><div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${avatarForm(p)}</div></div>` : '';
     return `<div class="pcard" data-p="${i}">${head}${form}</div>`;
   }).join('');
   return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Décrivez chaque personne une seule fois : vous pourrez ensuite l'ajouter à vos souvenirs, dessinée à l'âge qu'elle avait ce jour-là. Étape facultative.</p>${cards}
@@ -1688,12 +1756,13 @@ function fieldHTML(q, v, key) {
 // ---- Dessin IA d'un souvenir (bouton « Dessiner ce souvenir », fonction Netlify /api/dessiner) ----
 // Le navigateur n'envoie que la scène en anglais (jamais de photo, ni nom, ni titre, ni date) ; la clé reste côté serveur.
 const MONO_DRAW = ['crayon', 'trait'];
-function vignetteSpec(e) {
-  const k = vigKey(e.icon), { en } = eventDetails(e), el = elemDetails(e), ppl = eventPeople(e).map((p) => personDesc(p, e.date));
-  const dk = drawOf(S), mono = MONO_DRAW.includes(dk);
+function vignetteSpec(e, s = S) {
+  const castMembers = eventPeople(e, s.people);
+  const k = vigKey(e.icon), { en } = eventDetails(e), el = elemDetails(e), ppl = castMembers.map((p) => personDesc(p, e.date));
+  const dk = drawOf(s), mono = MONO_DRAW.includes(dk);
   const COL = /\b(?:(?:light|dark|pale|bright|deep|sky|navy|baby|golden)[ -])?(?:white|black|grey|gray|red|pink|blue|green|yellow|orange|purple|violet|brown|beige|cream|turquoise|burgundy|khaki|mustard|salmon|lilac|coral)\b ?/gi, GARM = /onesie|dress|skirt|shirt|sweater|jumper|jeans|trousers|pants|shorts|shoes|boots|sneakers|sandals|coat|jacket|cardigan|top\b|scarf|hat|cap\b/i;
   const cast = ppl.map((d) => d.en.replace(/^[^:]*:\s*/, '')).map((t) => (mono ? t.split(', ').map((seg) => (GARM.test(seg) ? seg.replace(COL, '') : seg)).join(', ') : t));
-  const baby = ppl.some((_, i) => catAt(eventPeople(e)[i], e.date) === 'bebe');
+  const baby = castMembers.some((p) => catAt(p, e.date) === 'bebe');
   const who = ppl.length ? `Cast, exactly ${ppl.length} ${ppl.length > 1 ? 'people' : 'person'} and nobody else: ${cast.join(' | ')}.${baby ? (ppl.length > 1 ? ' The baby is carried in an adult\'s arms, never standing.' : ' The baby sits, never standing.') : ''}` : '';
   const scene = `Scene: ${SPECIFIC[k].base}.${en.length ? ' Details: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Around them: ' + el.en.join('; ') + '.' : ''}`;
   return { style: dk, scene: `${who} ${scene} Clothing suits the place and the season.`.trim() };
@@ -1713,19 +1782,66 @@ async function prepareImage(blob, mono) {
   x.putImageData(d, 0, 0);
   return c.toDataURL('image/jpeg', 0.86);
 }
-let genCount = 0; const GEN_MAX = 12; // plafond par visite, en plus de la limite du serveur
-async function generateVignette(e) {
-  const spec = vignetteSpec(e);
-  let r; try { r = await fetch('/api/dessiner', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(spec) }); } catch { throw new Error('Pas de connexion.'); }
-  if (r.status === 404 || r.status === 405) throw new Error('Le dessin par IA n\'est disponible que sur le site publié.');
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Le dessin n\'a pas pu être fait.');
-  genCount++;
-  return prepareImage(await r.blob(), MONO_DRAW.includes(spec.style));
+let genCount = 0, genPending = 0; const GEN_MAX = 12; // plafond par visite, en plus de la limite du serveur
+async function generateDrawing(spec) {
+  if (genCount + genPending >= GEN_MAX) throw new Error('Vous avez utilisé tous les dessins disponibles pour cette visite.');
+  genPending++;
+  try {
+    let r;
+    try { r = await fetch('/api/dessiner', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(spec) }); }
+    catch { throw new Error('Pas de connexion.'); }
+    if (r.status === 404 || r.status === 405) throw new Error('Le dessin par IA n’est disponible que sur le site publié.');
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Le dessin n’a pas pu être fait.');
+    const image = await prepareImage(await r.blob(), MONO_DRAW.includes(spec.style));
+    genCount++;
+    return image;
+  } finally { genPending--; }
+}
+
+// Le portrait détaillé est une image de référence. L'aperçu vectoriel continue de suivre la saisie.
+const portraits = new WeakMap();
+function portraitSpec(p) {
+  const person = { ...p, a: { ...p.a, name: '', notes: '' } };
+  const scene = personDesc(person, todayStr()).en.replace(/^[^:]+:\s*/, '');
+  return { kind: 'portrait', style: drawOf(S), scene };
+}
+function portraitHTML(p) {
+  const state = portraits.get(p), current = state?.key === JSON.stringify(portraitSpec(p));
+  return `<button type="button" class="btn ghost small" data-pgen ${state?.busy || genCount >= GEN_MAX ? 'disabled' : ''}>${state?.busy ? 'Portrait en cours…' : current && state.img ? 'Redessiner le portrait' : 'Générer le portrait détaillé'}</button>
+    <div role="status">${current && state.error ? `<p class="warn">${esc(state.error)}</p>` : ''}${state?.img && !current ? '<p class="hint">L’apparence a changé. Vous pouvez générer un nouveau portrait.</p>' : ''}</div>
+    ${current && state.img ? `<img src="${esc(state.img)}" alt="Portrait détaillé" width="160" height="160">` : ''}`;
+}
+function wirePortrait(card, p) {
+  const panel = card.querySelector('.portrait-controls');
+  if (!panel) return;
+  panel.querySelector('[data-pgen]').onclick = async () => {
+    const spec = portraitSpec(p), state = { key: JSON.stringify(spec), busy: true };
+    portraits.set(p, state);
+    refreshPortrait(card, p);
+    try { state.img = await generateDrawing(spec); } catch (error) { state.error = error.message; }
+    state.busy = false;
+    if (S.step === 3 && S.people.includes(p)) {
+      const current = $('#journey').querySelector(`.pcard[data-p="${S.people.indexOf(p)}"]`);
+      if (current) refreshPortrait(current, p);
+    }
+  };
+}
+function refreshPortrait(card, p) {
+  const panel = card.querySelector('.portrait-controls');
+  if (!panel) return;
+  panel.innerHTML = portraitHTML(p);
+  wirePortrait(card, p);
+}
+const vignetteKeys = new WeakMap();
+function currentVignette(e, s = S) {
+  const key = vignetteKeys.get(e);
+  return e.img && (!key || key === JSON.stringify(vignetteSpec(e, s))) ? e.img : '';
 }
 function aiHTML(e) {
+  const img = currentVignette(e);
   const busy = !!e.genBusy, tail = `<p class="hint">Dessiné à partir de votre brief, sans aucune photo. Comptez 10 à 20 secondes. ${GEN_MAX - genCount} essais restants sur cette visite.</p>`;
   return `<div class="gen"><h4>Dessin de ce souvenir</h4>
-    ${e.img ? `<div class="genimg"><img src="${esc(e.img)}" alt="Dessin généré pour ce souvenir"></div>` : ''}
+    ${img ? `<div class="genimg"><img src="${esc(img)}" alt="Dessin généré pour ce souvenir"></div>` : e.img ? '<p class="hint">Le souvenir a changé. Vous pouvez générer son nouveau dessin.</p>' : ''}
     ${e.genErr ? `<p class="warn" role="alert">${esc(e.genErr)}</p>` : ''}
     <div class="row"><button type="button" class="btn small" data-gen ${busy || genCount >= GEN_MAX ? 'disabled' : ''}>${busy ? 'Dessin en cours…' : e.img ? 'Redessiner' : 'Dessiner ce souvenir'}</button>
     ${e.img ? '<button type="button" class="btn ghost small" data-unimg>Revenir à la vignette</button>' : ''}</div>${tail}</div>`;
@@ -1834,11 +1950,15 @@ function wire() {
     const gb = w.querySelector('[data-gen]');
     if (gb) gb.onclick = async () => {
       e.genBusy = true; e.genErr = ''; renderEvents(); wire();
-      try { e.img = await generateVignette(e); } catch (err) { e.genErr = err.message; }
-      e.genBusy = false; renderEvents(); wire(); update();
+      const spec = vignetteSpec(e);
+      try { e.img = await generateDrawing(spec); vignetteKeys.set(e, JSON.stringify(spec)); } catch (err) { e.genErr = err.message; }
+      e.genBusy = false;
+      if (!S.events.includes(e)) return;
+      if (S.step === 5) { renderEvents(); wire(); }
+      update();
     };
     const ub = w.querySelector('[data-unimg]');
-    if (ub) ub.onclick = () => { e.img = ''; renderEvents(); wire(); update(); };
+    if (ub) ub.onclick = () => { e.img = ''; vignetteKeys.delete(e); renderEvents(); wire(); update(); };
     w.querySelectorAll('input[data-q]').forEach((f) => (f.oninput = () => {
       ansOf(e)[f.dataset.q] = f.value;
       w.querySelector('[data-brief]').outerHTML = briefHTML(e);
@@ -1866,6 +1986,19 @@ function wire() {
     card.querySelectorAll('[data-ptab]').forEach((b) => (b.onclick = () => { p.tab = b.dataset.ptab; renderJourney(); }));
     const rnd = card.querySelector('[data-prand]'); if (rnd) rnd.onclick = () => { randomLook(p); renderJourney(); update(); };
     card.querySelector('[data-pdel]').onclick = () => { S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
+    wirePortrait(card, p);
+    const description = card.querySelector('[data-pdescription]');
+    if (description) description.oninput = () => {
+      p.a.description = description.value;
+      const look = pa(p);
+      card.querySelectorAll('button[data-pq]').forEach((button) => {
+        const key = button.dataset.pq;
+        const value = key === 'hairstyle' ? hairstyleOf(p, catAt(p, todayStr())) : look[key];
+        button.setAttribute('aria-pressed', String(value === button.dataset.v));
+      });
+      if (portraits.has(p)) refreshPortrait(card, p);
+      refresh();
+    };
     card.querySelectorAll('input[data-pq]').forEach((f) => {
       f.oninput = () => { p.a[f.dataset.pq] = f.value; if (f.type !== 'date') refresh(); };
       if (f.type === 'date') {
@@ -1983,7 +2116,7 @@ $('#orderForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const m = $('#orderMsg');
   try {
-    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, people: S.people.map((p) => ({ ...p, photos: p.photos.map((f) => f.name) })), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })), tableau: tableauSpec(S) }), caption: S.title }) });
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, events: S.events.map((event) => ({ ...event, img: currentVignette(event) })), people: S.people.map((p) => { const { description, ...a } = p.a; return { ...p, a: { ...inferredLook(p), ...Object.fromEntries(Object.entries(a).filter(([, value]) => value)) }, photos: p.photos.map((f) => f.name) }; }), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })), tableau: tableauSpec(S) }), caption: S.title }) });
     if (!r.ok) throw new Error();
     m.className = 'done'; m.textContent = 'Merci ! Votre demande est envoyée.';
     confetti(m, 60);

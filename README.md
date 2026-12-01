@@ -108,3 +108,9 @@ Le format 30 × 60 cm est disponible pour les cinq occasions. Dans l’étape St
 Les fonds ont été générés à partir de la référence graphite du projet. La composition réserve deux colonnes de papier pour les médaillons, le haut pour le titre et le bas pour le départ. La précommande utilise des images JPG des exemples. Pour les régénérer depuis le moteur du créateur : `NODE_PATH=$(npm root -g) node export_posters.js --routes`, avec Chromium installé pour Playwright (ou son chemin dans `CHROMIUM`).
 
 Voir [l’audit et le reste à faire](AUDIT.md) pour le passage en ligne et la commercialisation.
+
+## Aperçu des personnages pendant la saisie
+
+Dans l’étape Personnages, le champ « Décrivez son apparence » interprète localement les traits courants en français, notamment l’âge, les cheveux, le visage, les lunettes et les vêtements. Le dessin vectoriel se met à jour à chaque saisie. Les réglages manuels ont priorité sur les traits déduits. Sur l’affiche, le même avatar est dessiné à l’âge du souvenir lorsqu’il y est associé. Une image de souvenir générée repasse à cet aperçu si son brief change.
+
+Le bouton « Générer le portrait détaillé » utilise la même fonction `/api/dessiner` que les souvenirs, avec `kind: 'portrait'`. Le portrait sert de référence visuelle pendant la visite. La requête de portrait contient les traits normalisés, sans le texte libre, le prénom ni les photos. La description est reprise avec le brouillon local.

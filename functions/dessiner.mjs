@@ -4,6 +4,7 @@
 // Le client n'envoie QUE la scène (en anglais) et le nom d'un style : les consignes de style, de format et de négatif sont ici.
 const MODEL = '@cf/leonardo/phoenix-1.0';
 const TAIL = ' Small simple figures with gentle faces, never photorealistic. A single small round vignette, centred, its edges fading softly into blank paper, generous empty margins around it. No text, no letters, no numbers, no border, no frame.';
+const PORTRAIT = ' One full-body character, centered alone, facing the viewer on blank paper, gentle natural expression, delicate storybook illustration, enough negative space around the body. No text, no letters, no numbers, no border, no frame.';
 const NEG_BASE = 'caption, handwriting, date, title, painting on canvas, photograph, 3d render, text, letters, numbers, border, frame, signature, extra people, duplicate, watermark';
 const MONO = 'colour, color, pink, red, blue, yellow, green, orange, purple, brown';
 export const STYLES = {
@@ -24,10 +25,11 @@ export default async (req, ctx, env = process.env) => {
   const origin = req.headers.get('origin'), allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (allowed.length && origin && !allowed.includes(origin)) return json({ error: 'Origine refusée.' }, 403);
   let b; try { b = await req.json(); } catch { return json({ error: 'JSON invalide.' }, 400); }
+  if (!b || typeof b !== 'object') return json({ error: 'Demande invalide.' }, 400);
   const scene = typeof b.scene === 'string' ? b.scene.replace(/\s+/g, ' ').trim() : '';
-  const st = STYLES[b.style];
+  const st = Object.hasOwn(STYLES, b.style) ? STYLES[b.style] : null;
   if (scene.length < 10 || scene.length > 1400 || !st) return json({ error: 'Demande invalide.' }, 400);
-  const body = { prompt: `${st.p} ${scene}${TAIL}`, width: 768, height: 768, num_steps: 28, guidance: 7, negative_prompt: [NEG_BASE, st.mono && MONO, st.n].filter(Boolean).join(', ') };
+  const body = { prompt: `${st.p} ${scene}${b.kind === 'portrait' ? PORTRAIT : TAIL}`, width: 768, height: 768, num_steps: 28, guidance: 7, negative_prompt: [NEG_BASE, st.mono && MONO, st.n].filter(Boolean).join(', ') };
   if (Number.isInteger(b.seed)) body.seed = b.seed;
   let r;
   try {
