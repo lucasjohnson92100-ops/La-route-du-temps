@@ -89,6 +89,22 @@ Variante « un an de bébé » (route décorée : berceau, empreintes, guirlande
 
 ## Format « Route illustrée 30 × 60 cm » (dans le site)
 
-Nouveau format (49 €, Naissance uniquement) : la route dessinée au crayon (`assets/route-bebe-fond.jpg`, générée par `python3 -I outils/composer_route_bebe.py --fond assets/route-bebe-fond.jpg`, qui affiche aussi les positions des 7 emplacements) sert de fond ; les souvenirs, dans l'ordre chronologique, se posent dans les 7 médaillons du berceau au gâteau (moins de 7 souvenirs : ils sont répartis sur la route). Un souvenir sans dessin IA montre sa vignette vectorielle en gris, en attendant ; le bouton « Dessiner ce souvenir » la remplace par un dessin au crayon. Le moteur est `routePoster()` dans `index.html` (constante `ROUTE`). Style, décor et sens ne sont pas modifiables sur ce format.
+Format historique (49 €, initialement créé pour la naissance) : la route dessinée au crayon (`assets/route-bebe-fond.jpg`, générée par `python3 -I outils/composer_route_bebe.py --fond assets/route-bebe-fond.jpg`, qui affiche aussi les positions des 7 emplacements) sert de fond ; les souvenirs, dans l'ordre chronologique, se posent dans les 7 médaillons du berceau au gâteau (moins de 7 souvenirs : ils sont répartis sur la route). Un souvenir sans dessin IA montre sa vignette vectorielle en gris, en attendant ; le bouton « Dessiner ce souvenir » la remplace par un dessin au crayon. Le moteur est `routePoster()` dans `index.html` (constante `ROUTE`). La route illustrée se lit de bas en haut, au graphite. Les variantes par occasion sont détaillées ci-dessous.
 
 **Motion design de la route** : le décor mobile (lune, montgolfière, ballons, cerf-volant, mobile) est découpé par `composer_route_bebe.py --fond` en images à part (`assets/route-bebe-fond-*.png`). Sur la page d'accueil, la route se dévoile du berceau vers le gâteau, les médaillons s'ouvrent au passage, puis le décor flotte, la bougie vacille et des étoiles scintillent (classes `.intro` et `.anim`, désactivées si le visiteur a demandé moins d'animations).
+
+## Collection de routes illustrées au graphite
+
+Le format 30 × 60 cm est disponible pour les cinq occasions. Dans l’étape Style, les décors peuvent être interchangés. Les fonds sans texte sont dans `assets/routes/` et les dates, titres et souvenirs sont dessinés par `routePoster()`. Le décor animé historique sert à l’affiche d’accueil.
+
+| Modèle | Fond |
+| --- | --- |
+| Nuit étoilée | Berceau, lune, cerf-volant et premier gâteau |
+| Deux chemins | Deux sentiers se rejoignent et mènent à une maison |
+| Les années | Cheval à bascule, bornes du chemin et gâteau d’anniversaire |
+| Vers le grand jour | Portail fleuri, alliances, colombes et arche |
+| Carte au trésor | Boussole, rivière, montagnes et coffre |
+
+Les fonds ont été générés à partir de la référence graphite du projet. La composition réserve deux colonnes de papier pour les médaillons, le haut pour le titre et le bas pour le départ. La précommande utilise des images JPG des exemples. Pour les régénérer depuis le moteur du créateur : `NODE_PATH=$(npm root -g) node export_posters.js --routes`, avec Chromium installé pour Playwright (ou son chemin dans `CHROMIUM`).
+
+Voir [l’audit et le reste à faire](AUDIT.md) pour le passage en ligne et la commercialisation.
