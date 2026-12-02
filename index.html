@@ -1834,11 +1834,16 @@ function refreshPortrait(card, p) {
 }
 const vignetteKeys = new WeakMap();
 function currentVignette(e, s = S) {
+  const personal = personalVignette(e, s);
+  if (personal || e.people?.length || Object.values(e.a || {}).some(Boolean) || e.els?.length) return personal;
+  return `assets/evenements/${drawOf(s)}/${vigKey(e.icon)}.webp`;
+}
+function personalVignette(e, s = S) {
   const key = vignetteKeys.get(e);
   return e.img && (!key || key === JSON.stringify(vignetteSpec(e, s))) ? e.img : '';
 }
 function aiHTML(e) {
-  const img = currentVignette(e);
+  const img = personalVignette(e);
   const busy = !!e.genBusy, tail = `<p class="hint">Dessiné à partir de votre brief, sans aucune photo. Comptez 10 à 20 secondes. ${GEN_MAX - genCount} essais restants sur cette visite.</p>`;
   return `<div class="gen"><h4>Dessin de ce souvenir</h4>
     ${img ? `<div class="genimg"><img src="${esc(img)}" alt="Dessin généré pour ce souvenir"></div>` : e.img ? '<p class="hint">Le souvenir a changé. Vous pouvez générer son nouveau dessin.</p>' : ''}
