@@ -552,7 +552,7 @@ const DRAW = {
     people: 'small, cute, rounded characters with simple friendly faces, never photorealistic',
     prompt: "Children's picture book style: rounded cute shapes, colored pencil and gouache texture, warm cheerful colours, gentle hatching, on a plain cream or transparent background, subject centered, no text, no letters." },
 };
-const drawOf = (s) => FORMATS[s.format].route ? 'crayon' : (DRAW[s.draw] ? s.draw : 'carte');
+const drawOf = (s) => DRAW[s.draw] ? s.draw : (FORMATS[s.format].route ? 'crayon' : 'carte');
 // Change la saturation (facteur) et la luminosité (ajout, de -1 à 1) d'une couleur #rrggbb.
 function hexAdj(hex, sMul, lAdd) {
   const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(...v), mn = Math.min(...v), l0 = (mx + mn) / 2, dd = mx - mn;
@@ -1431,7 +1431,7 @@ const routeSlots = (n, slots) => n <= 1 ? slots.slice(0, n) : Array.from({ lengt
 function routePoster(s, o = {}) {
   const route = o.classic ? CLASSIC_ROUTE : {
     w: FORMATS.route.w, h: FORMATS.route.h, D: 152,
-    img: `assets/routes/${tplOf(s)}.webp`,
+    img: `assets/routes/${drawOf(s) === 'crayon' ? '' : drawOf(s) + '/'}${tplOf(s)}.webp`,
   };
   const id = 'p' + posterId++, ink = '#3d3d40', soft = '#6e6e72', paper = '#fbfaf3', oc = OCC[s.occ] || OCC.autre, R = route.D / 2;
   const evs = shownEvents(s), title = s.title.trim() || oc.title.replace('{n}', s.names.trim() || '…');
@@ -1630,7 +1630,7 @@ function peopleStepHTML() {
     const cat = catAt(p, todayStr()), name = p.a.name || 'Nouvelle personne';
     const head = `<div class="phead"><span class="pfig">${personThumb(p)}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
       <button type="button" class="link" data-popen>${p.open ? 'Réduire' : 'Modifier'}</button><button type="button" class="x" data-pdel aria-label="Supprimer ${esc(name)}">×</button></div>`;
-    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L'aperçu se met à jour pendant la saisie.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div><div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${avatarForm(p)}</div></div>` : '';
+    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L’aperçu suit la saisie. Le portrait détaillé se dessine après une pause.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div><div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${avatarForm(p)}</div></div>` : '';
     return `<div class="pcard" data-p="${i}">${head}${form}</div>`;
   }).join('');
   return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Décrivez chaque personne une seule fois : vous pourrez ensuite l'ajouter à vos souvenirs, dessinée à l'âge qu'elle avait ce jour-là. Étape facultative.</p>${cards}
@@ -1647,8 +1647,19 @@ const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT_
 let draftTimer = 0;
 function saveDraft() {
   clearTimeout(draftTimer);
-  draftTimer = setTimeout(() => { try { if (S.occ) localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), s: { ...S, people: S.people.map((p) => ({ ...p, photos: [], consent: false })), events: S.events.map(({ img, genBusy, genErr, ...v }) => (img && img.startsWith('data:') ? v : { ...v, img, genBusy: undefined })) } })); } catch (e) { /* stockage indisponible : tant pis */ } }, 500);
+  draftTimer = setTimeout(writeDraft, 400);
 }
+function writeDraft() {
+  if (!S.occ) return;
+  const people = S.people.map(p => {
+    const portrait = portraits.get(p);
+    return { ...p, photos: [], consent: false, portrait: portrait?.img ? { key: portrait.key, img: portrait.img } : undefined };
+  });
+  const events = S.events.map(({ genBusy, genErr, ...e }, i) => ({ ...e, imageKey: vignetteKeys.get(S.events[i]) }));
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), s: { ...S, illustratedStyles: true, people, events } })); }
+  catch { err('Le navigateur ne peut pas enregistrer ce brouillon. Gardez cette page ouverte.'); }
+}
+window.addEventListener('pagehide', writeDraft);
 function resumeHTML() {
   const d = readDraft(); if (!d || S.occ || S.maxStep) return '';
   const n = (d.s.events || []).length;
@@ -1671,6 +1682,9 @@ function stepError() {
   return '';
 }
 
+function stylePicker() {
+  return `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${drawOf(S) === k}"><span class="tv"><img src="assets/evenements/${k}/sourire.webp" alt="" width="68" height="68"></span><b>${d.label}</b></button>`).join('')}</div>`;
+}
 function renderJourney() {
   const oc = OCC[S.occ];
   S.maxStep = Math.max(S.maxStep || 0, S.step);
@@ -1686,7 +1700,7 @@ function renderJourney() {
   } else if (S.step === 2) {
     h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Vos souvenirs viendront se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
   } else if (S.step === 3) {
-    h += peopleStepHTML();
+    h += `<h3>Style des illustrations</h3>${stylePicker()}` + peopleStepHTML();
   } else if (S.step === 4) {
     h += `<h2>Quelle taille d'affiche ?</h2><p class="hint">Plus l'affiche est grande, plus elle peut raconter de moments sans devenir illisible.</p>
       <div class="fmt">${Object.entries(FORMATS).filter(([, f]) => !f.toise).map(([k, f]) => `<label><input type="radio" name="fmt" value="${k}" ${S.format === k ? 'checked' : ''}><span><b>${f.label}</b><br><small>jusqu'à ${maxEvents({ format: k })} souvenirs · ${f.price} €</small></span></label>`).join('')}</div>
@@ -1707,7 +1721,7 @@ function renderJourney() {
     const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), RT = !!FORMATS[S.format].route, n = shownEvents(S).length, np = S.people.length;
     const sec = (num, t, body) => `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
     h += `<h2>Le style de votre affiche</h2><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
-      + (RT ? sec(1, 'Votre route', '<p class="hint">La route est dessinée au crayon et se lit de bas en haut. Chaque souvenir prend place dans un médaillon.</p>') : sec(1, 'Style de dessin', `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${dk === k}"><span class="tv">${drawSample(k)}</span><b>${d.label}</b></button>`).join('')}</div><p class="hint">${DRAW[dk].desc[0].toUpperCase() + DRAW[dk].desc.slice(1)}. Même prix pour tous les styles.</p>`))
+      + sec(1, 'Style de dessin', stylePicker())
       + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
       + (RT ? '' : sec(3, 'Sens de la route', `${FORMATS[S.format].toise ? '<p class="hint">La toise monte toujours, comme une règle.</p>' : `<div class="chips"><button type="button" class="chip" data-dir="up" aria-pressed="${S.dir !== 'down'}">↑ Elle monte : départ en bas</button><button type="button" class="chip" data-dir="down" aria-pressed="${S.dir === 'down'}">↓ Elle descend : départ en haut</button></div><p class="hint">Dans les deux cas, le premier souvenir est posé au départ de la route.</p>`}`)
       ) + sec(RT ? 3 : 4, RT ? 'Finition' : 'Couleurs et finition', `${RT ? '' : dk === 'trait' ? '<p class="hint">En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ne s\'appliquent pas.</p>' : `<div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>`}
@@ -1764,7 +1778,7 @@ function vignetteSpec(e, s = S) {
   const cast = ppl.map((d) => d.en.replace(/^[^:]*:\s*/, '')).map((t) => (mono ? t.split(', ').map((seg) => (GARM.test(seg) ? seg.replace(COL, '') : seg)).join(', ') : t));
   const baby = castMembers.some((p) => catAt(p, e.date) === 'bebe');
   const who = ppl.length ? `Cast, exactly ${ppl.length} ${ppl.length > 1 ? 'people' : 'person'} and nobody else: ${cast.join(' | ')}.${baby ? (ppl.length > 1 ? ' The baby is carried in an adult\'s arms, never standing.' : ' The baby sits, never standing.') : ''}` : '';
-  const scene = `Scene: ${SPECIFIC[k].base}.${en.length ? ' Details: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Around them: ' + el.en.join('; ') + '.' : ''}`;
+  const scene = `Scene: ${specialScene(e)?.[2] || SPECIFIC[k].base}.${en.length ? ' Details: ' + en.join('; ') + '.' : ''}${el.en.length ? ' Around them: ' + el.en.join('; ') + '.' : ''}`;
   return { style: dk, scene: `${who} ${scene} Clothing suits the place and the season.`.trim() };
 }
 // Papier → blanc, bords fondus dans le papier : l'image se pose sur l'affiche avec mix-blend-mode:multiply.
@@ -1799,6 +1813,11 @@ async function generateDrawing(spec) {
 }
 
 // Le portrait détaillé est une image de référence. L'aperçu vectoriel continue de suivre la saisie.
+const drawingTimers = new WeakMap();
+function scheduleDrawing(item, run) {
+  clearTimeout(drawingTimers.get(item));
+  drawingTimers.set(item, setTimeout(run, 1400));
+}
 const portraits = new WeakMap();
 function portraitSpec(p) {
   const person = { ...p, a: { ...p.a, name: '', notes: '' } };
@@ -1811,20 +1830,29 @@ function portraitHTML(p) {
     <div role="status">${current && state.error ? `<p class="warn">${esc(state.error)}</p>` : ''}${state?.img && !current ? '<p class="hint">L’apparence a changé. Vous pouvez générer un nouveau portrait.</p>' : ''}</div>
     ${current && state.img ? `<img src="${esc(state.img)}" alt="Portrait détaillé" width="160" height="160">` : ''}`;
 }
+function repaintPortrait(p) {
+  const index = S.people.indexOf(p);
+  const card = $('#journey').querySelector(`.pcard[data-p="${index}"]`);
+  if (card) refreshPortrait(card, p);
+}
+async function requestPortrait(p, automatic = false) {
+  if (!S.people.includes(p)) return;
+  const spec = portraitSpec(p), key = JSON.stringify(spec), previous = portraits.get(p);
+  if (previous?.busy) return;
+  if (automatic && (!p.a.description?.trim() || (previous?.key === key && previous.img))) return;
+  const state = { key, busy: true };
+  portraits.set(p, state);
+  repaintPortrait(p);
+  try { state.img = await generateDrawing(spec); }
+  catch (error) { state.error = error.message; }
+  state.busy = false;
+  saveDraft();
+  repaintPortrait(p);
+  if (JSON.stringify(portraitSpec(p)) !== key) scheduleDrawing(p, () => requestPortrait(p, true));
+}
 function wirePortrait(card, p) {
-  const panel = card.querySelector('.portrait-controls');
-  if (!panel) return;
-  panel.querySelector('[data-pgen]').onclick = async () => {
-    const spec = portraitSpec(p), state = { key: JSON.stringify(spec), busy: true };
-    portraits.set(p, state);
-    refreshPortrait(card, p);
-    try { state.img = await generateDrawing(spec); } catch (error) { state.error = error.message; }
-    state.busy = false;
-    if (S.step === 3 && S.people.includes(p)) {
-      const current = $('#journey').querySelector(`.pcard[data-p="${S.people.indexOf(p)}"]`);
-      if (current) refreshPortrait(current, p);
-    }
-  };
+  const button = card.querySelector('.portrait-controls [data-pgen]');
+  if (button) button.onclick = () => requestPortrait(p);
 }
 function refreshPortrait(card, p) {
   const panel = card.querySelector('.portrait-controls');
@@ -1833,10 +1861,22 @@ function refreshPortrait(card, p) {
   wirePortrait(card, p);
 }
 const vignetteKeys = new WeakMap();
+const specialScenes = {
+  'premier sourire': ['cradle', 'sourire', 'a smiling infant looking up for the first time'],
+  'premier noël à la maison': ['house', 'noel', 'a baby celebrating a first Christmas beside a decorated tree'],
+  'fiançailles': ['chapel', 'fiancailles', 'a marriage proposal with an engagement ring'],
+  'notre rencontre': ['heart', 'rencontre', 'two people meeting for the first time at a cafe'],
+  'une rencontre': ['heart', 'rencontre', 'two people meeting for the first time']
+};
+function specialScene(e) {
+  const match = specialScenes[(e.title || '').trim().toLowerCase()];
+  return match && match[0] === e.icon ? match : null;
+}
 function currentVignette(e, s = S) {
   const personal = personalVignette(e, s);
-  if (personal || e.people?.length || Object.values(e.a || {}).some(Boolean) || e.els?.length) return personal;
-  return `assets/evenements/${drawOf(s)}/${vigKey(e.icon)}.webp`;
+  const scene = specialScene(e);
+  if (!scene && (e.people?.length || Object.values(e.a || {}).some(Boolean) || e.els?.length)) return personal;
+  return personal || `assets/evenements/${drawOf(s)}/${scene?.[1] || vigKey(e.icon)}.webp`;
 }
 function personalVignette(e, s = S) {
   const key = vignetteKeys.get(e);
@@ -1844,7 +1884,7 @@ function personalVignette(e, s = S) {
 }
 function aiHTML(e) {
   const img = personalVignette(e);
-  const busy = !!e.genBusy, tail = `<p class="hint">Dessiné à partir de votre brief, sans aucune photo. Comptez 10 à 20 secondes. ${GEN_MAX - genCount} essais restants sur cette visite.</p>`;
+  const busy = !!e.genBusy, tail = `<p class="hint">La scène se dessine après vos précisions, à partir des personnages et du décor choisis. Comptez 10 à 20 secondes. ${GEN_MAX - genCount} essais restants sur cette visite.</p>`;
   return `<div class="gen"><h4>Dessin de ce souvenir</h4>
     ${img ? `<div class="genimg"><img src="${esc(img)}" alt="Dessin généré pour ce souvenir"></div>` : e.img ? '<p class="hint">Le souvenir a changé. Vous pouvez générer son nouveau dessin.</p>' : ''}
     ${e.genErr ? `<p class="warn" role="alert">${esc(e.genErr)}</p>` : ''}
@@ -1916,7 +1956,7 @@ const err = (m) => { const e = $('#err'); if (e) e.textContent = m; };
 
 function wire() {
   const j = $('#journey');
-  j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) S.format = 'route'; S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
+  j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) { S.format = 'route'; S.draw = 'crayon'; } S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
   j.querySelectorAll('[data-tpl]').forEach((b) => (b.onclick = () => { S.tpl = b.dataset.tpl; S.theme = TPL[S.tpl].theme; renderJourney(); update({ intro: true }); }));
   const on = (sel, ev, fn) => { const el = j.querySelector(sel); if (el) el['on' + ev] = fn; };
   on('#names', 'input', (e) => { S.names = e.target.value; if (!S.titleEdited) $('#title').value = OCC[S.occ].title.replace('{n}', S.names.trim() || '…'); update(); });
@@ -1934,14 +1974,14 @@ function wire() {
   j.querySelectorAll('[data-sug]').forEach((b) => (b.onclick = () => { const [title, ic] = OCC[S.occ].sug[+b.dataset.sug]; S.events.push({ date: '', title, icon: ic, a: {} }); renderEvents(); wire(); update(); const l = j.querySelectorAll('.ev [data-k=date]'); l[l.length - 1].focus(); }));
   j.querySelectorAll('.evw').forEach((w) => {
     const row = w.querySelector('.ev'), e = S.events[+w.dataset.i];
-    row.querySelectorAll('[data-k]').forEach((f) => f.addEventListener('input', () => {
+    row.querySelectorAll('[data-k]').forEach((f) => { f.oninput = () => {
       e[f.dataset.k] = f.dataset.k === 'date' && f.value && +f.value.slice(0, 4) < 1900 ? '' : f.value; // année en cours de frappe (0002…) : on attend qu'elle soit complète
       if (f.dataset.k === 'icon') { renderEvents(); wire(); update(); return; } // les questions dépendent du dessin
       row.classList.toggle('bad', !!e.date && (e.date < S.start || e.date > S.end));
       update();
-    }));
+    }; });
     const dateField = row.querySelector('[data-k=date]');
-    dateField.addEventListener('blur', () => { // rangement chronologique une fois la date saisie (jamais pendant la frappe)
+    dateField.onblur = () => { // rangement chronologique une fois la date saisie (jamais pendant la frappe)
       const order = S.events.map((x) => x.id).join();
       sortEvents();
       if (S.events.map((x) => x.id).join() !== order) {
@@ -1949,17 +1989,33 @@ function wire() {
         const k = S.events.findIndex((x) => x.id === id), t = $('#evs').querySelector(`.evw[data-i="${k}"] [data-k=title]`);
         if (t && !t.value) t.focus();
       }
-    });
+    };
     row.querySelector('[data-del]').onclick = () => { S.events.splice(+w.dataset.i, 1); renderEvents(); wire(); update(); };
     w.querySelector('[data-more]').onclick = () => { e.open = !e.open; renderEvents(); wire(); };
+    function queueScene() {
+      scheduleDrawing(e, () => {
+        if (!S.events.includes(e) || S.step !== 5 || personalVignette(e)) return;
+        const button = j.querySelector(`.evw[data-i="${S.events.indexOf(e)}"] [data-gen]`);
+        if (button && e.genBusy) queueScene();
+        else if (button && !button.disabled) button.click();
+      });
+    }
+    w.oninput = ev => { if (ev.target.matches('[data-q],[data-x]')) { queueScene(); update(); } };
+    w.queueScene = queueScene;
     const gb = w.querySelector('[data-gen]');
     if (gb) gb.onclick = async () => {
-      e.genBusy = true; e.genErr = ''; renderEvents(); wire();
+      e.genBusy = true; e.genErr = ''; gb.disabled = true; gb.textContent = 'Dessin en cours…';
       const spec = vignetteSpec(e);
       try { e.img = await generateDrawing(spec); vignetteKeys.set(e, JSON.stringify(spec)); } catch (err) { e.genErr = err.message; }
       e.genBusy = false;
       if (!S.events.includes(e)) return;
-      if (S.step === 5) { renderEvents(); wire(); }
+      if (S.step === 5) {
+        const card = j.querySelector(`.evw[data-i="${S.events.indexOf(e)}"]`);
+        const panel = card?.querySelector('.gen');
+        if (panel) panel.outerHTML = aiHTML(e);
+        if (card) card.querySelector('.ei').innerHTML = thumb(e);
+        wire();
+      }
       update();
     };
     const ub = w.querySelector('[data-unimg]');
@@ -1975,13 +2031,13 @@ function wire() {
     w.querySelectorAll('button[data-q]').forEach((b) => (b.onclick = () => {
       const a = ansOf(e), id = b.dataset.q;
       a[id] = a[id] === b.dataset.v ? '' : b.dataset.v;
-      renderEvents(); wire(); update();
+      queueScene(); renderEvents(); wire(); update();
     }));
     // éléments du décor
     w.querySelectorAll('[data-addel]').forEach((b) => (b.onclick = () => { (e.els ||= []).push({ k: b.dataset.addel, a: {} }); renderEvents(); wire(); update(); }));
     w.querySelectorAll('[data-delel]').forEach((b) => (b.onclick = () => { e.els.splice(+b.dataset.delel, 1); renderEvents(); wire(); update(); }));
     w.querySelectorAll('input[data-x]').forEach((f) => (f.oninput = () => { e.els[+f.dataset.xi].a[f.dataset.x] = f.value; w.querySelector('[data-brief]').outerHTML = briefHTML(e); animateMeters(); }));
-    w.querySelectorAll('button[data-x]').forEach((b) => (b.onclick = () => { const a = e.els[+b.dataset.xi].a, id = b.dataset.x; a[id] = a[id] === b.dataset.v ? '' : b.dataset.v; renderEvents(); wire(); update(); }));
+    w.querySelectorAll('button[data-x]').forEach((b) => (b.onclick = () => { queueScene(); const a = e.els[+b.dataset.xi].a, id = b.dataset.x; a[id] = a[id] === b.dataset.v ? '' : b.dataset.v; renderEvents(); wire(); update(); }));
   });
   on('#addPerson', 'click', () => { S.people.forEach((p) => (p.open = false)); S.people.push(newPerson()); renderJourney(); });
   j.querySelectorAll('.pcard').forEach((card) => {
@@ -2003,6 +2059,7 @@ function wire() {
       });
       if (portraits.has(p)) refreshPortrait(card, p);
       refresh();
+      scheduleDrawing(p, () => requestPortrait(p, true));
     };
     card.querySelectorAll('input[data-pq]').forEach((f) => {
       f.oninput = () => { p.a[f.dataset.pq] = f.value; if (f.type !== 'date') refresh(); };
@@ -2046,6 +2103,7 @@ function wire() {
     const w = b.closest('.evw'), e = S.events[+w.dataset.i], sel = e.people || (e.people = []);
     const i = sel.indexOf(b.dataset.ep);
     if (i >= 0) sel.splice(i, 1); else if (sel.length < 3) sel.push(b.dataset.ep);
+    w.queueScene();
     renderEvents(); wire(); update();
   }));
   j.querySelectorAll('[data-dir]').forEach((b) => (b.onclick = () => { S.dir = b.dataset.dir; renderJourney(); update({ intro: true }); }));
@@ -2064,6 +2122,9 @@ function wire() {
   on('#resume', 'click', () => {
     const d = readDraft(); if (!d) return;
     S = { ...blank(), ...d.s }; S.people.forEach((p) => { p.photos = []; p.open = false; p.consent = false; });
+    if (!d.s.illustratedStyles && S.format === 'route') S.draw = 'crayon';
+    S.people.forEach(p => { if (p.portrait) { portraits.set(p, p.portrait); delete p.portrait; } });
+    S.events.forEach(e => { if (e.imageKey) { vignetteKeys.set(e, e.imageKey); delete e.imageKey; } });
     personSeq = Math.max(personSeq, ...S.people.map((p) => +String(p.id).replace(/\D/g, '') || 0));
     evSeq = Math.max(evSeq, ...S.events.map((e) => +String(e.id || '').replace(/\D/g, '') || 0));
     lastStep = 0; renderJourney(); update({ intro: true });
