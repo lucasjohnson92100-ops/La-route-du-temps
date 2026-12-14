@@ -338,6 +338,65 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   #pv .stats{display:none}
   .nav{position:static}
 }
+
+@media(max-width:800px){
+  .hero{padding:14px 16px;gap:12px}
+  .hero p{margin:8px 0;font-size:.95rem;line-height:1.4}
+  .hero .art{width:100%;max-width:180px;padding:5px}
+  .hero .art svg{max-height:28svh}
+  .hero .trust,.roadline,.app .side,.panel .err:empty,.panel .nav:not(:has(button:not([hidden]))){display:none}
+  .discover{margin:0 12px 12px}
+  .discover>summary,.fold>summary{cursor:pointer;color:var(--acc);padding:11px 0;font-weight:600;line-height:1.35}
+  .discover>summary{text-align:center}
+  .discover .sketch,.discover .how,.discover .tplshow{margin-bottom:12px;padding:8px}
+  .panel{padding-block:10px}
+  .panel .stepper{margin:6px 0}
+  .panel .step{margin:4px 0 8px}
+  .panel h2{font-size:1.35rem;margin:6px 0 10px}
+  .panel .lead,.panel .hint{font-size:.875rem;line-height:1.35;margin:5px 0}
+  .panel .nav{margin-block:10px -10px;padding-block:6px calc(6px + env(safe-area-inset-bottom))}
+  .panel .occs{gap:6px}
+  .panel .occ{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;min-height:54px}
+  .panel .occ svg{width:28px;height:28px;margin:0}
+  .panel .fold{border-top:1px solid var(--line);margin:4px 0}
+  .panel .fold>summary{font-size:.92rem}
+  .panel .draws .tpl{flex-direction:row;align-items:center;text-align:left;gap:6px;padding:4px}
+  .panel .draws{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .panel .draws .tv{width:38px;flex:none;height:38px}
+  .panel .draws b{font-size:.78rem}
+  .panel .pform{gap:0;margin:0}
+  .panel .pform .pbig{display:block;text-align:left}
+  .panel .pbig svg,.panel .pbig .hint,.panel textarea+.hint{display:none}
+  .panel .phead{gap:6px}
+  .panel .pcard{padding:8px;margin:6px 0}
+  .panel .q label{margin:5px 0 3px}
+  .panel .pform textarea{height:74px}
+  .panel .fmt{gap:6px}
+  .panel .fmt label{min-width:min(100%,130px);padding:7px;line-height:1.3;font-size:.88rem}
+  .panel .recap{margin-top:8px;padding:10px}
+  .panel .recap li{gap:6px;font-size:.85rem}
+  .panel .recap h3{margin:0}
+  .panel .evw{padding:6px 0}
+  .panel .detail{padding:6px}
+  .panel:has(#ideas)>.hint,.panel:has(.pcard)>h2+.hint{display:none}
+  .panel .detail>.hint:first-child{display:none}
+  .panel .pform .pbig .link{min-height:38px}
+  .panel .evw .more{margin:0}
+  .panel .evw .ei svg{max-width:100%}
+  .panel .ev{grid-template-columns:36px minmax(0,1fr) 40px;gap:4px}
+  .panel .ev .ei{grid-row:1/3;width:36px}
+  .panel .ev [data-k=date]{grid-column:2;grid-row:1}
+  .panel .ev .x{grid-column:3;grid-row:1}
+  .panel .ev [data-k=title]{grid-column:2/4;grid-row:2}
+  .panel .ev [data-k=icon]{grid-column:2/4;grid-row:3}
+  .panel .evw:has([data-more][aria-expanded=false]) select[data-k=icon]{display:none}
+  .panel .count{margin:4px 0}
+  .panel .chips{gap:5px}
+  .panel .chip{padding:5px 9px}
+  .panel .tpls:not(.draws) .tv svg{max-height:94px}
+  .panel .tpls:not(.draws){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .panel .tpls:not(.draws) .tpl{align-items:center}
+}
 </style>
 </head>
 <body>
@@ -346,7 +405,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 <section class="hero">
   <div>
     <h1><span class="hl">Toute une histoire,</span> <em class="ul">une seule route<svg class="ulsvg" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 9C60 2 120 12 180 6S270 4 298 8"/></svg></em>.</h1>
-    <p>Choisissez deux dates : celle du début et celle de la fin. Racontez les moments qui comptent entre les deux. Nous les dessinons le long d'un chemin, sur une affiche à encadrer.</p>
+    <p>Choisissez deux dates et racontez vos souvenirs pour créer votre affiche illustrée.</p>
     <p class="ctas"><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a><button class="link" id="sampleIA" type="button">Voir un exemple dessiné par IA</button></p>
     <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
   </div>
@@ -1681,12 +1740,19 @@ function visChip(p, q, o, v) {
   const svg = `<svg viewBox="${box}" aria-hidden="true">${personBody({ ...p, a: { ...p.a, [q.id]: o } }, cat, 'v' + figId++ + '-', '#5a432b', '#f4e8c8')}</svg>`;
   return `<button type="button" class="vchip" data-pq="${q.id}" data-v="${esc(o)}" aria-pressed="${v === o}"><span>${svg}</span>${o}</button>`;
 }
+const compactScreen = matchMedia('(max-width:800px)');
+const expandedSections = new WeakMap();
+function fold(owner, id, label, content) {
+  if (!compactScreen.matches) return content;
+  const open = expandedSections.get(owner)?.has(id);
+  return `<details class="fold" data-fold="${id}" ${open ? 'open' : ''}><summary>${esc(label)}</summary>${content}</details>`;
+}
 function avatarForm(p) {
   const tab = PSECS.includes(p.tab) ? p.tab : PSECS[0], cat = catAt(p, todayStr()) || 'adulte', r = { ...pa(p), hairstyle: hairstyleOf(p, cat) };
   const val = (q) => (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? personTrait(p, q.id) || '' : r[q.id]);
   const next = PSECS[PSECS.indexOf(tab) + 1];
   return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
-    + PQ.filter((q) => q.sec === tab && !(q.id === 'beard' && sexOf(p) === 'f')).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
+    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id === 'beard' && sexOf(p) === 'f')).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
     + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
 }
 // tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
@@ -1706,10 +1772,10 @@ function peopleStepHTML() {
     const cat = catAt(p, todayStr()), name = p.a.name || 'Nouvelle personne';
     const head = `<div class="phead"><span class="pfig">${personThumb(p)}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
       <button type="button" class="link" data-popen>${p.open ? 'Réduire' : 'Modifier'}</button><button type="button" class="x" data-pdel aria-label="Supprimer ${esc(name)}">×</button></div>`;
-    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L’aperçu suit la saisie. Le portrait détaillé se dessine après une pause.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div><div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${avatarForm(p)}</div></div>` : '';
+    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L’aperçu suit la saisie. Le portrait détaillé se dessine après une pause.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${compactScreen.matches ? `<div class="q"><label for="prenom-${i}">Prénom</label><input id="prenom-${i}" data-pq="name" maxlength="40" value="${esc(p.a.name || '')}"></div>` : ''}<div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${fold(p, 'traits', 'Âge, visage et vêtements', avatarForm(p))}</div></div>` : '';
     return `<div class="pcard" data-p="${i}">${head}${form}</div>`;
   }).join('');
-  return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Décrivez chaque personne une seule fois : vous pourrez ensuite l'ajouter à vos souvenirs, dessinée à l'âge qu'elle avait ce jour-là. Étape facultative.</p>${cards}
+  return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Ajoutez les personnes de vos souvenirs si vous le souhaitez.</p>${cards}
     <button type="button" class="btn ghost" id="addPerson" ${S.people.length >= 6 ? 'disabled' : ''}>+ Ajouter une personne</button><p class="count">${S.people.length} / 6 personnes.</p>`;
 }
 
@@ -1776,7 +1842,7 @@ function renderJourney() {
   } else if (S.step === 2) {
     h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Vos souvenirs viendront se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
   } else if (S.step === 3) {
-    h += `<h3>Style des illustrations</h3>${stylePicker()}` + peopleStepHTML();
+    h += fold(S, 'dessin', 'Style · ' + DRAW[drawOf(S)].label, stylePicker()) + peopleStepHTML();
   } else if (S.step === 4) {
     h += `<h2>Quelle taille d'affiche ?</h2><p class="hint">Plus l'affiche est grande, plus elle peut raconter de moments sans devenir illisible.</p>
       <div class="fmt">${Object.entries(FORMATS).filter(([, f]) => !f.toise).map(([k, f]) => `<label><input type="radio" name="fmt" value="${k}" ${S.format === k ? 'checked' : ''}><span><b>${f.label}</b><br><small>jusqu'à ${maxEvents({ format: k })} souvenirs · ${f.price} €</small></span></label>`).join('')}</div>
@@ -1790,12 +1856,13 @@ function renderJourney() {
     }
     if (S.events.length > maxEvents(S)) h += `<p class="err">Vous avez déjà ${S.events.length} souvenirs : ce format n'en accueille que ${maxEvents(S)}.</p>`;
   } else if (S.step === 5) {
-    h += `<h2>Les moments qui comptent</h2><p class="lead">Commencez par 3 ou 4 souvenirs, vous pourrez en ajouter. Chacun devient un petit dessin le long de la route.</p><p class="hint">Touchez une idée pour l'ajouter, ou écrivez la vôtre.</p>
-      <div class="chips" id="sugs">${oc.sug.map(([t, ic], i) => `<button type="button" class="chip" data-sug="${i}">${esc(t)}</button>`).join('')}</div><div id="evs"></div>
+    h += `<h2>Les moments qui comptent</h2><p class="lead">Ajoutez un souvenir et sa date pour le voir sur la route.</p><p class="hint">Touchez une idée pour l'ajouter, ou écrivez la vôtre.</p>
+      ${compactScreen.matches ? '<details class="fold" id="ideas" open><summary>Idées de souvenirs</summary>' : ''}
+      <div class="chips" id="sugs">${oc.sug.map(([t, ic], i) => `<button type="button" class="chip" data-sug="${i}">${esc(t)}</button>`).join('')}</div>${compactScreen.matches ? '</details>' : ''}<div id="evs"></div>
       <p class="count" id="count"></p><button type="button" class="btn ghost" id="addEv">+ Ajouter un souvenir</button>`;
   } else {
     const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), RT = !!FORMATS[S.format].route, n = shownEvents(S).length, np = S.people.length;
-    const sec = (num, t, body) => `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
+    const sec = (num, t, body) => compactScreen.matches ? fold(S, 'style-' + num, t, body) : `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
     h += `<h2>Le style de votre affiche</h2><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
       + sec(1, 'Style de dessin', stylePicker())
       + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
@@ -1804,7 +1871,7 @@ function renderJourney() {
         <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Ajouter un cadre (+ ${FRAME_PRICE} €)</span></label>`)
       + `<div class="recap"><h3>Votre commande</h3><ul>
           <li>Affiche<b>${esc(S.title || OCC[S.occ].title.replace('{n}', S.names.trim() || '…'))}</b></li><li>Format<b>${FORMATS[S.format].label}${S.frame ? ' avec cadre' : ''}</b></li>
-          <li>Contenu<b>${n} souvenir${n > 1 ? 's' : ''} · ${np} personnage${np > 1 ? 's' : ''}</b></li><li>Style<b>${RT ? TPL[tplOf(S)].label + ' · crayon' : DRAW[dk].label}${FORMATS[S.format].toise || RT ? '' : ' · route ' + (S.dir === 'down' ? 'qui descend' : 'qui monte')}</b></li></ul>
+          <li>Contenu<b>${n} souvenir${n > 1 ? 's' : ''} · ${np} personnage${np > 1 ? 's' : ''}</b></li><li>Style<b>${RT ? TPL[tplOf(S)].label + ' · ' + DRAW[dk].label : DRAW[dk].label}${FORMATS[S.format].toise || RT ? '' : ' · route ' + (S.dir === 'down' ? 'qui descend' : 'qui monte')}</b></li></ul>
         <div class="total"><span>Total</span><span>${price} €</span></div>
         <p class="ok">✓ Rien n'est payé maintenant : nous vous écrivons sous 24 h pour confirmer.</p></div>`;
     if (PRO && n) h += `<details class="brief tableau"><summary>Prompt du tableau complet, avec vos personnages (génération par IA)</summary><pre>${esc(tableauSpec(S).prompt)}</pre><button type="button" class="btn ghost small" id="dlSpec">Télécharger le prompt et les textes (JSON)</button></details>`;
@@ -1974,8 +2041,8 @@ function detailHTML(e) {
     ? `<div class="q"><label>Qui apparaît dans ce souvenir ?</label><div class="chips">${S.people.map((p) => `<button type="button" class="chip" data-ep="${p.id}" aria-pressed="${sel.includes(p.id)}">${esc(p.a.name || 'Sans nom')}</button>`).join('')}</div>
       <p class="hint">Trois personnages au maximum par souvenir. Ils sont dessinés à l'âge qu'ils avaient ce jour-là.</p></div>`
     : '<p class="hint">Ajoutez des personnages à l\'étape précédente pour les faire apparaître dans vos souvenirs.</p>';
-  return `<p class="hint">Plus vous précisez, plus le dessin vous ressemblera. Tout est facultatif.</p>${who}${allQ(k).map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, a[q.id] || '', 'q')}</div>`).join('')}
-    ${elemsHTML(e)}${aiHTML(e)}${briefHTML(e)}`;
+  return `<p class="hint">Précisions facultatives.</p>${who}${fold(e, 'scene', 'Préciser la scène', allQ(k).map((q) => `<div class="q"><label>${q.label}</label>${fieldHTML(q, a[q.id] || '', 'q')}</div>`) .join(''))}
+    ${fold(e, 'decor', 'Personnaliser le décor', elemsHTML(e))}${aiHTML(e)}${fold(e, 'brief', 'Résumé du dessin', briefHTML(e))}`;
 }
 // Éléments du décor : cartes de questions déjà ajoutées, puis boutons pour en ajouter (suggestions pour ce souvenir d'abord).
 function elemsHTML(e) {
@@ -1996,11 +2063,16 @@ function renderEvents() {
   $('#evs').innerHTML = S.events.map((e, i) => `<div class="evw" data-i="${i}"><div class="ev ${e.date && (e.date < S.start || e.date > S.end) ? 'bad' : ''}" data-i="${i}"><span class="ei">${thumb(e)}</span>
     <input type="date" data-k="date" min="${S.start}" max="${S.end}" value="${e.date}" aria-label="Date"><input data-k="title" value="${esc(e.title)}" maxlength="40" placeholder="Titre" aria-label="Titre">
     <select data-k="icon" aria-label="Dessin">${opts(e.icon)}</select><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
-    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer les détails' : 'Ajouter des détails'} · ${detailsLabel(e)}</button>
+    <button type="button" class="link more" data-more aria-expanded="${!!e.open}">${e.open ? 'Masquer les détails' : 'Dessin et détails'} · ${detailsLabel(e)}</button>
     ${e.open ? `<div class="detail">${detailHTML(e)}</div>` : ''}</div>`).join('');
   const full = S.events.length >= maxEvents(S);
   const done = S.events.reduce((t, e) => t + answeredCount(e), 0), tot = S.events.reduce((t, e) => t + totalQ(e), 0);
   $('#count').textContent = `${S.events.length} souvenir${S.events.length > 1 ? 's' : ''} sur ${maxEvents(S)} possibles (format ${FORMATS[S.format].label}). Plus vous ajoutez de détails (${done} sur ${tot}), plus l'affiche vous ressemble.`;
+  const ideas = $('#ideas');
+  if (ideas) {
+    ideas.open = !S.events.length;
+    $('#count').textContent = `${S.events.length} / ${maxEvents(S)} souvenirs`;
+  }
   $('#addEv').disabled = full;
   document.querySelectorAll('#sugs .chip').forEach((c) => (c.disabled = full));
 }
@@ -2041,6 +2113,34 @@ function openPreview() {
 function syncPreviewBtn() { /* le bouton est dans la barre du bas, recréée à chaque étape */ }
 const err = (m) => { const e = $('#err'); if (e) e.textContent = m; };
 
+function syncCompactLayout() {
+  const gallery = $('.sketch');
+  const wrapper = $('.discover');
+  if (compactScreen.matches && !wrapper) {
+    const details = document.createElement('details');
+    details.className = 'discover';
+    details.innerHTML = '<summary>Découvrir les modèles et les étapes</summary>';
+    gallery.before(details);
+    details.append(gallery, $('.how'), $('.tplshow'));
+  } else if (!compactScreen.matches && wrapper) {
+    wrapper.replaceWith(gallery, $('.how'), $('.tplshow'));
+  }
+}
+$('#journey').addEventListener('toggle', event => {
+  const section = event.target;
+  if (!section.matches('[data-fold]') || !section.isConnected) return;
+  const person = section.closest('.pcard'), memory = section.closest('.evw');
+  const owner = person ? S.people[person.dataset.p] : memory ? S.events[memory.dataset.i] : S;
+  if (!expandedSections.has(owner)) expandedSections.set(owner, new Set());
+  const ids = expandedSections.get(owner);
+  if (section.open) ids.add(section.dataset.fold);
+  else ids.delete(section.dataset.fold);
+}, true);
+compactScreen.addEventListener('change', () => {
+  syncCompactLayout();
+  renderJourney();
+});
+syncCompactLayout();
 function wire() {
   const j = $('#journey');
   j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) { S.format = 'route'; S.draw = 'crayon'; } S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
@@ -2078,7 +2178,10 @@ function wire() {
       }
     };
     row.querySelector('[data-del]').onclick = () => { S.events.splice(+w.dataset.i, 1); renderEvents(); wire(); update(); };
-    w.querySelector('[data-more]').onclick = () => { e.open = !e.open; renderEvents(); wire(); };
+    w.querySelector('[data-more]').onclick = () => { const opening = !e.open;
+      if (compactScreen.matches) S.events.forEach(item => item.open = false);
+      e.open = opening;
+      renderEvents(); wire(); };
     function queueScene() {
       scheduleDrawing(e, () => {
         if (!S.events.includes(e) || S.step !== 5 || personalVignette(e)) return;
@@ -2130,7 +2233,10 @@ function wire() {
   j.querySelectorAll('.pcard').forEach((card) => {
     const p = S.people[+card.dataset.p];
     const refresh = () => { card.querySelector('.pfig').innerHTML = personThumb(p); const big = card.querySelector('.pbig svg'); if (big) big.outerHTML = personThumb(p); card.querySelector('.pname').innerHTML = `<b>${esc(p.a.name || 'Nouvelle personne')}</b><br><small>${catAt(p, todayStr()) ? CATS[catAt(p, todayStr())] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small>`; update(); };
-    card.querySelector('[data-popen]').onclick = () => { p.open = !p.open; renderJourney(); };
+    card.querySelector('[data-popen]').onclick = () => { const opening = !p.open;
+      if (compactScreen.matches) S.people.forEach(item => item.open = false);
+      p.open = opening;
+      renderJourney(); };
     card.querySelectorAll('[data-ptab]').forEach((b) => (b.onclick = () => { p.tab = b.dataset.ptab; renderJourney(); }));
     const rnd = card.querySelector('[data-prand]'); if (rnd) rnd.onclick = () => { randomLook(p); renderJourney(); update(); };
     card.querySelector('[data-pdel]').onclick = () => { S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
