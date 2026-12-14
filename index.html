@@ -397,6 +397,65 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   .panel .tpls:not(.draws){grid-template-columns:repeat(3,minmax(0,1fr))}
   .panel .tpls:not(.draws) .tpl{align-items:center}
 }
+
+@media(max-width:800px), (max-height:500px) and (max-width:1000px){
+  html,body{height:100%;overflow:hidden;scroll-behavior:auto;scroll-padding:0}
+  body{height:var(--screen-height,100dvh);display:flex;flex-direction:column}
+  body>footer,body>.roadline,body>.app,body>.discover:not([open])>:not(summary),body.editing>.hero,body.editing>.discover,body.editing>.top,body.browsing>.hero{display:none}
+  body>.top{flex:none;padding:6px 12px}
+  body>.hero{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 14px}
+  .hero>div:first-child{flex:none}
+  .hero .art{flex:1;min-height:0;max-height:40dvh;display:flex;justify-content:center;align-items:center}
+  .hero .art svg{height:100%;max-height:100%;max-width:100%}
+  .hero .ctas{gap:6px;margin-bottom:0}
+  body>.discover{flex:none;margin:0 12px;padding-bottom:env(safe-area-inset-bottom)}
+  body.browsing>.discover{display:flex;flex-direction:column;flex:1;min-height:0}
+  .discover[open]>summary{flex:none}
+  .discover .tgrid{display:block;overflow:visible}
+  .discover .tcard{width:100%;margin-bottom:10px}
+  .discover .tcard .tv svg{height:26dvh}
+  .discover .reveal{opacity:1;transform:none}
+  body.editing>.app{display:flex;flex:1;min-height:0;width:100%;padding:0;align-items:stretch}
+  .app>.side{display:none}
+  #journey .pvbtn:not([hidden]){display:inline-flex}
+  #journey>.nav .btn{min-height:42px}
+  #journey .screen-content .occ{min-height:44px}
+  #journey .screen-content .pbig .link{min-height:40px}
+  #journey .screen-content .pbig .hint{display:none}
+  #journey .screen-content .pform .pbig{grid-template-columns:1fr}
+  #journey .screen-content .pform .pbig svg{display:none}
+  #journey{display:flex;flex-direction:column;width:100%;padding:8px 14px 0;border:0;border-radius:0}
+  #journey>.prog,#journey>.stepper,#journey>.step,#journey>.nav,#journey>.err{flex:none}
+  #journey>.step{margin:4px 0}
+  #journey>.stepper{margin:3px 0}
+  #journey>.nav{margin:0 -14px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));position:static}
+  #journey>.err{margin:0}
+  #journey .screen-body{flex:1;min-height:0;overflow:hidden;padding:0 3px}
+  .screen-content{display:flow-root;padding-bottom:4px}
+  .screen-content>h2{margin-block:5px}
+  .screen-content>.lead{font-size:.9rem}
+  .screen-content .pcard .pbig{display:block}
+  .screen-content .pcard .pbig svg{display:none}
+  .screen-content .pform{grid-template-columns:minmax(0,1fr)}
+  .screen-content .genimg img,.screen-content .portrait-controls img{max-height:32dvh;object-fit:contain}
+  .page-controls{display:flex;flex:none;gap:6px;align-items:center;justify-content:space-between;padding:3px 0}
+  .page-controls button,#homeScreen{min-height:40px;padding:4px 10px;font-size:.88rem;margin:0}
+  .page-controls span{font-size:.85rem;color:var(--muted)}
+  #homeScreen{float:right;min-height:28px;padding:0 5px}
+  .discover .screen-body{flex:1;min-height:0;overflow:hidden}
+  .discover[open]::details-content{display:flex;flex-direction:column;min-height:0;flex:1}
+  #journey .screen-content .fold summary{min-height:42px}
+  #journey .screen-content .evw{padding-block:3px}
+  #journey .screen-content .detail>.hint:first-child{display:none}
+}
+@media(max-height:600px) and (max-width:1000px){
+  body>.hero .art,.hero>div>p:not(.ctas),#journey>.stepper,.hero .trust{display:none}
+  body .hero h1{font-size:1.55rem}
+  body>.top{padding-block:2px}
+  #journey>.step{margin:0}
+  #journey .screen-content>h2{font-size:1.15rem}
+  #journey .screen-content>.lead{display:none}
+}
 </style>
 </head>
 <body>
@@ -461,6 +520,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 
 <footer><svg class="fdoodle" viewBox="0 0 200 24" aria-hidden="true"><path pathLength="1" d="M2 14C30 2 50 24 80 12S130 2 160 14 190 16 198 10"/></svg><p>La route du temps · maquette non contractuelle, prix indicatifs</p><p><a href="precommande.html">Précommande</a> · <a href="#creer">Créer mon affiche</a></p></footer>
 
+<script src="pages.js"></script>
 <script>
 'use strict';
 const $ = (s) => document.querySelector(s);
@@ -1740,7 +1800,7 @@ function visChip(p, q, o, v) {
   const svg = `<svg viewBox="${box}" aria-hidden="true">${personBody({ ...p, a: { ...p.a, [q.id]: o } }, cat, 'v' + figId++ + '-', '#5a432b', '#f4e8c8')}</svg>`;
   return `<button type="button" class="vchip" data-pq="${q.id}" data-v="${esc(o)}" aria-pressed="${v === o}"><span>${svg}</span>${o}</button>`;
 }
-const compactScreen = matchMedia('(max-width:800px)');
+
 const expandedSections = new WeakMap();
 function fold(owner, id, label, content) {
   if (!compactScreen.matches) return content;
@@ -1878,7 +1938,20 @@ function renderJourney() {
   }
   h += `<p class="err" id="err" role="alert"></p><div class="nav"><button type="button" class="btn ghost" id="prev" ${S.step === 0 ? 'hidden' : ''}>Retour</button>${S.step === 0 ? '<span></span>' : ''}<button type="button" class="btn ghost pvbtn" id="pvbtn" ${S.occ && S.step > 0 ? '' : 'hidden'}>Aperçu</button><button type="button" class="btn" id="next" ${S.step === 0 ? 'hidden' : ''}>${S.step === STEPS - 1 ? `Commander · ${FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0)} €` : S.step === 3 && !S.people.length ? 'Passer cette étape' : 'Continuer'} <span class="arr">→</span></button></div>`;
   const jn = $('#journey');
+  jn.querySelector('.screen-body')?.disconnect();
   jn.innerHTML = h;
+  if (compactScreen.matches) {
+    if (lastStep !== S.step) screenPage = 0;
+    const home = document.createElement('button');
+    home.type = 'button';
+    home.id = 'homeScreen';
+    home.className = 'link';
+    home.textContent = 'Accueil';
+    home.onclick = () => showCreator(false);
+    jn.querySelector('.step').prepend(home);
+    const nodes = [...jn.children].filter(n => !n.matches('.prog,.stepper,.step,.nav,#err'));
+    createPages(nodes);
+  }
   if (S.step === 5) { renderEvents(); }
   wire();
   if (S.step !== lastStep) { const hd = jn.querySelector('h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } } // lecteurs d'écran : on annonce la nouvelle étape
@@ -1886,7 +1959,7 @@ function renderJourney() {
   if (S.step !== lastStep) {
     [...jn.children].forEach((c, i) => c.style.setProperty('--k', i));
     jn.classList.remove('go-next', 'go-prev'); void jn.offsetWidth; jn.classList.add(S.step > lastStep ? 'go-next' : 'go-prev');
-    if (jn.getBoundingClientRect().top < 0 || matchMedia('(max-width:800px)').matches) jn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!compactScreen.matches && jn.getBoundingClientRect().top < 0) jn.scrollIntoView({ behavior: 'smooth', block: 'start' });
     lastStep = S.step;
   }
 }
@@ -2113,6 +2186,23 @@ function openPreview() {
 function syncPreviewBtn() { /* le bouton est dans la barre du bas, recréée à chaque étape */ }
 const err = (m) => { const e = $('#err'); if (e) e.textContent = m; };
 
+
+function showCreator(active = true) {
+  document.body.classList.toggle('editing', active && compactScreen.matches);
+  if (active && compactScreen.matches) {
+    $('.discover').open = false;
+    document.body.classList.remove('browsing');
+  }
+  screenPage = 0;
+  queueLayout();
+}
+document.addEventListener('click', event => {
+  if (compactScreen.matches && event.target.closest('a[href="#creer"]')) {
+    event.preventDefault();
+    showCreator();
+  }
+});
+
 function syncCompactLayout() {
   const gallery = $('.sketch');
   const wrapper = $('.discover');
@@ -2121,8 +2211,17 @@ function syncCompactLayout() {
     details.className = 'discover';
     details.innerHTML = '<summary>Découvrir les modèles et les étapes</summary>';
     gallery.before(details);
-    details.append(gallery, $('.how'), $('.tplshow'));
+    const sections = [gallery, $('.how'), $('.tplshow')];
+    details.append(...sections);
+    createPages(sections);
+    details.ontoggle = () => {
+      document.body.classList.toggle('browsing', details.open);
+      screenPage = 0;
+      queueLayout();
+    };
   } else if (!compactScreen.matches && wrapper) {
+    wrapper.querySelector('.screen-body').disconnect();
+    document.body.classList.remove('editing','browsing');
     wrapper.replaceWith(gallery, $('.how'), $('.tplshow'));
   }
 }
@@ -2138,9 +2237,11 @@ $('#journey').addEventListener('toggle', event => {
 }, true);
 compactScreen.addEventListener('change', () => {
   syncCompactLayout();
+  if (S.occ) showCreator();
   renderJourney();
 });
 syncCompactLayout();
+if (location.hash === '#creer') showCreator();
 function wire() {
   const j = $('#journey');
   j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) { S.format = 'route'; S.draw = 'crayon'; } S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
@@ -2420,12 +2521,12 @@ $('#tgrid').onclick = (ev) => {
   const k = b.dataset.start;
   S = { ...blank(), occ: k, tpl: k, theme: TPL[k].theme, step: 1, format: 'route' };
   lastStep = 0; renderJourney(); update({ intro: true });
-  $('#creer').scrollIntoView({ behavior: 'smooth' });
+  if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' });
 };
 $('#pvclose').onclick = () => $('#pv').close();
 $('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
-$('#sampleIA').onclick = () => { S = SAMPLE_IA(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
-if ($('#sample')) $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); $('#creer').scrollIntoView({ behavior: 'smooth' }); };
+$('#sampleIA').onclick = () => { S = SAMPLE_IA(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
+if ($('#sample')) $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 const heroPlay = () => { $('#heroArt').innerHTML = routePoster(SAMPLE_IA(), { classic: true, intro: true, anim: true }); };
 $('#heroArt').onclick = heroPlay;
 $('#heroArt').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); heroPlay(); } };
@@ -2439,7 +2540,7 @@ document.documentElement.classList.add('js');
     items.forEach((el) => io.observe(el));
   } else items.forEach((el) => el.classList.add('in'));
 }
-$('#replay').onclick = () => { scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(heroPlay, 450); };
+$('#replay').onclick = () => { if (compactScreen.matches) $('.discover').open = false; scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(heroPlay, 450); };
 const DEMO = SAMPLE_IA();
 renderJourney();
 update({ intro: true });
