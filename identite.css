@@ -81,3 +81,31 @@ body .hero .rtart img{animation:none}
   body .hero #heroArt>svg{width:min(43%,225px)}
   body .hero>div:first-child{background:linear-gradient(100deg,#ffffffda,#ffffff70);padding:30px;border-radius:22px}
 }
+
+.look-strip{display:grid;grid-template-columns:1fr .85fr 1fr;gap:6px;align-items:center;background:linear-gradient(115deg,#e1f3ef,#f8fbf8);border:1px solid #d6eae6;border-radius:16px;margin:4px 0 8px;padding:5px 8px;flex:none}
+.look-view{height:clamp(94px,18dvh,162px);display:grid;place-items:center;min-width:0;background:none;border:0;padding:0;cursor:zoom-in}
+.look-view svg{display:block;width:100%;height:100%;min-height:0;max-height:clamp(94px,18dvh,162px)}
+.look-actions{font-size:.77rem;line-height:1.35;color:var(--muted);text-align:center}
+.look-actions .link{font-size:.86rem;font-weight:600;min-height:42px}
+.look-actions span{display:block}
+#lookDialog{padding:16px;width:min(94vw,480px);max-height:96dvh;border-radius:20px;text-align:center}
+#lookDialog h2{overflow-wrap:anywhere;margin:0 0 8px}
+#lookImage{height:min(54dvh,460px);background:linear-gradient(#edf8f7,#fffdf7);border-radius:14px}
+#lookImage svg{width:100%;height:100%;display:block}
+#lookDialog .chips{justify-content:center;gap:6px;margin:10px 0}
+#lookDialog .chip{min-height:40px;padding:6px 10px}
+#lookDialog .chip[aria-pressed=true]{background:var(--acc);color:white}
+.pcard .vchip span svg{background:#fff;width:100%;height:66px}
+.pcard .vchip span{width:100%;min-width:0}
+.pcard .vchip{font-size:.78rem}
+.pcard .pfig{overflow:hidden;border-radius:50%;background:#dfefeb}
+.pcard .pbig>svg{display:none}
+.pcard .pbig{position:static}
+.pcard .pform{grid-template-columns:minmax(0,1fr)}
+.pcard .pbig .hint{display:none}
+.pcard .pbig .link{font-size:.85rem}
+#journey:has(.look-strip) .pcard:has(.pform) .pfig{display:none}
+#journey:has(.look-strip) .screen-content>h2,#journey:has(.look-strip) .screen-content>h2+.hint{display:none}
+@media(min-width:801px) and (min-height:501px){.look-strip{position:sticky;top:76px;z-index:4}}
+@media(max-height:520px){.look-view,.look-view svg{height:64px;max-height:64px}.look-strip{margin:0;padding:2px}.look-actions span{display:none}#lookImage{height:42dvh}}
+@media(max-height:340px){.look-strip{display:none}}

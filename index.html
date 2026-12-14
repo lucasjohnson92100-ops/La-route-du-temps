@@ -508,6 +508,9 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   </aside>
 </main>
 
+<dialog id="lookDialog" aria-labelledby="lookTitle"><h2 id="lookTitle"></h2><div id="lookImage"></div>
+<div class="chips"><button type="button" class="chip" data-mode="head">Visage</button><button type="button" class="chip" data-mode="body">Silhouette</button><button type="button" class="chip" data-mode="style" id="lookStyle"></button></div>
+<form method="dialog"><button class="btn">Fermer</button></form></dialog>
 <dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvzoom" aria-pressed="false">Agrandir</button><button type="button" class="btn" id="pvclose">Continuer</button></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="orderForm">
@@ -880,8 +883,8 @@ const plausible = (v) => /^\d{4}-\d\d-\d\d$/.test(v || '') && +v.slice(0, 4) >= 
 const HAIR_WORD = 'noirs?|bruns?|brunes?|chatains?|blonds?|blondes?|roux|rousse?s?|gris(?:es)?|blancs?|blanches?';
 const CLOTH_WORD = 'bleu(?:e)?|vert(?:e)?|gris(?:e)?|noir(?:e)?|blanc(?:he)?|rouge|rose|jaune|violet(?:te)?|marron|brun(?:e)?|creme|orange';
 const baseColor = (word) => ({ blanche: 'blanc', rousse: 'roux', verte: 'vert', violette: 'violet', grise: 'gris', brune: 'brun', blonde: 'blond', bleue: 'bleu', noire: 'noir' }[word] || word);
-const TOP_WORDS = { pull: 'Pull', veste: 'Veste', chemise: 'Chemise', 't-shirt': 'T-shirt', tshirt: 'T-shirt', manteau: 'Manteau', polo: 'Polo', gilet: 'Gilet', doudoune: 'Doudoune', sweat: 'Sweat à capuche' };
-const BOTTOM_WORDS = { jean: 'Jean', pantalon: 'Pantalon', jupe: 'Jupe', robe: 'Robe', salopette: 'Salopette', short: 'Short' };
+const TOP_WORDS = { 'col roule': 'Col roulé', mariniere: 'Marinière', debardeur: 'Débardeur', costume: 'Costume', 'sweat a capuche': 'Sweat à capuche', pull: 'Pull', veste: 'Veste', chemise: 'Chemise', 't-shirt': 'T-shirt', tshirt: 'T-shirt', manteau: 'Manteau', polo: 'Polo', gilet: 'Gilet', doudoune: 'Doudoune', sweat: 'Sweat à capuche' };
+const BOTTOM_WORDS = { 'robe longue': 'Robe longue', 'jupe longue': 'Jupe longue', jogging: 'Jogging', jean: 'Jean', pantalon: 'Pantalon', jupe: 'Jupe', robe: 'Robe', salopette: 'Salopette', short: 'Short' };
 const DESCRIPTION_TRAITS = {
   cat: [[/\b(?:bebe|nourrisson|nouveau-ne)\b/, 'Bébé'], [/\b(?:enfant|fillette|petit garcon|petite fille)\b/, 'Enfant'], [/\b(?:ado|adolescent(?:e)?)\b/, 'Adolescent'], [/\b(?:senior|agee?|grand-mere|grand-pere)\b/, 'Senior'], [/\b(?:adulte|femme|homme)\b/, 'Adulte']],
   sex: [[/\b(?:femme|fille|fillette|adolescente|grand-mere)\b/, 'Féminin'], [/\b(?:homme|garcon|adolescent|grand-pere)\b/, 'Masculin']],
@@ -889,12 +892,14 @@ const DESCRIPTION_TRAITS = {
   build: [[/\b(?:mince|svelte|elancee?)\b/, 'Mince'], [/\b(?:costaud(?:e)?|corpulente?|silhouette forte)\b/, 'Forte']],
   skin: [[/\bpeau tres claire\b/, 's1'], [/\bpeau claire\b/, 's2'], [/\bpeau mate claire\b/, 's3'], [/\bpeau (?:mate|bronzee)\b/, 's4'], [/\bpeau (?:brune|marron)\b/, 's5'], [/\bpeau (?:foncee|noire)\b/, 's6']],
   face: [[/\bvisage rond\b/, 'Rond'], [/\bvisage carre\b/, 'Carré'], [/\bvisage allonge\b/, 'Allongé'], [/\bvisage ovale\b/, 'Ovale']],
-  hairstyle: [[/\b(?:chauve|crane rase)\b/, 'Chauve'], [/\bchignon\b/, 'Chignon'], [/\bqueue de cheval\b/, 'Queue de cheval'], [/\b(?:tresses?|nattes?)\b/, 'Tresses'], [/\b(?:bouclee?s?|boucles)\b/, 'Bouclés'], [/\bfrisee?s?\b/, 'Frisés'], [/\bondulee?s?\b/, 'Ondulés'], [/\bcarre court\b/, 'Carré court'], [/\bmi-longs?\b/, 'Mi-longs'], [/\bcheveux[^,.!?]{0,40}\blongs?\b/, 'Longs'], [/\bcheveux[^,.!?]{0,40}\bcourts?\b/, 'Courts']],
-  fringe: [[/\bfrange\b/, 'Oui']],
+  brows: [[/sourcils fins/, 'Fins'], [/sourcils epais/, 'Épais']],
+  jewel: [[/boucles? d.oreilles?/, "Boucles d'oreilles"], [/\bcollier\b(?! de barbe)/, 'Collier'], [/\bmontre\b/, 'Montre'], [/\bsac\b/, 'Sac']],
+  hairstyle: [[/\bcouettes?\b/, 'Couettes'], [/\bdreadlocks?\b/, 'Dreadlocks'], [/\bnatte\b/, 'Natte'], [/\ben brosse\b/, 'En brosse'], [/\bdegarni/, 'Dégarni'], [/\bcoupe garconne/, 'Coupe garçonne'], [/\braie sur le cote/, 'Raie sur le côté'], [/\btres courts?\b/, 'Très courts'], [/\b(?:chauve|crane rase)\b/, 'Chauve'], [/\bchignon\b/, 'Chignon'], [/\bqueue de cheval\b/, 'Queue de cheval'], [/\b(?:tresses?|nattes?)\b/, 'Tresses'], [/\b(?:bouclee?s?|boucles)(?! d.oreilles)\b/, 'Bouclés'], [/\bfrisee?s?\b/, 'Frisés'], [/\bondulee?s?\b/, 'Ondulés'], [/\bcarre court\b/, 'Carré court'], [/\bmi-longs?\b/, 'Mi-longs'], [/\bcheveux[^,.!?]{0,40}\blongs?\b/, 'Longs'], [/\bcheveux[^,.!?]{0,40}\bcourts?\b/, 'Courts']],
+  fringe: [[/sans frange/, 'Non'], [/\bfrange\b/, 'Oui']],
   glasses: [[/\b(?:sans|pas de) lunettes\b/, 'Non'], [/\blunettes (?:de soleil|solaires)\b/, 'Solaires'], [/\blunettes rectangulaires\b/, 'Rectangulaires'], [/\blunettes papillon\b/, 'Papillon'], [/\blunettes\b/, 'Rondes']],
-  beard: [[/\b(?:sans|pas de) barbe\b/, 'Non'], [/\bbarbe (?:longue|fournie)\b/, 'Longue'], [/\bbarbe de trois jours\b/, 'Trois jours'], [/\bbouc\b/, 'Bouc'], [/\bmoustache\b/, 'Moustache'], [/\bbarbe\b/, 'Courte']],
+  beard: [[/moustache guidon/, 'Moustache guidon'], [/collier de barbe/, 'Collier de barbe'], [/\bfavoris\b/, 'Favoris'], [/\b(?:sans|pas de) barbe\b/, 'Non'], [/\bbarbe (?:longue|fournie)\b/, 'Longue'], [/\bbarbe de trois jours\b/, 'Trois jours'], [/\bbouc\b/, 'Bouc'], [/\bmoustache\b/, 'Moustache'], [/\bbarbe\b/, 'Courte']],
   mark: [[/\btaches? de rousseur\b/, 'Taches de rousseur'], [/\bgrain de beaute\b/, 'Grain de beauté'], [/\bfossettes?\b/, 'Fossettes']],
-  accessory: [[/\bchapeau\b/, 'Chapeau'], [/\bbonnet\b/, 'Bonnet'], [/\bcasquette\b/, 'Casquette'], [/\becharpe\b/, 'Écharpe']],
+  accessory: [[/\bn(?:oe|œ)ud\b/, 'Nœud'], [/\bchapeau\b/, 'Chapeau'], [/\bbonnet\b/, 'Bonnet'], [/\bcasquette\b/, 'Casquette'], [/\becharpe\b/, 'Écharpe']],
 };
 function describedTraits(description) {
   const text = (description || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -921,6 +926,11 @@ function describedTraits(description) {
       if (DRESSY.includes(color)) traits[colorKey] = color;
     }
   };
+  const shoes = text.match(/\b(baskets?|bottines?|bottes?|escarpins?|sandales?|chaussures de ville)\b(?: (noires?|blanches?|rouges?|bleues?|grises?|jaunes?|roses?|marron))?/);
+  if (shoes) {
+    traits.shoes = shoes[1].startsWith('chaussures') ? 'Ville' : shoes[1][0].toUpperCase() + shoes[1].slice(1).replace(/s$/, '') + 's';
+    if (shoes[2]) traits.shoecolor = baseColor(shoes[2].replace(/s$/, ''));
+  }
   clothing(TOP_WORDS, 'topkind', 'top');
   clothing(BOTTOM_WORDS, 'outfit', /\brobe\b/.test(text) ? 'top' : 'bottom');
   return Object.fromEntries(Object.entries(traits).filter(([, value]) => value));
@@ -959,14 +969,14 @@ const PQ = [
   { sec: 'Identité', id: 'birth', label: "Date de naissance (sert à calculer l'âge sur chaque souvenir)", type: 'date' },
   { sec: 'Identité', id: 'cat', label: "Ou tranche d'âge", type: 'choice', options: Object.values(CATS) },
   { sec: 'Silhouette', id: 'height', label: 'Taille', type: 'choice', options: ['Petite', 'Moyenne', 'Grande'] },
-  { sec: 'Silhouette', id: 'build', label: 'Silhouette', type: 'choice', options: ['Mince', 'Moyenne', 'Forte'] },
+  { sec: 'Silhouette', id: 'build', vis: true, label: 'Silhouette', type: 'choice', options: ['Mince', 'Moyenne', 'Forte'] },
   { sec: 'Silhouette', id: 'skin', label: 'Teinte de peau', type: 'color', palette: SKINS },
   { sec: 'Visage', id: 'face', label: 'Forme du visage', type: 'choice', vis: true, options: ['Ovale', 'Rond', 'Carré', 'Allongé'] },
   { sec: 'Visage', id: 'eyes', label: 'Couleur des yeux', type: 'color', palette: EYES },
   { sec: 'Visage', id: 'brows', label: 'Sourcils', type: 'choice', vis: true, options: ['Fins', 'Moyens', 'Épais'] },
   { sec: 'Visage', id: 'glasses', label: 'Lunettes', type: 'choice', vis: true, options: ['Non', 'Rondes', 'Rectangulaires', 'Papillon', 'Solaires'] },
   { sec: 'Visage', id: 'beard', label: 'Barbe ou moustache', type: 'choice', vis: true, options: ['Non', 'Trois jours', 'Courte', 'Longue', 'Collier de barbe', 'Favoris', 'Bouc', 'Moustache', 'Moustache guidon'] },
-  { sec: 'Visage', id: 'mark', label: 'Signe visible', type: 'choice', options: ['Aucun', 'Taches de rousseur', 'Grain de beauté', 'Fossettes'] },
+  { sec: 'Visage', id: 'mark', vis: true, label: 'Signe visible', type: 'choice', options: ['Aucun', 'Taches de rousseur', 'Grain de beauté', 'Fossettes'] },
   { sec: 'Cheveux', id: 'hairstyle', label: 'Coiffure', type: 'choice', vis: true, options: ['Très courts', 'En brosse', 'Courts', 'Raie sur le côté', 'Coupe garçonne', 'Carré court', 'Mi-longs', 'Longs', 'Ondulés', 'Bouclés', 'Frisés', 'Dreadlocks', 'Tresses', 'Natte', 'Couettes', 'Queue de cheval', 'Chignon', 'Dégarni', 'Chauve'] },
   { sec: 'Cheveux', id: 'fringe', label: 'Frange', type: 'choice', vis: true, options: ['Non', 'Oui'] },
   { sec: 'Cheveux', id: 'haircolor', label: 'Couleur des cheveux', type: 'color', palette: HAIRC },
@@ -977,7 +987,7 @@ const PQ = [
   { sec: 'Tenue', id: 'shoes', label: 'Chaussures', type: 'choice', vis: true, options: ['Baskets', 'Bottines', 'Bottes', 'Ville', 'Escarpins', 'Sandales'] },
   { sec: 'Tenue', id: 'shoecolor', label: 'Couleur des chaussures', type: 'color', colors: ['marron', 'noir', 'blanc', 'rouge', 'bleu', 'gris', 'jaune', 'rose'] },
   { sec: 'Accessoires', id: 'accessory', label: 'Sur la tête ou au cou', type: 'choice', vis: true, options: ['Aucun', 'Chapeau', 'Bonnet', 'Casquette', 'Nœud', 'Écharpe'] },
-  { sec: 'Accessoires', id: 'jewel', label: 'Autre accessoire', type: 'choice', options: ['Aucun', "Boucles d'oreilles", 'Collier', 'Montre', 'Sac'] },
+  { sec: 'Accessoires', id: 'jewel', vis: true, label: 'Autre accessoire', type: 'choice', options: ['Aucun', "Boucles d'oreilles", 'Collier', 'Montre', 'Sac'] },
   { sec: 'Accessoires', id: 'notes', label: 'Autre détail qui les rend reconnaissables', type: 'text', ph: 'Toujours un chapeau de paille' },
 ];
 const EN = { Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
@@ -1017,6 +1027,7 @@ const hairEn = (st, c) => ({ Natte: `${c} hair in a single braid over the should
 function personDesc(p, date) {
   const r = pa(p), cat = catAt(p, date) || 'adulte', name = p.a.name || 'Sans nom', baby = cat === 'bebe', grown = !['bebe', 'enfant'].includes(cat);
   r.hairstyle = hairstyleOf(p, cat);
+  if (cat === 'senior' && !personTrait(p, 'haircolor')) r.haircolor = 'gris';
   const low = (v) => v.toLowerCase(), col = (k) => low(COLORS[r[k]][0]), colEn = (k) => COLORS[r[k]][2];
   const hair = r.hairstyle === 'Chauve' ? 'chauve' : hairFr(r.hairstyle, plur(low(HAIRC[r.haircolor][0]))) + (r.fringe === 'Oui' ? ' avec frange' : '');
   const dress = r.outfit.startsWith('Robe'), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
@@ -1043,6 +1054,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   r.hairstyle = hairstyleOf(p, cat);
   if (!personTrait(p, 'haircolor') && cat === 'senior') r.haircolor = 'gris';
   const skin = SKINS[r.skin][1], hair = HAIRC[r.haircolor][1], hairD = shade(hair, 0.68), top = COLORS[r.top][1], bot = COLORS[r.bottom][1];
+  const preview = o.preview;
   const out = [], F = `filter="url(#${pre}h)"`;
   let clips = 0;
   const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`;
@@ -1052,7 +1064,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const sh = (d, fill, o = {}) => {
     const { sw = 1.5, line = true, op = 0.85, mask = true, shadeX = null, shadeOp = 0.42 } = o;
     if (fill && mask) out.push(`<path d="${d}" fill="${paper}" ${F}/>`);
-    if (fill) out.push(`<path d="${d}" fill="${fill}" fill-opacity="${op}" transform="translate(1.2 1.1)" filter="url(#${pre}w)"/>`);
+    if (fill) out.push(`<path d="${d}" fill="${fill}" fill-opacity="${op}" transform="translate(${preview ? "0 0" : "1.2 1.1"})" filter="url(#${pre}w)"/>`);
     if (fill && shadeX !== null) {
       const id = `${pre}c${clips++}`;
       out.push(`<clipPath id="${id}"><path d="${d}"/></clipPath><rect x="${shadeX}" y="0" width="240" height="240" fill="${shade(fill, 0.7)}" fill-opacity="${shadeOp}" clip-path="url(#${id})" filter="url(#${pre}w)"/>`);
@@ -1268,8 +1280,10 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   line(`M${cx - 0.5} ${hy + hr * 0.26}Q${cx - 2.6} ${hy + hr * 0.4} ${cx + 1} ${hy + hr * 0.42}`, 1);
   for (const sg of [-1, 1]) {
     const x = cx + sg * ex;
-    out.push(`<ellipse cx="${x}" cy="${eyY}" rx="${1.9 * big}" ry="${2.5 * big}" fill="${EYES[r.eyes][1]}" stroke="${ink}" stroke-width=".5" ${F}/><ellipse cx="${x}" cy="${eyY + 0.2}" rx="${1.05 * big}" ry="${1.45 * big}" fill="${ink}" ${F}/>`);
-    dot(x + 0.6 * big, eyY - 0.8 * big, 0.65 * big, '#fffaf0');
+    out.push(`<ellipse cx="${x}" cy="${eyY}" rx="${3.2 * big}" ry="${2.85 * big}" fill="#fffdf7" opacity=".92"/>`);
+    line(`M${x - 3.4 * big} ${eyY}q${3.3 * big} ${-5.8 * big} ${6.8 * big} 0`, .72, hairD);
+    out.push(`<ellipse cx="${x}" cy="${eyY}" rx="${2.18 * big}" ry="${2.5 * big}" fill="${EYES[r.eyes][1]}" stroke="${ink}" stroke-width=".5" ${F}/><ellipse cx="${x}" cy="${eyY + 0.2}" rx="${1.05 * big}" ry="${1.45 * big}" fill="${ink}" ${F}/>`);
+    dot(x + 0.6 * big, eyY - 0.8 * big, 0.78 * big, '#ffffff');
     if (!baby) line(`M${x - sg * hr * 0.14} ${eyY - hr * 0.3}Q${x + sg * hr * 0.02} ${eyY - hr * 0.4} ${x + sg * hr * 0.16} ${eyY - hr * 0.28}`, { Fins: 0.8, Épais: 2.1 }[r.brows] || 1.3, hairD);
     if (sex === 'f' && !baby && cat !== 'enfant') line(`M${x + sg * 1.6 * big} ${eyY - 1.8 * big}l${sg * 2} -1.4`, 0.9);
     if (cat === 'senior') line(`M${x + sg * hr * 0.2} ${eyY + 0.4}l${sg * 2.6} -1M${x + sg * hr * 0.2} ${eyY + 2.4}l${sg * 2.6} 1`, 0.7, ink, 0.6);
@@ -1366,6 +1380,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   }
   const filters = `<filter id="${pre}h" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="280"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/></filter>`
     + `<filter id="${pre}w" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="280"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feGaussianBlur in="d" stdDeviation=".6"/></filter>`;
+  if (o.preview) return out.join('').replaceAll(` filter="url(#${pre}h)"`, '').replaceAll(` filter="url(#${pre}w)"`, '');
   return `<defs>${filters}</defs>${out.join('')}`;
 }
 let figId = 0;
@@ -1796,11 +1811,55 @@ function photoBlock(p) {
 }
 
 // Créateur d'avatar : onglets, choix avec aperçu du visage, valeurs par défaut déjà cochées
-const HEADY = { bebe: 42, enfant: 32, ado: 6, adulte: 0, senior: 0 }; // cadrage de l'aperçu sur la tête selon l'âge
+
+function portraitBox(p, view) {
+  const cat = catAt(p, todayStr()) || 'adulte';
+  const fig = figOf(p, cat);
+  const baby = cat === 'bebe';
+  const radius = baby ? 31 : fig.hr;
+  const y = baby ? 100 : 198 - fig.lh - fig.th - radius;
+  if (view === 'body') return baby ? '42 30 156 188' : '48 -12 144 232';
+  if (view === 'shoes') return '77 162 86 52';
+  if (view === 'top') return `59 ${y + radius - 7} 122 ${fig.th + 26}`;
+  if (view === 'bottom') return `54 ${185 - fig.lh} 132 ${fig.lh + 30}`;
+  const width = radius * (view === 'face' ? 3.25 : 4.15);
+  return `${120 - width / 2} ${y - width * .51} ${width} ${width}`;
+}
+function portraitDrawing(p, view, styled = false) {
+  const id = 'look' + figId++ + '-';
+  const cat = catAt(p, todayStr()) || 'adulte';
+  const filter = styled ? drawFilter(id + 'style', drawOf(S)) : '';
+  const body = personBody(p, cat, id, '#403737', '#fffdf8', { preview: true });
+  return `<svg viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${body}</g></svg>`;
+}
+function portraitStrip(p) {
+  return `<button type="button" class="look-view" data-view="head" aria-label="Agrandir le visage">${portraitDrawing(p, 'head')}</button>
+    <button type="button" class="look-view" data-view="body" aria-label="Agrandir la silhouette">${portraitDrawing(p, 'body')}</button>
+    <div class="look-actions"><button type="button" class="link" data-view="style">Voir en grand ↗</button>
+    <span>${esc(DRAW[drawOf(S)].label)}</span></div>`;
+}
+function showPortrait(p, view) {
+  const dialog = $('#lookDialog');
+  const paint = mode => {
+    $('#lookImage').innerHTML = portraitDrawing(p, mode === 'style' ? 'body' : mode, mode === 'style');
+    dialog.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  };
+  $('#lookTitle').textContent = p.a.name || 'Mon personnage';
+  $('#lookStyle').textContent = DRAW[drawOf(S)].label;
+  dialog.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => paint(button.dataset.mode));
+  paint(view);
+  dialog.showModal();
+}
+function updatePortraitStrip(p) {
+  const strip = $('#journey .look-strip');
+  if (strip && p.open) strip.innerHTML = portraitStrip(p);
+}
+
 function visChip(p, q, o, v) {
-  const cat = catAt(p, todayStr()) || 'adulte', face = q.sec === 'Visage', y0 = (HEADY[cat] ?? 0) + (face ? 10 : 0); // visage : cadrage serré sur la tête
-  const box = face ? `80 ${y0} 80 70` : { topkind: `68 ${y0 + 40} 104 90`, outfit: `20 ${y0 + 28} 200 174`, shoes: '78 168 84 40' }[q.id] || `62 ${y0} 116 100`;
-  const svg = `<svg viewBox="${box}" aria-hidden="true">${personBody({ ...p, a: { ...p.a, [q.id]: o } }, cat, 'v' + figId++ + '-', '#5a432b', '#f4e8c8')}</svg>`;
+  const candidate = { ...p, a: { ...p.a, [q.id]: o } };
+  const views = { topkind: 'top', outfit: 'bottom', shoes: 'shoes', jewel: 'body', build: 'body', height: 'body' };
+  const view = views[q.id] || (q.sec === 'Visage' ? 'face' : 'head');
+  const svg = portraitDrawing(candidate, q.id === 'jewel' && o === "Boucles d'oreilles" ? 'head' : view);
   return `<button type="button" class="vchip" data-pq="${q.id}" data-v="${esc(o)}" aria-pressed="${v === o}"><span>${svg}</span>${o}</button>`;
 }
 
@@ -1812,10 +1871,11 @@ function fold(owner, id, label, content) {
 }
 function avatarForm(p) {
   const tab = PSECS.includes(p.tab) ? p.tab : PSECS[0], cat = catAt(p, todayStr()) || 'adulte', r = { ...pa(p), hairstyle: hairstyleOf(p, cat) };
+  if (cat === 'senior' && !personTrait(p, 'haircolor')) r.haircolor = 'gris';
   const val = (q) => (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? personTrait(p, q.id) || '' : r[q.id]);
   const next = PSECS[PSECS.indexOf(tab) + 1];
   return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
-    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id === 'beard' && sexOf(p) === 'f')).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
+    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id === 'beard' && (sexOf(p) === 'f' || !['adulte','senior'].includes(cat))) && !(cat === 'bebe' && ['height','build','face','brows','topkind','outfit','bottom','shoes','shoecolor','jewel'].includes(q.id))).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
     + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
 }
 // tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
@@ -1833,9 +1893,9 @@ function randomLook(p) {
 function peopleStepHTML() {
   const cards = S.people.map((p, i) => {
     const cat = catAt(p, todayStr()), name = p.a.name || 'Nouvelle personne';
-    const head = `<div class="phead"><span class="pfig">${personThumb(p)}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
+    const head = `<div class="phead"><span class="pfig">${portraitDrawing(p, 'head')}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
       <button type="button" class="link" data-popen>${p.open ? 'Réduire' : 'Modifier'}</button><button type="button" class="x" data-pdel aria-label="Supprimer ${esc(name)}">×</button></div>`;
-    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L’aperçu suit la saisie. Le portrait détaillé se dessine après une pause.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${compactScreen.matches ? `<div class="q"><label for="prenom-${i}">Prénom</label><input id="prenom-${i}" data-pq="name" maxlength="40" value="${esc(p.a.name || '')}"></div>` : ''}<div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${fold(p, 'traits', 'Âge, visage et vêtements', avatarForm(p))}</div></div>` : '';
+    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L’aperçu suit la saisie. Le portrait détaillé se dessine après une pause.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${compactScreen.matches ? `<div class="q"><label for="prenom-${i}">Prénom</label><input id="prenom-${i}" data-pq="name" maxlength="40" value="${esc(p.a.name || '')}"></div>` : ''}<div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${fold(p, 'traits', 'Personnaliser les traits et la tenue', avatarForm(p))}</div></div>` : '';
     return `<div class="pcard" data-p="${i}">${head}${form}</div>`;
   }).join('');
   return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Ajoutez les personnes de vos souvenirs si vous le souhaitez.</p>${cards}
@@ -1954,6 +2014,19 @@ function renderJourney() {
     jn.querySelector('.step').prepend(home);
     const nodes = [...jn.children].filter(n => !n.matches('.prog,.stepper,.step,.nav,#err'));
     createPages(nodes);
+  }
+  if (S.step === 3) {
+    const active = S.people.find(p => p.open);
+    if (active) {
+      const strip = document.createElement('div');
+      strip.className = 'look-strip';
+      strip.innerHTML = portraitStrip(active);
+      strip.onclick = event => {
+        const button = event.target.closest('[data-view]');
+        if (button) showPortrait(active, button.dataset.view);
+      };
+      jn.querySelector('.step').after(strip);
+    }
   }
   if (S.step === 5) { renderEvents(); }
   wire();
@@ -2337,7 +2410,7 @@ function wire() {
   on('#addPerson', 'click', () => { S.people.forEach((p) => (p.open = false)); S.people.push(newPerson()); renderJourney(); });
   j.querySelectorAll('.pcard').forEach((card) => {
     const p = S.people[+card.dataset.p];
-    const refresh = () => { card.querySelector('.pfig').innerHTML = personThumb(p); const big = card.querySelector('.pbig svg'); if (big) big.outerHTML = personThumb(p); card.querySelector('.pname').innerHTML = `<b>${esc(p.a.name || 'Nouvelle personne')}</b><br><small>${catAt(p, todayStr()) ? CATS[catAt(p, todayStr())] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small>`; update(); };
+    const refresh = () => { card.querySelector('.pfig').innerHTML = portraitDrawing(p, 'head'); updatePortraitStrip(p); const big = card.querySelector('.pbig svg'); if (big) big.outerHTML = personThumb(p); card.querySelector('.pname').innerHTML = `<b>${esc(p.a.name || 'Nouvelle personne')}</b><br><small>${catAt(p, todayStr()) ? CATS[catAt(p, todayStr())] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small>`; update(); };
     card.querySelector('[data-popen]').onclick = () => { const opening = !p.open;
       if (compactScreen.matches) S.people.forEach(item => item.open = false);
       p.open = opening;
