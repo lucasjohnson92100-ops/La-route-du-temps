@@ -1057,8 +1057,12 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const skin = SKINS[r.skin][1], hair = HAIRC[r.haircolor][1], hairD = shade(hair, 0.68), top = COLORS[r.top][1], bot = COLORS[r.bottom][1];
   const preview = o.preview;
   const outline = o.style === 'trait', comic = o.style === 'bd', wash = o.style === 'aquarelle';
-  const strokeScale = comic ? 1.24 : wash ? .78 : 1;
+  const strokeScale = comic ? 1.08 : wash ? .59 : preview ? .72 : 1;
   const out = [], F = `filter="url(#${pre}h)"`;
+  if (preview && !outline) out.push(`<defs>
+    <radialGradient id="${pre}light" cx="32%" cy="24%" r="79%"><stop stop-color="#fff5da" stop-opacity=".36"/><stop offset=".58" stop-color="#fff1df" stop-opacity="0"/><stop offset="1" stop-color="#662526" stop-opacity=".31"/></radialGradient>
+    <radialGradient id="${pre}rose"><stop stop-color="#df6052" stop-opacity=".49"/><stop offset="1" stop-color="#df6052" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${pre}fold"><stop stop-color="#fff" stop-opacity=".21"/><stop offset=".35" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#23132a" stop-opacity=".24"/></linearGradient></defs>`);
   let clips = 0;
   const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`;
   const rell = (x, y, rx, ry, deg) => { const t = (deg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t); // ellipse inclinée
@@ -1068,7 +1072,8 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     const { sw = 1.5, line = true, op = 0.85, mask = true, shadeX = null, shadeOp = 0.42 } = o;
     if (fill && mask) out.push(`<path d="${d}" fill="${paper}" ${F}/>`);
     if (fill && !outline) out.push(`<path d="${d}" fill="${fill}" fill-opacity="${comic ? 1 : wash ? op * .86 : op}" transform="translate(${preview ? "0 0" : "1.2 1.1"})" filter="url(#${pre}w)"/>`);
-    if (!outline && fill && shadeX !== null) {
+    if (preview && !outline && fill && mask && !comic) out.push(`<path d="${d}" fill="url(#${pre}${fill===skin || fill===hair ? 'light':'fold'})"/>`);
+    if ((!preview || comic) && !outline && fill && shadeX !== null) {
       const id = `${pre}c${clips++}`;
       out.push(`<clipPath id="${id}"><path d="${d}"/></clipPath><rect x="${shadeX}" y="0" width="240" height="240" fill="${shade(fill, 0.7)}" fill-opacity="${shadeOp}" clip-path="url(#${id})" filter="url(#${pre}w)"/>`);
     }
@@ -1213,7 +1218,17 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       if (tee && !bare) sh(`M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 14} ${X(S + 10.5)} ${shY + A.th * 0.3}L${X(S + 0.5)} ${shY + A.th * 0.34}C${X(S)} ${shY + 18} ${X(S - 1)} ${shY + 12} ${X(S - 5)} ${shY + 3}Z`, top, { sw: 1.2 });
       else line(`M${X(S + 0.8)} ${wristY - 3}L${X(S + 8.6)} ${wristY - 3}`, 0.8, ink, 0.6);
       if (r.jewel === 'Montre' && sg < 0) sh(`M${X(S + 0.6)} ${wristY - 2.5}H${X(S + 8.8)}V${wristY + 0.5}H${X(S + 0.6)}Z`, '#d8a85c', { sw: 0.8 });
-      sh(ell(X(S + 4.6), wristY + 4.6, 4.6, 5.3), skin, { sw: 1.1 });
+      out.push(`<g transform="translate(${X(S+4.6)} ${wristY}) scale(${sg} 1)">`);
+      sh('M-3 -.5 Q-6 3 -5 7 Q-4 8 -3 5 L-2 9 Q0 13 3 9 Q5 5 3 -.5Z', skin, {sw:.9});
+      line('M-2 5L0 10 M.3 6L1.5 10 M2 6L3 9',.48,ink,.65);
+      out.push('</g>');
+    }
+    if (tk === 'Pull' && !r.outfit.startsWith('Robe')) {
+      out.push(`<g transform="translate(${cx} ${shY}) scale(${S/28} ${A.th/58})">`);
+      line('M-11 0 Q0 15 11 0 M-12 1 Q0 19 12 1 M-22 8 Q-17 14 -20 26 M23 8 Q16 22 21 29 M-21 39 Q-14 46 -7 45 M21 33 Q12 47 -7 51 M21 47 Q12 51 9 50',.87,ink,.55);
+      line('M-18 17 Q-13 31 -17 38 M-16 49 Q-9 49 1 43 M-7 11 Q-4 13 1 13',1.25,'#fff',.37);
+      for(let j=-9;j<=9;j+=2)line(`M${j} ${6-j*j*.05}l${j*.13} 2.8`,.52,ink,.65);
+      out.push('</g>');
     }
     if (r.accessory === 'Écharpe') {
       sh(`M${cx - S * 0.56} ${shY - 4}Q${cx} ${shY + 8} ${cx + S * 0.56} ${shY - 4}L${cx + S * 0.56} ${shY + 4}Q${cx} ${shY + 16} ${cx - S * 0.56} ${shY + 4}Z`, '#c9645c');
@@ -1244,12 +1259,18 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   // ---- tête et visage ----
   if (!baby) rx = hr * ({ Rond: 1.0, Carré: 0.96, Allongé: 0.86 }[r.face] || 0.94);
   for (const sg of [-1, 1]) { sh(ell(cx + sg * rx, hy + hr * 0.12, hr * 0.16, hr * 0.24), skin, { sw: 1.1 }); if (r.jewel === "Boucles d'oreilles" && !baby) dot(cx + sg * rx, hy + hr * 0.42, 1.6, '#d8a85c'); }
+  for(const side of [-1,1]) line(`M${cx+side*rx} ${hy+hr*.06}q${side*hr*.15} ${-hr*.14} ${side*hr*.07} ${hr*.11}l${-side*hr*.05} ${hr*.03}`,.68,ink,.6);
   const fs = baby ? 'Rond' : r.face, ry = hr * ({ Rond: 0.98, Allongé: 1.1 }[fs] || 1.02);
   if (!baby) rx = hr * ({ Rond: 1.0, Carré: 0.96, Allongé: 0.86 }[fs] || 0.94);
   const rq = rx * 0.5, head = fs === 'Carré' ? `M${cx - rx} ${hy - ry + rq}Q${cx - rx} ${hy - ry} ${cx - rx + rq} ${hy - ry}H${cx + rx - rq}Q${cx + rx} ${hy - ry} ${cx + rx} ${hy - ry + rq}V${hy + ry - rq}Q${cx + rx} ${hy + ry} ${cx + rx - rq} ${hy + ry}H${cx - rx + rq}Q${cx - rx} ${hy + ry} ${cx - rx} ${hy + ry - rq}Z` : ell(cx, hy, rx, ry);
-  sh(head, skin, { shadeX: cx + rx * 0.5, shadeOp: 0.3 });
+  const jawWidth = fs === 'Carré' ? .92 : fs === 'Allongé' ? .73 : .79;
+  const contour = baby || fs==='Rond' ? head : `M${cx-rx} ${hy} C${cx-rx} ${hy-ry*1.39} ${cx+rx} ${hy-ry*1.39} ${cx+rx} ${hy} `+
+    [1,-1].map(side=>{const x=n=>cx+side*rx*n,y=n=>hy+ry*n;
+      return side===1 ? `Q${x(.97)} ${y(.45)} ${x(jawWidth)} ${y(.64)} C${x(.57)} ${y(.84)} ${x(.28)} ${y(1.02)} ${cx} ${y(1.02)}` : `C${x(.28)} ${y(1.02)} ${x(.57)} ${y(.84)} ${x(jawWidth)} ${y(.64)} Q${x(.97)} ${y(.45)} ${x(1)} ${hy}Z`;}).join('');
+  sh(contour, skin, {sw:1.15,shadeX:cx+rx*.6,shadeOp:.2});
   const eyY = hy + hr * (baby ? 0.2 : 0.12), ex = hr * (baby ? 0.34 : 0.36), big = baby ? 1.35 : cat === 'enfant' ? 1.2 : 1;
-  for (const sg of [-1, 1]) sh(ell(cx + sg * hr * 0.55, hy + hr * 0.45, hr * (baby ? 0.22 : 0.17), hr * 0.12), '#d98f8f', { line: false, op: baby ? 0.45 : 0.32, mask: false });
+  if(preview && !outline) for(const side of [-1,1]) out.push(`<ellipse cx="${cx+side*rx*.56}" cy="${hy+hr*.39}" rx="${hr*.34}" ry="${hr*.21}" fill="url(#${pre}rose)"/>`);
+  else   for (const sg of [-1, 1]) sh(ell(cx + sg * hr * 0.55, hy + hr * 0.45, hr * (baby ? 0.22 : 0.17), hr * 0.12), '#d98f8f', { line: false, op: baby ? 0.45 : 0.32, mask: false });
   if (r.mark === 'Taches de rousseur') for (const [dx, dy] of [[-0.52, 0.3], [-0.38, 0.38], [-0.26, 0.28], [0.26, 0.28], [0.38, 0.38], [0.52, 0.3]]) dot(cx + dx * hr, hy + dy * hr, 0.85, '#a8643f');
   if (r.mark === 'Grain de beauté') dot(cx + hr * 0.42, hy + hr * 0.5, 1.2, ink);
   if (r.mark === 'Fossettes') line(`M${cx - hr * 0.36} ${hy + hr * 0.56}q-1.6 1.6 0 3.2M${cx + hr * 0.36} ${hy + hr * 0.56}q1.6 1.6 0 3.2`, 0.8);
@@ -1277,18 +1298,29 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   if (bd === 'Favoris') for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.99} ${hy - hr * 0.1}C${cx + sg * rx * 1.01} ${hy + hr * 0.25} ${cx + sg * rx * 0.96} ${hy + hr * 0.5} ${cx + sg * rx * 0.86} ${hy + hr * 0.62}L${cx + sg * rx * 0.68} ${hy + hr * 0.5}C${cx + sg * rx * 0.74} ${hy + hr * 0.3} ${cx + sg * rx * 0.76} ${hy + hr * 0.1} ${cx + sg * rx * 0.76} ${hy - hr * 0.1}Z`, beardC, { mask: false, sw: 1 });
   if (bd === 'Bouc') sh(`M${cx - hr * 0.42} ${hy + hr * 0.66}C${cx - hr * 0.44} ${hy + hr * 0.92} ${cx - hr * 0.24} ${hy + hr * 1.1} ${cx} ${hy + hr * 1.12}C${cx + hr * 0.24} ${hy + hr * 1.1} ${cx + hr * 0.44} ${hy + hr * 0.92} ${cx + hr * 0.42} ${hy + hr * 0.66}L${cx + hr * 0.3} ${hy + hr * 0.68}C${cx + hr * 0.28} ${hy + hr * 0.84} ${cx + hr * 0.16} ${hy + hr * 0.88} ${cx} ${hy + hr * 0.88}C${cx - hr * 0.16} ${hy + hr * 0.88} ${cx - hr * 0.28} ${hy + hr * 0.84} ${cx - hr * 0.3} ${hy + hr * 0.68}Z`, beardC, { mask: false, sw: 1 });
   const hasStache = ['Courte', 'Longue', 'Bouc', 'Moustache'].includes(bd), my = hy + hr * (hasStache || bd === 'Moustache guidon' ? 0.69 : 0.58);
-  line(baby ? `M${cx - 4.5} ${hy + hr * 0.52}Q${cx} ${hy + hr * 0.68} ${cx + 4.5} ${hy + hr * 0.52}` : `M${cx - hr * 0.18} ${my}Q${cx} ${my + hr * 0.14} ${cx + hr * 0.18} ${my}`, 1.3);
+  out.push(`<g transform="translate(${cx} ${hy}) scale(${hr/20})">`);
+  sh('M-5.7 10.6 Q-.4 12.7 5.8 10.1 Q.4 17.4 -5.7 10.6Z','#984d49',{sw:.64,mask:false});
+  out.push('<path d="M-4.6 11.2Q0 12.7 4.8 10.8Q.2 14.8 -4.6 11.2" fill="#fffdf3"/>');
+  line('M-6.3 11q0 -1 1 -1 M5 9.8q1 -.6 1.6 .8 M-1.6 14.9q2 .6 3.6 -.2',.58,ink,.57);
+  out.push('</g>');
   if (hasStache) { sh(stache, beardC, { mask: false, sw: 1 }); line(`M${cx - hr * 0.3} ${hy + hr * 0.55}l1.2 1.6M${cx - hr * 0.12} ${hy + hr * 0.52}l0.6 1.8M${cx + hr * 0.12} ${hy + hr * 0.52}l-0.6 1.8M${cx + hr * 0.3} ${hy + hr * 0.55}l-1.2 1.6`, 0.6, hairD, 0.8); }
   if (bd === 'Moustache guidon') for (const sg of [-1, 1]) { const d = `M${cx} ${hy + hr * 0.53}C${cx + sg * hr * 0.2} ${hy + hr * 0.47} ${cx + sg * hr * 0.42} ${hy + hr * 0.62} ${cx + sg * hr * 0.56} ${hy + hr * 0.5}q${sg * hr * 0.06} ${-hr * 0.1} ${-sg * hr * 0.04} ${-hr * 0.14}`; line(d, 4.2); line(d, 2.6, beardC); }
-  line(`M${cx - 0.5} ${hy + hr * 0.26}Q${cx - 2.6} ${hy + hr * 0.4} ${cx + 1} ${hy + hr * 0.42}`, 1);
+  line(`M${cx-.5} ${hy+hr*.21}q-.1 1.7 -1.6 2.9 q.4 1.3 2 1.1 m1.1 -.3q1 -.8 1.6 0`,.77,ink,.78);
   for (const sg of [-1, 1]) {
     const x = cx + sg * ex;
-    out.push(`<ellipse cx="${x}" cy="${eyY}" rx="${3.2 * big}" ry="${2.85 * big}" fill="#fffdf7" opacity=".92"/>`);
-    line(`M${x - 3.4 * big} ${eyY}q${3.3 * big} ${-5.8 * big} ${6.8 * big} 0`, .72, hairD);
-    out.push(`<ellipse cx="${x}" cy="${eyY}" rx="${2.18 * big}" ry="${2.5 * big}" fill="${EYES[r.eyes][1]}" stroke="${ink}" stroke-width=".5" ${F}/><ellipse cx="${x}" cy="${eyY + 0.2}" rx="${1.05 * big}" ry="${1.45 * big}" fill="${ink}" ${F}/>`);
-    dot(x + 0.6 * big, eyY - 0.8 * big, 0.78 * big, '#ffffff');
-    if (!baby) line(`M${x - sg * hr * 0.14} ${eyY - hr * 0.3}Q${x + sg * hr * 0.02} ${eyY - hr * 0.4} ${x + sg * hr * 0.16} ${eyY - hr * 0.28}`, { Fins: 0.8, Épais: 2.1 }[r.brows] || 1.3, hairD);
-    if (sex === 'f' && !baby && cat !== 'enfant') line(`M${x + sg * 1.6 * big} ${eyY - 1.8 * big}l${sg * 2} -1.4`, 0.9);
+    const size = big*(o.style==='enfant'?1.13:1);
+    out.push(`<g transform="translate(${x} ${eyY}) scale(${sg*size} ${size})">
+      <path d="M-3.8 .5 Q-.6 -4.5 3.9 -.8 Q1 3.6 -3.8 .5" fill="#fffdf5"/>
+      <ellipse cx="-.25" cy="-.12" rx="1.96" ry="2.03" fill="${EYES[r.eyes][1]}" stroke="${ink}" stroke-width=".44"/>
+      <circle cx="-.25" cy="-.45" r="1.22" fill="#221d25"/>
+      <circle cx="${-.25-sg*.72}" cy="-1" r=".61" fill="white"/>
+      <circle cx=".56" cy=".72" r=".3" fill="white"/>
+      <path d="M-4 .7 Q-1 -4.7 3.7 -1.4 L${sex==='f'?5.2:4.2} -2.2 L3.7 -.35 Q-.6 -3.75 -4 .7" fill="${ink}"/></g>`);
+    line(`M${x+sg*3*size} ${eyY+size}q${-sg*1.1} 1.1 ${-sg*2.7} 1.1`,.49,ink,.58);
+    if(!baby) {
+      const w=({Fins:.58,Épais:1.42}[r.brows]||1);
+      out.push(`<path transform="translate(${x} ${eyY}) scale(${sg} 1)" d="M-3.6 -4.5 Q-4 -${4.5+w} -2 -${4.9+w} Q2 -${6.3+w} 4.8 -4.3 Q2 -5.8 -3.6 -4.5" fill="${hairD}"/>`);
+    }
     if (cat === 'senior') line(`M${x + sg * hr * 0.2} ${eyY + 0.4}l${sg * 2.6} -1M${x + sg * hr * 0.2} ${eyY + 2.4}l${sg * 2.6} 1`, 0.7, ink, 0.6);
   }
   if (r.glasses !== 'Non') {
@@ -1309,6 +1341,12 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       sh(`M${cx - rx * 0.85} ${hy - hr * 0.45}C${cx - rx * 0.6} ${hy - hr * 1.08} ${cx + rx * 0.6} ${hy - hr * 1.08} ${cx + rx * 0.85} ${hy - hr * 0.45}C${cx + rx * 0.4} ${hy - hr * 0.7} ${cx - rx * 0.4} ${hy - hr * 0.7} ${cx - rx * 0.85} ${hy - hr * 0.45}Z`, hair, { op: 0.55, sw: 1 });
       line(`M${cx - 2} ${hy - hr * 0.95}C${cx + 6} ${hy - hr * 1.18} ${cx + 9} ${hy - hr * 0.76} ${cx + 2} ${hy - hr * 0.74}`, 1.8, hairD);
     }
+  } else if (st === 'Courts') {
+    out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
+    sh('M-19 2 Q-19 -5 -24 -4 L-20 -7 Q-24 -6 -25 -10 C-17 -8 -19 -20 -6 -22 Q-9 -24 -13 -23 Q-5 -27 4 -24 Q11 -24 13 -19 Q23 -18 21 -6 L19 2 Q17 -2 17 -8 Q13 -16 8 -15 Q2 -6 -7 -6 Q-2 -8 0 -12 Q-9 -5 -15 -6 L-18 2Z',hair,{sw:1.1,op:1});
+    line('M-23 -10 Q-16 -9 -12 -15 T3 -21 M-21 -6 Q-14 -7 -9 -13 T6 -20 M-15 -6 Q-10 -7 -3 -14 T10 -16 M-7 -6 Q0 -10 3 -15 M12 -18 Q19 -17 20 -9 M10 -16 Q16 -15 18 -8 M-18 -4 L-18 -1 M-20 -13Q-18 -21 -7 -22 M1 -24Q10 -28 13 -21',.69,hairD);
+    line('M-17 -11Q-12 -13 -9 -17 M-12 -11L-6 -16 M-7 -12Q-2 -18 3 -18 M14 -16Q17 -15 18 -12',1.03,'#fff3cb',.44);
+    out.push('</g>');
   } else if (st === 'Très courts') {
     sh(`M${cx - rx} ${hy - hr * 0.05}C${cx - rx - 1} ${hy - hr * 0.85} ${cx - rx * 0.4} ${hy - hr * 1.1} ${cx} ${hy - hr * 1.08}C${cx + rx * 0.4} ${hy - hr * 1.1} ${cx + rx + 1} ${hy - hr * 0.85} ${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.8} ${hy - hr * 0.45} ${cx + rx * 0.4} ${hy - hr * 0.62} ${cx} ${hy - hr * 0.6}C${cx - rx * 0.4} ${hy - hr * 0.62} ${cx - rx * 0.8} ${hy - hr * 0.45} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { op: 0.9, shadeX: cx + rx * 0.45 });
   } else if (st === 'En brosse') {
@@ -1326,17 +1364,21 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   } else if (st === 'Dégarni' && !baby) {
     for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.92} ${hy - hr * 0.55}Q${cx + sg * (rx + 3)} ${hy - hr * 0.1} ${cx + sg * (rx + 1)} ${hy + hr * 0.25}Q${cx + sg * rx * 0.8} ${hy} ${cx + sg * rx * 0.92} ${hy - hr * 0.55}Z`, hair, { sw: 1 });
     line(`M${cx - hr * 0.3} ${hy - hr * 0.98}q${hr * 0.15} -3 ${hr * 0.3} 0M${cx + hr * 0.05} ${hy - hr * 1.0}q${hr * 0.15} -3 ${hr * 0.3} 0`, 1, hairD);
-  } else if (['Courts', 'Longs', 'Mi-longs', 'Tresses', 'Queue de cheval', 'Carré court', 'Ondulés', 'Natte', 'Couettes', 'Dreadlocks'].includes(st)) {
-    const part = st !== 'Courts' || sex === 'f';
-    sh(part
-      ? `M${cx - rx - 1.5} ${hy + hr * 0.3}C${cx - rx - 3} ${hy - hr * 0.9} ${cx - rx * 0.3} ${hy - hr * 1.22} ${cx} ${hy - hr * 1.15}C${cx + rx * 0.3} ${hy - hr * 1.22} ${cx + rx + 3} ${hy - hr * 0.9} ${cx + rx + 1.5} ${hy + hr * 0.3}C${cx + rx * 0.7} ${hy - hr * 0.2} ${cx + hr * 0.25} ${hy - hr * 0.62} ${cx} ${hy - hr * 0.86}C${cx - hr * 0.25} ${hy - hr * 0.62} ${cx - rx * 0.7} ${hy - hr * 0.2} ${cx - rx - 1.5} ${hy + hr * 0.3}Z`
-      : `M${cx - rx - 1} ${hy + hr * 0.05}C${cx - rx - 3} ${hy - hr * 0.9} ${cx - rx * 0.4} ${hy - hr * 1.25} ${cx + hr * 0.1} ${hy - hr * 1.18}C${cx + rx * 0.9} ${hy - hr * 1.12} ${cx + rx + 3} ${hy - hr * 0.6} ${cx + rx + 1} ${hy + hr * 0.05}C${cx + rx * 0.85} ${hy - hr * 0.3} ${cx + rx * 0.5} ${hy - hr * 0.5} ${cx + hr * 0.15} ${hy - hr * 0.42}C${cx - hr * 0.2} ${hy - hr * 0.55} ${cx - rx * 0.7} ${hy - hr * 0.35} ${cx - rx - 1} ${hy + hr * 0.05}Z`,
-      hair, { shadeX: cx + rx * 0.45 });
-    if (part) line(`M${cx - hr * 0.5} ${hy - hr * 0.9}Q${cx - hr * 0.2} ${hy - hr * 0.8} ${cx - hr * 0.05} ${hy - hr * 1.05}M${cx + hr * 0.5} ${hy - hr * 0.9}Q${cx + hr * 0.2} ${hy - hr * 0.8} ${cx + hr * 0.05} ${hy - hr * 1.05}`, 0.9, hairD);
-    else line(`M${cx - hr * 0.4} ${hy - hr * 0.95}Q${cx - hr * 0.1} ${hy - hr * 0.75} ${cx + hr * 0.1} ${hy - hr * 0.5}M${cx + hr * 0.1} ${hy - hr * 1.05}Q${cx + hr * 0.4} ${hy - hr * 0.85} ${cx + hr * 0.55} ${hy - hr * 0.55}`, 0.9, hairD);
-    if (['Longs', 'Mi-longs', 'Ondulés', 'Carré court'].includes(st)) for (const sg of [-1, 1]) {
-      const X = (d) => cx + sg * d, end = { Longs: shY + 10, Ondulés: shY + 12, 'Carré court': hy + hr * 0.98 }[st] ?? shY - 2;
-      sh(`M${X(rx * 0.8)} ${hy - hr * 0.3}C${X(rx + 3)} ${hy + hr * 0.4} ${X(rx + 3)} ${hy + hr * 1.1} ${X(rx + 1)} ${end}L${X(rx + 6.5)} ${end + 2}C${X(rx + 7.5)} ${hy + hr * 1.0} ${X(rx + 5)} ${hy + hr * 0.2} ${X(rx + 1.5)} ${hy - hr * 0.55}Z`, hair, { sw: 1.2, mask: false, op: 1 });
+  } else if (['Longs','Mi-longs','Tresses','Queue de cheval','Carré court','Ondulés','Natte','Couettes','Dreadlocks'].includes(st)) {
+    const loose = ['Longs','Mi-longs','Ondulés','Carré court'].includes(st);
+    const length = {'Longs':41,'Ondulés':37,'Mi-longs':28,'Carré court':21}[st] || 2;
+    for(const side of [-1,1]){
+      out.push(`<g transform="translate(${cx} ${hy}) scale(${side*rx/20} ${hr/20})">`);
+      const peak = side===1 ? -2 : 2;
+      const tip = loose ? `C29 8 18 ${length-9} 27 ${length} Q17 ${length-3} 19 ${length-14} Q21 6 17 -4` : 'Q19 2 17 -4';
+      sh(`M${peak} -22 C10 -27 24 -19 23 -4 ${tip} Q4 -9 ${peak} -16Z`,hair,{sw:.97,op:1});
+      line(`M${peak} -21 Q15 -21 21 -7 M${peak} -18 Q6 -11 17 -7 M4 -21 Q19 -20 21 -1`,.57,hairD,.85);
+      line('M3 -18 Q10 -16 13 -12 M10 -19 Q17 -16 18 -13',1.22,'#fff2c4',.43);
+      if(loose){
+        line(`M19 -4 C26 8 15 ${length-6} 25 ${length-1} M22 -4 C28 6 19 ${length-10} 26 ${length-3}`,.59,hairD,.84);
+        line('M20 -2Q22 3 21 9',1.2,'#fff3cc',.4);
+      }
+      out.push('</g>');
     }
     if (st === 'Ondulés') for (const sg of [-1, 1]) for (const dx of [2, 6.5]) { const y0 = hy + hr * 0.15, L = shY + 12 - y0, d = `M${cx + sg * (rx + dx)} ${y0}q${sg * 5} ${L / 6} 0 ${L / 3}t0 ${L / 3}t0 ${L / 3}`; line(d, 5.4); line(d, 3.6, hair); }
     if (st === 'Dreadlocks') for (const sg of [-1, 1]) for (const dx of [0.62, 0.92]) { const d = `M${cx + sg * rx * dx} ${hy - hr * 0.55}C${cx + sg * (rx * dx + 2)} ${hy} ${cx + sg * (rx * dx + 3)} ${hy + hr * 0.4} ${cx + sg * (rx * dx + 4)} ${hy + hr * (dx > 0.8 ? 1.0 : 0.25)}`; line(d, 5.6); line(d, 3.8, hair); }
@@ -1825,8 +1867,8 @@ function portraitBox(p, view) {
   if (view === 'shoes') return '77 162 86 52';
   if (view === 'top') return `59 ${y + radius - 7} 122 ${fig.th + 26}`;
   if (view === 'bottom') return `54 ${185 - fig.lh} 132 ${fig.lh + 30}`;
-  const width = radius * (view === 'face' ? 3.25 : 4.15);
-  return `${120 - width / 2} ${y - width * .51} ${width} ${width}`;
+  const width = radius * (view === 'face' ? 2.84 : 3.34);
+  return `${120 - width / 2} ${y - width * .46} ${width} ${width}`;
 }
 function portraitDrawing(p, view, original = false) {
   const id = 'look' + figId++ + '-';
@@ -1953,7 +1995,11 @@ function stepError() {
 }
 
 function stylePicker() {
-  return `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${drawOf(S) === k}"><span class="tv"><img src="assets/evenements/${k}/sourire.webp" alt="" width="68" height="68"></span><b>${d.label}</b></button>`).join('')}</div>`;
+  const sample = k => {
+    const i=Object.keys(DRAW).indexOf(k), x=[260,760,1260][i%3], y=i<3?0:512;
+    return `<svg width="68" height="68" viewBox="${x-58} ${y} 116 116" aria-hidden="true"><image href="assets/portraits.png" width="1536" height="1024"/></svg>`;
+  };
+  return `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${drawOf(S) === k}"><span class="tv">${S.step===3 ? sample(k) : `<img src="assets/evenements/${k}/sourire.webp" alt="" width="68" height="68">`}</span><b>${d.label}</b></button>`).join('')}</div>`;
 }
 function renderJourney() {
   const oc = OCC[S.occ];
