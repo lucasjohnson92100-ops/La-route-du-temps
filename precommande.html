@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Précommandes La route du temps</title>
 <meta name="description" content="Réservez votre affiche illustrée, votre toise de croissance ou votre version animée : soyez prévenu(e) en premier à l'ouverture.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -137,6 +137,26 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 footer a{color:var(--muted)}footer a:hover{color:var(--acc)}footer p{margin:.2em 0}.fdoodle{width:160px;height:20px;fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;display:block;margin:0 auto 8px}
 .pr-rev.armed{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.3,1) calc(var(--i,0)*.12s),transform .8s cubic-bezier(.2,.9,.3,1) calc(var(--i,0)*.12s)}.pr-rev.armed.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.pr-rev.armed{opacity:1;transform:none;transition:none}.rtart,.rtart img{animation:none}}
+
+@media(max-width:800px){
+  html{scroll-padding-bottom:90px}
+  .panel.go-next>*,.panel.go-prev>*{animation:none}
+  .hero,.app{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:24px 18px;gap:22px;text-align:center}
+  .hero .art{order:0;width: min(72%,280px);margin:auto}
+  .hero .art svg{max-height:48svh}
+  .hero .ctas,.hero .trust{justify-content:center}
+  .hero .ctas{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .hero .cta{justify-content:center;width:min(100%,360px)}
+  .hero h1{font-size:clamp(1.75rem,8.5vw,2.6rem);text-wrap:balance}
+  .top{padding:10px 14px;gap:8px;flex-wrap:wrap}
+
+  .two,.prods,.steps,.rgrid{grid-template-columns:minmax(0,1fr)}
+  input,select,textarea{min-width:0;max-width:100%;font-size:16px}
+  .btn{min-height:44px;white-space:normal}
+  form{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media(max-width:560px){.top .topr{display:flex;flex-wrap:wrap;gap:8px}.top .hdrcta,.top .pill{display:none}.top .navlink{display:inline-flex;align-items:center;min-height:44px}}
 </style>
 </head>
 <body>

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La route du temps</title>
 <meta name="description" content="Une affiche illustrée qui raconte, sous forme de route, tous les moments entre deux dates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -262,6 +262,82 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .disc img,:root:not([data-theme=light]) .hwi img{mix-blend-mode:normal;background:#f7f3ea}}
 @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.roadline path{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.m-walk{display:none}}
+
+@media(max-width:800px){
+  html{scroll-padding-bottom:90px}
+  .panel.go-next>*,.panel.go-prev>*{animation:none}
+  .hero,.app{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:24px 18px;gap:22px;text-align:center}
+  .hero .art{order:0;width: min(72%,280px);margin:auto}
+  .hero .art svg{max-height:48svh}
+  .hero .ctas,.hero .trust{justify-content:center}
+  .hero .ctas{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .hero .cta{justify-content:center;width:min(100%,360px)}
+  .hero h1{font-size:clamp(1.75rem,8.5vw,2.6rem);text-wrap:balance}
+  .top{padding:10px 14px;gap:8px;flex-wrap:wrap}
+  .app{padding:0 10px 32px;gap:16px}
+  .panel{min-width:0;padding:16px;overflow-wrap:anywhere}
+  .side{width:min(100%,440px);margin:auto}
+  .nav{margin:16px -16px -16px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));gap:6px;align-items:stretch}
+  .nav .btn{min-width:0;padding:9px 10px;justify-content:center;line-height:1.2;white-space:normal}
+  .nav #next{flex:1}
+  .panel input,.panel select,textarea,dialog input,dialog select{min-width:0;max-width:100%;font-size:16px}
+  .panel :is(input:not([type=radio],[type=checkbox]),select,.btn,.chip,.x,.more),dialog .btn,.ctas .btn{min-height:44px}
+  .panel .sw{width:36px;height:36px}
+  .panel :is(.ev,.pform,.dates,.mrow,.phead,.row,.fmt,.tpls)>*{min-width:0}
+  .stepper .sl{display:none}
+  .stepper .sd{height:34px;width:34px}
+  .stepper:before{top:17px}
+  .stepper .sd:after{content:"";position:absolute;inset:-6px -2px}
+  .draws{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tpl .tv img{max-width:100%;height:auto;object-fit:contain}
+  .tpl b,.pname,.btn,.chip{white-space:normal;overflow-wrap:anywhere}
+  .pform{grid-template-columns:minmax(0,1fr)}
+  .pform .pbig{position:static}
+  .mrow{grid-template-columns:minmax(0,1fr) 84px 40px}
+  #pv{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+  #pv[open]{display:flex;flex-direction:column;gap:8px}
+  #pv .pvbox{min-height:0;flex:1;max-height:none;overscroll-behavior:contain}
+  #pv .pvbox>svg{height:100%;max-height:none}
+  #pv .pvbox.zoomed>svg{width:200%;height:auto}
+  #pv .row{justify-content:center;flex-wrap:nowrap;gap:8px;margin:0}
+  #pv .btn{font-size:.94rem;padding:10px 14px}
+  #pv .stats{margin:0;font-size:.8rem}
+  body:has(dialog[open]){overflow:hidden}
+}
+#pvzoom{display:none}
+@media(max-width:800px){#pvzoom{display:inline-flex}}
+@media(max-width:560px){
+  .top .topr{display:flex;flex-wrap:wrap;gap:8px}.top .hdrcta,.top .pill{display:none}.top .navlink{display:inline-flex;align-items:center;min-height:44px}
+  .hero p{font-size:1rem}
+  .dates{grid-template-columns:minmax(0,1fr)}
+  .occs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .occs .occ:last-child{grid-column:1/-1}
+  .ev{grid-template-columns:42px minmax(0,1fr) 40px}
+  .nav .arr{display:none}
+  .pform .pbig{grid-template-columns:92px minmax(0,1fr)}
+  .pform .pbig svg{width:92px;height:102px}
+  .nav .btn{font-size:.875rem;padding:8px}
+  .nav #prev,.nav #pvbtn{flex:0 0 auto}
+  .nav #next{max-width:100%}
+  .panel .x{width:40px}
+  .tpls .tpl{padding:6px 3px}
+  .panel .row{flex-wrap:wrap}
+  .panel .chip{max-width:100%}
+  .panel .more{margin-left:0}
+  .panel input[type=date]{display:block;width:100%;min-width:0;padding-inline:6px}
+}
+@media(max-width:370px){
+  .panel{padding:12px}
+  .nav{margin-inline:-12px;margin-bottom:-12px;padding-inline:6px}
+  .nav .btn{font-size:.82rem;padding-inline:6px}
+  .draws{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mrow{grid-template-columns:minmax(0,1fr) 64px 36px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #pv .stats{display:none}
+  .nav{position:static}
+}
 </style>
 </head>
 <body>
@@ -311,7 +387,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   </aside>
 </main>
 
-<dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvclose">Continuer à construire</button></div></dialog>
+<dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvzoom" aria-pressed="false">Agrandir</button><button type="button" class="btn" id="pvclose">Continuer</button></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="orderForm">
     <h3>Finaliser la commande</h3>
@@ -1695,7 +1771,7 @@ function renderJourney() {
   if (S.step === 0) {
     h += `${resumeHTML()}<h2>Quelle occasion fêtez-vous ?</h2><p class="lead">Un clic, et l'affiche s'adapte tout de suite : décor, titre, souvenirs suggérés.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
   } else if (S.step === 1) {
-    h += `<h2>Pour qui est cette affiche ?</h2><p class="lead">Les prénoms et le titre s'écrivent en haut de l'affiche, vous les voyez à droite.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
+    h += `<h2>Pour qui est cette affiche ?</h2><p class="lead">Les prénoms et le titre s'écrivent en haut de l'affiche, vous les verrez dans l’aperçu.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
       <label for="title">Titre de l'affiche</label><input id="title" value="${esc(S.title || oc.title.replace('{n}', S.names.trim() || '…'))}" maxlength="48"><p class="hint">Proposé automatiquement, vous pouvez le modifier.</p>`;
   } else if (S.step === 2) {
     h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Vos souvenirs viendront se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
@@ -1743,7 +1819,7 @@ function renderJourney() {
   if (S.step !== lastStep) {
     [...jn.children].forEach((c, i) => c.style.setProperty('--k', i));
     jn.classList.remove('go-next', 'go-prev'); void jn.offsetWidth; jn.classList.add(S.step > lastStep ? 'go-next' : 'go-prev');
-    if (jn.getBoundingClientRect().top < 0) jn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (jn.getBoundingClientRect().top < 0 || matchMedia('(max-width:800px)').matches) jn.scrollIntoView({ behavior: 'smooth', block: 'start' });
     lastStep = S.step;
   }
 }
@@ -1950,7 +2026,18 @@ function update(o = {}) {
   syncPreviewBtn();
 }
 // Aperçu en plein écran sur téléphone, où l'affiche est sous le formulaire
-function openPreview() { $('#pvbox').innerHTML = $('#poster').innerHTML; $('#pvstats').innerHTML = $('#stats').innerHTML; $('#pv').showModal(); }
+function setPreviewZoom(zoomed) {
+  const box = $('#pvbox');
+  box.classList.toggle('zoomed', zoomed);
+  $('#pvzoom').textContent = zoomed ? 'Réduire' : 'Agrandir';
+  $('#pvzoom').setAttribute('aria-pressed', String(zoomed));
+  box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+  box.scrollTop = 0;
+}
+$('#pvzoom').onclick = () => setPreviewZoom(!$('#pvbox').classList.contains('zoomed'));
+function openPreview() {
+  setPreviewZoom(false);
+ $('#pvbox').innerHTML = $('#poster').innerHTML; $('#pvstats').innerHTML = $('#stats').innerHTML; $('#pv').showModal(); }
 function syncPreviewBtn() { /* le bouton est dans la barre du bas, recréée à chaque étape */ }
 const err = (m) => { const e = $('#err'); if (e) e.textContent = m; };
 
