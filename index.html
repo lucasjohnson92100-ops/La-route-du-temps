@@ -509,7 +509,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </main>
 
 <dialog id="lookDialog" aria-labelledby="lookTitle"><h2 id="lookTitle"></h2><div id="lookImage"></div>
-<div class="chips"><button type="button" class="chip" data-mode="head">Visage</button><button type="button" class="chip" data-mode="body">Silhouette</button><button type="button" class="chip" data-mode="style" id="lookStyle"></button></div>
+<div class="chips"><button type="button" class="chip" data-mode="head">Visage</button><button type="button" class="chip" data-mode="body">Silhouette</button><button type="button" class="chip" data-mode="original">Couleurs d’origine</button></div>
 <form method="dialog"><button class="btn">Fermer</button></form></dialog>
 <dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvzoom" aria-pressed="false">Agrandir</button><button type="button" class="btn" id="pvclose">Continuer</button></div></dialog>
 <dialog id="dlg">
@@ -776,6 +776,7 @@ function drawTheme(th, k) {
 function drawFilter(fid, k) {
   const ch = (f) => ['R', 'G', 'B'].map((c) => `<feFunc${c} ${f}/>`).join('');
   const F = {
+    carte: `<feColorMatrix type="saturate" values=".76"/><feComponentTransfer><feFuncR type="linear" slope=".96" intercept=".05"/><feFuncG type="linear" slope=".95" intercept=".03"/><feFuncB type="linear" slope=".88" intercept=".02"/></feComponentTransfer>`,
     trait: `<feColorMatrix type="matrix" values="0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 -.2125 -.7154 -.0721 0 1"/><feComponentTransfer result="l"><feFuncA type="table" tableValues="0 0 1 1"/></feComponentTransfer><feComposite in="l" in2="SourceAlpha" operator="in"/>`, // traits noirs seuls, aplats retirés
     crayon: `<feColorMatrix type="saturate" values="0" result="g"/><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="g" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="9" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.15" result="ma"/><feComposite in="d" in2="ma" operator="in" result="gr"/><feComponentTransfer in="gr"><feFuncR type="linear" slope="1.1" intercept="-.04"/><feFuncG type="linear" slope="1.1" intercept="-.04"/><feFuncB type="linear" slope="1.1" intercept="-.04"/></feComponentTransfer>`, // gris seuls, grain de papier, trait qui tremble
     aquarelle: `<feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.8" result="h"/><feColorMatrix in="d" type="saturate" values="1.6" result="s"/><feMerge result="m"><feMergeNode in="h"/><feMergeNode in="s"/></feMerge><feComponentTransfer in="m">${ch('type="linear" slope=".78" intercept=".24"')}</feComponentTransfer>`, // couleurs qui bavent, très lumineuses
@@ -1055,6 +1056,8 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   if (!personTrait(p, 'haircolor') && cat === 'senior') r.haircolor = 'gris';
   const skin = SKINS[r.skin][1], hair = HAIRC[r.haircolor][1], hairD = shade(hair, 0.68), top = COLORS[r.top][1], bot = COLORS[r.bottom][1];
   const preview = o.preview;
+  const outline = o.style === 'trait', comic = o.style === 'bd', wash = o.style === 'aquarelle';
+  const strokeScale = comic ? 1.24 : wash ? .78 : 1;
   const out = [], F = `filter="url(#${pre}h)"`;
   let clips = 0;
   const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`;
@@ -1064,14 +1067,14 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const sh = (d, fill, o = {}) => {
     const { sw = 1.5, line = true, op = 0.85, mask = true, shadeX = null, shadeOp = 0.42 } = o;
     if (fill && mask) out.push(`<path d="${d}" fill="${paper}" ${F}/>`);
-    if (fill) out.push(`<path d="${d}" fill="${fill}" fill-opacity="${op}" transform="translate(${preview ? "0 0" : "1.2 1.1"})" filter="url(#${pre}w)"/>`);
-    if (fill && shadeX !== null) {
+    if (fill && !outline) out.push(`<path d="${d}" fill="${fill}" fill-opacity="${comic ? 1 : wash ? op * .86 : op}" transform="translate(${preview ? "0 0" : "1.2 1.1"})" filter="url(#${pre}w)"/>`);
+    if (!outline && fill && shadeX !== null) {
       const id = `${pre}c${clips++}`;
       out.push(`<clipPath id="${id}"><path d="${d}"/></clipPath><rect x="${shadeX}" y="0" width="240" height="240" fill="${shade(fill, 0.7)}" fill-opacity="${shadeOp}" clip-path="url(#${id})" filter="url(#${pre}w)"/>`);
     }
-    if (line) out.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`);
+    if (line) out.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw * strokeScale}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`);
   };
-  const line = (d, sw = 1.1, col = ink, op = 1) => out.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`);
+  const line = (d, sw = 1.1, col = ink, op = 1) => out.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw * strokeScale}" stroke-opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`);
   const dot = (x, y, rr, col) => out.push(`<circle cx="${x}" cy="${y}" r="${rr}" fill="${col}" ${F}/>`);
   const cx = 120;
   let hy, hr, rx, shY = 0, S = 0;
@@ -1384,7 +1387,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   return `<defs>${filters}</defs>${out.join('')}`;
 }
 let figId = 0;
-const personThumb = (p, date) => `<svg viewBox="0 0 240 240" aria-hidden="true">${personBody(p, catAt(p, date || todayStr()) || 'adulte', 'f' + figId++ + '-', '#5a432b', '#f4e8c8')}</svg>`;
+const personThumb = p => portraitDrawing(p, 'body');
 let personSeq = 0;
 const newPerson = (a = {}) => ({ id: 'p' + ++personSeq, a, photos: [], consent: false, open: true });
 
@@ -1825,27 +1828,29 @@ function portraitBox(p, view) {
   const width = radius * (view === 'face' ? 3.25 : 4.15);
   return `${120 - width / 2} ${y - width * .51} ${width} ${width}`;
 }
-function portraitDrawing(p, view, styled = false) {
+function portraitDrawing(p, view, original = false) {
   const id = 'look' + figId++ + '-';
   const cat = catAt(p, todayStr()) || 'adulte';
-  const filter = styled ? drawFilter(id + 'style', drawOf(S)) : '';
-  const body = personBody(p, cat, id, '#403737', '#fffdf8', { preview: true });
-  return `<svg viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${body}</g></svg>`;
+  const style = original ? 'original' : drawOf(S);
+  const theme = original ? { ink: '#403737', bg: '#fffdf8' } : drawTheme(THEMES[S.theme], style);
+  const filter = drawFilter(id + 'style', style);
+  const body = personBody(p, cat, id, theme.ink, theme.bg, { preview: true, style });
+  return `<svg data-portrait-style="${style}" viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${body}</g></svg>`;
 }
 function portraitStrip(p) {
   return `<button type="button" class="look-view" data-view="head" aria-label="Agrandir le visage">${portraitDrawing(p, 'head')}</button>
     <button type="button" class="look-view" data-view="body" aria-label="Agrandir la silhouette">${portraitDrawing(p, 'body')}</button>
-    <div class="look-actions"><button type="button" class="link" data-view="style">Voir en grand ↗</button>
+    <div class="look-actions"><button type="button" class="link" data-view="body">Voir en grand ↗</button>
     <span>${esc(DRAW[drawOf(S)].label)}</span></div>`;
 }
 function showPortrait(p, view) {
   const dialog = $('#lookDialog');
   const paint = mode => {
-    $('#lookImage').innerHTML = portraitDrawing(p, mode === 'style' ? 'body' : mode, mode === 'style');
+    $('#lookImage').innerHTML = portraitDrawing(p, mode === 'original' ? 'body' : mode, mode === 'original');
     dialog.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
   };
   $('#lookTitle').textContent = p.a.name || 'Mon personnage';
-  $('#lookStyle').textContent = DRAW[drawOf(S)].label;
+  $('#lookImage').setAttribute('aria-label', DRAW[drawOf(S)].label);
   dialog.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => paint(button.dataset.mode));
   paint(view);
   dialog.showModal();
