@@ -886,7 +886,61 @@ const CLOTH_WORD = 'bleu(?:e)?|vert(?:e)?|gris(?:e)?|noir(?:e)?|blanc(?:he)?|rou
 const baseColor = (word) => ({ blanche: 'blanc', rousse: 'roux', verte: 'vert', violette: 'violet', grise: 'gris', brune: 'brun', blonde: 'blond', bleue: 'bleu', noire: 'noir' }[word] || word);
 const TOP_WORDS = { 'col roule': 'Col roulé', mariniere: 'Marinière', debardeur: 'Débardeur', costume: 'Costume', 'sweat a capuche': 'Sweat à capuche', pull: 'Pull', veste: 'Veste', chemise: 'Chemise', 't-shirt': 'T-shirt', tshirt: 'T-shirt', manteau: 'Manteau', polo: 'Polo', gilet: 'Gilet', doudoune: 'Doudoune', sweat: 'Sweat à capuche' };
 const BOTTOM_WORDS = { 'robe longue': 'Robe longue', 'jupe longue': 'Jupe longue', jogging: 'Jogging', jean: 'Jean', pantalon: 'Pantalon', jupe: 'Jupe', robe: 'Robe', salopette: 'Salopette', short: 'Short' };
+// Bibliothèque de détails vectoriels. Chaque pièce se dessine dans son repère local.
+const PORTRAIT_PARTS = {
+  expression: {
+    'Sourire': { mouth:'M-5.7 10.6 Q-.4 12.7 5.8 10.1 Q.4 17.4 -5.7 10.6Z', teeth:'M-4.6 11.2Q0 12.7 4.8 10.8Q.2 14.8 -4.6 11.2' },
+    'Rire': { mouth:'M-6 10 Q0 11.8 6 10 C5 18 -5 18 -6 10Z', teeth:'M-5 10.6Q0 12 5 10.6L4 12Q0 13 -4 12Z', closed:2 },
+    'Serein': { line:'M-4.4 11.6Q0 14.9 4.4 11.6', closed:1 },
+    'Sérieux': { line:'M-4 12.5Q0 11.9 4 12.5' },
+    'Étonné': { mouth:'M-2.2 13a2.2 2.8 0 1 0 4.4 0a2.2 2.8 0 1 0 -4.4 0', lift:2 },
+    'Clin d’œil': { line:'M-5 11Q-.5 15 5 10', wink:true }
+  },
+  age: {
+    bebe:'M-7 6q.8 1 2 0 M5 6q1.2 1 2 0',
+    enfant:'M-14 8l2 1 M14 8l-2 1',
+    ado:'M-14 -1q3 -3 6 -2 M14 -1q-3 -3 -6 -2',
+    adulte:'M-11 5q2 1.5 4 1 M11 5q-2 1.5 -4 1 M-2 16q2 .6 4 0',
+    senior:'M-8 -8Q0 -10 8 -8 M-5 -11Q0 -12 5 -11 M-12 5q3 2 6 1 M12 5q-3 2 -6 1 M-5 8Q-9 10 -8 14 M5 8Q9 10 8 14 M-3 16Q0 17 3 16'
+  },
+  shoes: {
+    Baskets:'M-5 -4l3 -2 4 2 3 -1 M-6 -.3h12',
+    Bottines:'M-5 -12h10 M-2 -10l4 2m0 -2l-4 2 M-4 -5l2 2h7',
+    Bottes:'M-5 -16h10 M-5 -14h10 M2 -16v3h3v-3 M-4 -7q3 -2 8 0',
+    Ville:'M-6 -3q6 -3 12 0 M-2 -6l4 1m0 -1l-4 1',
+    Escarpins:'M-5 -2q4 2 10 -1 M0 -4l-2 -1v2l4 -2v2Z',
+    Sandales:'M-5 -5L4 -1 M4 -5L-5 -1 M-6 0h12'
+  },
+  topkind: {
+    Pull:'M-16 32q2 5 9 6 M15 28q-4 9 -9 10',
+    'Col roulé':'M-7 2v4 M-4 2v4 M-1 2v4 M2 2v4 M5 2v4 M8 2v4',
+    Marinière:'M-11 1Q0 13 11 1 M-9 1Q0 10 9 1',
+    'T-shirt':'M-10 1Q0 15 10 1 M-9 1Q0 12 9 1 M7 14h10v8l-5 3 -5 -3Z',
+    Débardeur:'M-16 1Q-14 16 -22 18 M16 1Q14 16 22 18',
+    Polo:'M-2 7v11h4V7 M-1 11h2 M-1 15h2',
+    Chemise:'M6 17h11v9l-5 3 -6 -3Z M6 20h11',
+    Gilet:'M-16 35h10v6h-10Z M16 35H6v6h10Z',
+    Veste:'M-18 37l10 3 M18 37l-10 3 M9 18l9 -2',
+    Costume:'M9 19l9 -1 M10 18l2 -3 2 2 2 -3 1 4',
+    'Sweat à capuche':'M-10 32h20l6 10v5h-32v-5Z M-14 41l6 -7 M14 41l-6 -7',
+    Doudoune:'M-17 42l7 -8 M17 42l-7 -8 M-2 10h4v5h-4Z',
+    Manteau:'M-17 31h9v3h-9Z M17 31H8v3h9Z'
+  },
+  outfit: {
+    Pantalon:'M-18 2l6 8 M18 2l-6 8 M0 3v9',
+    Jean:'M-20 1q2 8 10 7 M20 1q-2 8 -10 7 M0 0v10q4 0 4 -8',
+    Jogging:'M0 1q-8 5 -3 8 M0 1q7 4 4 11',
+    Short:'M-19 4h9v7h-9Z M19 4h-9v7h9Z',
+    Salopette:'M-7 -20h14v8l-7 3 -7 -3Z M-7 -17h14',
+    Jupe:'M-11 1l-4 18 M11 1l4 18 M-4 1l-1 19 M4 1l1 19',
+    'Jupe longue':'M-10 1l-6 42 M10 1l6 42 M0 1v42',
+    Robe:'M-12 0l-4 18 M12 0l4 18 M-7 -1Q0 -6 7 -1',
+    'Robe longue':'M-11 1q-5 20 -4 41 M11 1q5 20 4 41 M-4 0l-1 42 M4 0l1 42'
+  }
+};
+
 const DESCRIPTION_TRAITS = {
+  expression: [[/clin d.oeil|clin d.œil/, 'Clin d’œil'], [/eclat de rire|rit aux eclats|rigol|rieur|rieuse/, 'Rire'], [/serieux|serieuse/, 'Sérieux'], [/etonne|surpris/, 'Étonné'], [/serein|paisible|yeux fermes/, 'Serein'], [/souri/, 'Sourire']],
   cat: [[/\b(?:bebe|nourrisson|nouveau-ne)\b/, 'Bébé'], [/\b(?:enfant|fillette|petit garcon|petite fille)\b/, 'Enfant'], [/\b(?:ado|adolescent(?:e)?)\b/, 'Adolescent'], [/\b(?:senior|agee?|grand-mere|grand-pere)\b/, 'Senior'], [/\b(?:adulte|femme|homme)\b/, 'Adulte']],
   sex: [[/\b(?:femme|fille|fillette|adolescente|grand-mere)\b/, 'Féminin'], [/\b(?:homme|garcon|adolescent|grand-pere)\b/, 'Masculin']],
   height: [[/\b(?:de petite taille|petit(?:e)? de taille)\b/, 'Petite'], [/\b(?:de grande taille|grand(?:e)? de taille)\b/, 'Grande']],
@@ -954,7 +1008,7 @@ function catAt(p, date, inferAge = true) {
   return catKey(p.a.cat || (inferAge ? inferredLook(p).cat : undefined)) || null;
 }
 const isChild = (p) => ['bebe', 'enfant', 'ado'].includes(catAt(p, todayStr()));
-const PDEF = { height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
+const PDEF = { expression: 'Sourire', height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
   topkind: 'Pull', top: 'bleu', outfit: 'Pantalon', bottom: 'gris', shoes: 'Bottines', shoecolor: 'marron', accessory: 'Aucun', jewel: 'Aucun' };
 // anciennes valeurs (avant le créateur d'avatar) ramenées aux nouvelles
 const LEGACY = { glasses: { Oui: 'Rondes' }, beard: { Barbe: 'Courte' }, outfit: { 'Robe ou jupe': 'Jupe' } };
@@ -966,12 +1020,13 @@ const PSECS = ['Identité', 'Silhouette', 'Visage', 'Cheveux', 'Tenue', 'Accesso
 const PQ = [
   { sec: 'Identité', id: 'name', label: 'Prénom', type: 'text', ph: 'Léa' },
   { sec: 'Identité', id: 'link', label: 'Lien avec vous', type: 'text', ph: 'Ma fille, mon père, mon amie…' },
-  { sec: 'Identité', id: 'sex', label: 'Sexe', type: 'choice', options: ['Féminin', 'Masculin', 'Non précisé'] },
+  { sec: 'Identité', id: 'sex', vis: true, label: 'Sexe', type: 'choice', options: ['Féminin', 'Masculin', 'Non précisé'] },
   { sec: 'Identité', id: 'birth', label: "Date de naissance (sert à calculer l'âge sur chaque souvenir)", type: 'date' },
-  { sec: 'Identité', id: 'cat', label: "Ou tranche d'âge", type: 'choice', options: Object.values(CATS) },
-  { sec: 'Silhouette', id: 'height', label: 'Taille', type: 'choice', options: ['Petite', 'Moyenne', 'Grande'] },
+  { sec: 'Identité', id: 'cat', vis: true, label: "Ou tranche d'âge", type: 'choice', options: Object.values(CATS) },
+  { sec: 'Silhouette', id: 'height', vis: true, label: 'Taille', type: 'choice', options: ['Petite', 'Moyenne', 'Grande'] },
   { sec: 'Silhouette', id: 'build', vis: true, label: 'Silhouette', type: 'choice', options: ['Mince', 'Moyenne', 'Forte'] },
   { sec: 'Silhouette', id: 'skin', label: 'Teinte de peau', type: 'color', palette: SKINS },
+  { sec: 'Visage', id: 'expression', label: 'Expression', type: 'choice', vis: true, options: Object.keys(PORTRAIT_PARTS.expression) },
   { sec: 'Visage', id: 'face', label: 'Forme du visage', type: 'choice', vis: true, options: ['Ovale', 'Rond', 'Carré', 'Allongé'] },
   { sec: 'Visage', id: 'eyes', label: 'Couleur des yeux', type: 'color', palette: EYES },
   { sec: 'Visage', id: 'brows', label: 'Sourcils', type: 'choice', vis: true, options: ['Fins', 'Moyens', 'Épais'] },
@@ -991,7 +1046,7 @@ const PQ = [
   { sec: 'Accessoires', id: 'jewel', vis: true, label: 'Autre accessoire', type: 'choice', options: ['Aucun', "Boucles d'oreilles", 'Collier', 'Montre', 'Sac'] },
   { sec: 'Accessoires', id: 'notes', label: 'Autre détail qui les rend reconnaissables', type: 'text', ph: 'Toujours un chapeau de paille' },
 ];
-const EN = { Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
+const EN = { Sourire:'smiling', Rire:'laughing', 'Sérieux':'serious expression', Serein:'peaceful closed eyes', 'Étonné':'surprised', 'Clin d’œil':'winking', Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
   'Très courts': 'very short', 'Mi-longs': 'shoulder-length', Frisés: 'afro-textured', Tresses: 'braided', 'Queue de cheval': 'ponytail', Dégarni: 'balding',
   Ovale: 'oval', Rond: 'round', Carré: 'square', Allongé: 'long', Fins: 'thin', Moyens: 'medium', Épais: 'thick', Rondes: 'round', Rectangulaires: 'rectangular', Papillon: 'cat-eye', Solaires: 'sun',
   'Trois jours': 'stubble', Courte: 'short beard', Longue: 'long beard', Bouc: 'goatee', Pull: 'knitted sweater', 'T-shirt': 't-shirt', Chemise: 'shirt', Veste: 'open jacket over a light t-shirt', 'Sweat à capuche': 'hoodie',
@@ -1032,11 +1087,11 @@ function personDesc(p, date) {
   const low = (v) => v.toLowerCase(), col = (k) => low(COLORS[r[k]][0]), colEn = (k) => COLORS[r[k]][2];
   const hair = r.hairstyle === 'Chauve' ? 'chauve' : hairFr(r.hairstyle, plur(low(HAIRC[r.haircolor][0]))) + (r.fringe === 'Oui' ? ' avec frange' : '');
   const dress = r.outfit.startsWith('Robe'), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
-  const fr = [whoWord(p, cat, 0), r.height !== 'Moyenne' && !baby && `${low(r.height)} taille`, `silhouette ${low(r.build)}`, `peau ${SKIN_WORDS[r.skin][0]}`, r.face !== 'Ovale' && `visage ${low(r.face)}`,
+  const fr = [whoWord(p, cat, 0), low(r.expression), r.height !== 'Moyenne' && !baby && `${low(r.height)} taille`, `silhouette ${low(r.build)}`, `peau ${SKIN_WORDS[r.skin][0]}`, r.face !== 'Ovale' && `visage ${low(r.face)}`,
     `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
     r.mark !== 'Aucun' && low(r.mark), !baby && (dress ? wear(r.outfit, 'top') : wear(r.topkind, 'top')), !baby && !dress && wear(r.outfit, 'bottom'), !baby && wear(r.shoes, 'shoecolor'),
     baby && `grenouillère ${col('top')}`, r.accessory !== 'Aucun' && low(r.accessory), r.jewel !== 'Aucun' && low(r.jewel), p.a.notes].filter(Boolean).join(', ');
-  const enl = [`${name}: a ${whoWord(p, cat, 1)}`, r.height !== 'Moyenne' && !baby && en(r.height), `${en(r.build)} build`, `${SKIN_WORDS[r.skin][1]} skin`, r.face !== 'Ovale' && `${en(r.face)} face`,
+  const enl = [`${name}: a ${whoWord(p, cat, 1)}`, en(r.expression), r.height !== 'Moyenne' && !baby && en(r.height), `${en(r.build)} build`, `${SKIN_WORDS[r.skin][1]} skin`, r.face !== 'Ovale' && `${en(r.face)} face`,
     `${EYES[r.eyes][2]} eyes`, r.brows !== 'Moyens' && `${en(r.brows)} eyebrows`, r.hairstyle === 'Chauve' ? 'bald' : hairEn(r.hairstyle, en(r.haircolor)) + (r.fringe === 'Oui' ? ' with a fringe' : ''),
     r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
     baby ? `${colEn('top')} onesie` : dress ? `${colEn('top')} ${en(r.outfit)}` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
@@ -1082,36 +1137,15 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const line = (d, sw = 1.1, col = ink, op = 1) => out.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw * strokeScale}" stroke-opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`);
   const dot = (x, y, rr, col) => out.push(`<circle cx="${x}" cy="${y}" r="${rr}" fill="${col}" ${F}/>`);
   const cx = 120;
+  const detail = (category, key, x, y, sx=1, sy=sx) => {
+    const path = PORTRAIT_PARTS[category][key];
+    if (!path) return;
+    out.push(`<g transform="translate(${x} ${y}) scale(${sx} ${sy})">`);
+    line(path, category==='age' ? .56 : .8, ink, category==='age' ? .46 : .68);
+    out.push('</g>');
+  };
   let hy, hr, rx, shY = 0, S = 0;
-
-  if (baby) {
-    // ---- bébé assis, en grenouillère ----
-    hr = 31; hy = 100; rx = hr * 0.98;
-    sh(ell(cx, 203, 46, 5), '#8f7a5a', { line: false, op: 0.3, mask: false });
-    for (const sg of [-1, 1]) sh(ell(cx + sg * 17, 198, 14, 8.5), top, { shadeX: sg > 0 ? cx + 22 : 999 });
-    sh(`M${cx - 20} ${hy + hr * 0.85}C${cx - 36} ${hy + hr + 14} ${cx - 38} 190 ${cx - 26} 197L${cx + 26} 197C${cx + 38} 190 ${cx + 36} ${hy + hr + 14} ${cx + 20} ${hy + hr * 0.85}Q${cx} ${hy + hr * 0.75} ${cx - 20} ${hy + hr * 0.85}Z`, top, { shadeX: cx + 12 });
-    line(`M${cx - 12} ${hy + hr * 0.9}Q${cx} ${hy + hr * 1.18} ${cx + 12} ${hy + hr * 0.9}`, 1);
-    for (const y of [152, 166]) dot(cx, y, 1.6, paper);
-    for (const sg of [-1, 1]) {
-      const X = (d) => cx + sg * d;
-      sh(`M${X(18)} 136C${X(30)} 140 ${X(35)} 156 ${X(32)} 168L${X(23)} 169C${X(24)} 158 ${X(20)} 148 ${X(13)} 142Z`, top, { sw: 1.3 });
-      sh(ell(X(28), 172, 6.2), skin, { sw: 1.2 });
-      sh(ell(X(30), 197, 5.6, 7.2), skin, { sw: 1.2 });
-    }
-  } else {
-    // ---- silhouette debout ----
-    const A = figOf(p, cat), c = { Mince: 0.86, Moyenne: 1, Forte: 1.2 }[r.build] || 1;
-    const k = { enfant: 0.3, ado: 0.7 }[cat] ?? 1; // différence de silhouette selon le sexe, plus faible chez l'enfant
-    const sexS = sex === 'm' ? 1 + 0.07 * k : sex === 'f' ? 1 - 0.09 * k : 1;
-    const waistF = sex === 'f' ? 0.86 - 0.14 * k : 0.9, hipF = sex === 'f' ? 0.86 + 0.08 * k : 0.84;
-    S = A.sw * c * sexS;
-    const Wd = S * waistF * (1 + (c - 1) * 0.8), Hp = S * hipF * (1 + (c - 1) * 0.6);
-    const footY = 204, hipY = footY - A.lh, legBot = footY - 7;
-    shY = hipY - A.th; hr = A.hr; hy = shY - 6 - hr; rx = hr * 0.94;
-    const waistY = shY + A.th * 0.6, kneeY = hipY + A.lh * 0.42, dress = ['Jupe', 'Robe', 'Jupe longue', 'Robe longue'].includes(r.outfit), bt = r.outfit.startsWith('Robe') ? top : bot, shortY = hipY + A.lh * 0.32;
-    const longW = r.outfit.endsWith('longue'), hemY = longW ? legBot - 13 : kneeY, tk = r.topkind;
-    const halfW = (y) => (y < waistY ? S + (Wd - S) * Math.min(1, Math.max(0, (y - shY - 10) / (waistY - shY - 10))) : Wd + (Hp - Wd) * Math.min(1, (y - waistY) / (hipY - waistY))) - 2.2; // demi-largeur du buste
-    sh(ell(cx, footY + 2, Hp + 20, 5), '#8f7a5a', { line: false, op: 0.3, mask: false });
+  function backHair(A) {
     // cheveux longs ou bouclés : partie arrière, derrière le corps
     if (r.hairstyle === 'Frisés') sh(ell(cx, hy - hr * 0.2, rx * 1.5, hr * 1.28), hair, { shadeX: cx + rx * 0.5 });
     if (r.hairstyle === 'Queue de cheval') sh(`M${cx + rx * 0.5} ${hy - hr * 0.8}C${cx + rx + 10} ${hy - hr * 0.6} ${cx + rx + 12} ${hy + hr * 0.6} ${cx + rx + 6} ${shY + 14}C${cx + rx + 2} ${shY + 6} ${cx + rx + 3} ${hy + hr * 0.2} ${cx + rx * 0.6} ${hy - hr * 0.2}Z`, hair, { shadeX: cx + rx + 4 });
@@ -1139,6 +1173,38 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       for (let a = 150; a <= 390; a += 20) { const t = (a * Math.PI) / 180, yy = hy + Math.sin(t) * hr * 1.02; if (yy > hy + hr * low) continue; sh(ell(cx + Math.cos(t) * rx * 1.05, yy, hr * 0.34), hair, { sw: 1.1 }); }
       if (sex === 'f') for (const sg of [-1, 1]) for (const yy of [hy + hr * 0.6, hy + hr * 1.0]) sh(ell(cx + sg * (rx + 2), yy, hr * 0.3), hair, { sw: 1.1 });
     }
+  }
+
+  if (baby) {
+    // ---- bébé assis, en grenouillère ----
+    hr = 31; hy = 100; rx = hr * 0.98; shY=134;
+    backHair({th:60});
+    sh(ell(cx, 203, 46, 5), '#8f7a5a', { line: false, op: 0.3, mask: false });
+    for (const sg of [-1, 1]) sh(ell(cx + sg * 17, 198, 14, 8.5), top, { shadeX: sg > 0 ? cx + 22 : 999 });
+    sh(`M${cx - 20} ${hy + hr * 0.85}C${cx - 36} ${hy + hr + 14} ${cx - 38} 190 ${cx - 26} 197L${cx + 26} 197C${cx + 38} 190 ${cx + 36} ${hy + hr + 14} ${cx + 20} ${hy + hr * 0.85}Q${cx} ${hy + hr * 0.75} ${cx - 20} ${hy + hr * 0.85}Z`, top, { shadeX: cx + 12 });
+    line(`M${cx - 12} ${hy + hr * 0.9}Q${cx} ${hy + hr * 1.18} ${cx + 12} ${hy + hr * 0.9}`, 1);
+    for (const y of [152, 166]) dot(cx, y, 1.6, paper);
+    for (const sg of [-1, 1]) {
+      const X = (d) => cx + sg * d;
+      sh(`M${X(18)} 136C${X(30)} 140 ${X(35)} 156 ${X(32)} 168L${X(23)} 169C${X(24)} 158 ${X(20)} 148 ${X(13)} 142Z`, top, { sw: 1.3 });
+      sh(ell(X(28), 172, 6.2), skin, { sw: 1.2 });
+      sh(ell(X(30), 197, 5.6, 7.2), skin, { sw: 1.2 });
+    }
+  } else {
+    // ---- silhouette debout ----
+    const A = figOf(p, cat), c = { Mince: 0.86, Moyenne: 1, Forte: 1.2 }[r.build] || 1;
+    const k = { enfant: 0.3, ado: 0.7 }[cat] ?? 1; // différence de silhouette selon le sexe, plus faible chez l'enfant
+    const sexS = sex === 'm' ? 1 + 0.07 * k : sex === 'f' ? 1 - 0.09 * k : 1;
+    const waistF = sex === 'f' ? 0.86 - 0.14 * k : 0.9, hipF = sex === 'f' ? 0.86 + 0.08 * k : 0.84;
+    S = A.sw * c * sexS;
+    const Wd = S * waistF * (1 + (c - 1) * 0.8), Hp = S * hipF * (1 + (c - 1) * 0.6);
+    const footY = 204, hipY = footY - A.lh, legBot = footY - 7;
+    shY = hipY - A.th; hr = A.hr; hy = shY - 6 - hr; rx = hr * 0.94;
+    const waistY = shY + A.th * 0.6, kneeY = hipY + A.lh * 0.42, dress = ['Jupe', 'Robe', 'Jupe longue', 'Robe longue'].includes(r.outfit), bt = r.outfit.startsWith('Robe') ? top : bot, shortY = hipY + A.lh * 0.32;
+    const longW = r.outfit.endsWith('longue'), hemY = longW ? legBot - 13 : kneeY, tk = r.topkind;
+    const halfW = (y) => (y < waistY ? S + (Wd - S) * Math.min(1, Math.max(0, (y - shY - 10) / (waistY - shY - 10))) : Wd + (Hp - Wd) * Math.min(1, (y - waistY) / (hipY - waistY))) - 2.2; // demi-largeur du buste
+    sh(ell(cx, footY + 2, Hp + 20, 5), '#8f7a5a', { line: false, op: 0.3, mask: false });
+    backHair(A);
     // jambes et chaussures
     for (const sg of [-1, 1]) {
       const X = (d) => cx + sg * d;
@@ -1163,6 +1229,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
         if (r.shoes === 'Baskets') { sh(`M${lc - 8.5} ${footY - 2.5}H${lc + 8.5}V${footY + 1}H${lc - 8.5}Z`, '#fbf6ea', { sw: 1 }); for (const dx of [-3, 0, 3]) dot(lc + dx, footY - 6, 0.7, '#fffaf0'); }
         else line(`M${lc - 7} ${footY - 1}H${lc + 7}`, 0.7, '#fffaf0', 0.5); // semelle
       }
+      detail('shoes',r.shoes,lc,footY,sg,1);
     }
     // haut (pull, chemise…) puis jupe
     sh(`M${cx - S * 0.5} ${shY - 2}Q${cx} ${shY + 7} ${cx + S * 0.5} ${shY - 2}C${cx + S * 0.88} ${shY - 2} ${cx + S} ${shY + 3} ${cx + S} ${shY + 12}C${cx + S * 0.98} ${waistY - 12} ${cx + Wd} ${waistY - 6} ${cx + Wd} ${waistY}C${cx + Wd} ${waistY + 8} ${cx + Hp} ${hipY - 10} ${cx + Hp} ${hipY}L${cx - Hp} ${hipY}C${cx - Hp} ${hipY - 10} ${cx - Wd} ${waistY + 8} ${cx - Wd} ${waistY}C${cx - Wd} ${waistY - 6} ${cx - S * 0.98} ${waistY - 12} ${cx - S} ${shY + 12}C${cx - S} ${shY + 3} ${cx - S * 0.88} ${shY - 2} ${cx - S * 0.5} ${shY - 2}Z`, top, { shadeX: cx + S * 0.35 });
@@ -1187,6 +1254,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     if (tk === 'Chemise') { for (const sg of [-1, 1]) sh(`M${cx} ${shY + 4}L${cx + sg * S * 0.42} ${shY - 1}L${cx + sg * S * 0.3} ${shY + 9}Z`, shade(top, 1.18), { sw: 1 }); for (let y = shY + 12; y < hipY - 6; y += 9) dot(cx, y, 1.1, ink); }
     if (tk === 'Veste') { sh(`M${cx - S * 0.2} ${shY + 2}L${cx + S * 0.2} ${shY + 2}L${cx + S * 0.16} ${hipY}L${cx - S * 0.16} ${hipY}Z`, '#f6efe0', { sw: 1 }); for (const sg of [-1, 1]) line(`M${cx + sg * S * 0.45} ${shY}L${cx + sg * S * 0.2} ${waistY - 4}`, 1, ink, 0.8); }
     if (tk === 'Sweat à capuche') { sh(`M${cx - S * 0.62} ${shY + 1}Q${cx} ${shY - 12} ${cx + S * 0.62} ${shY + 1}Q${cx} ${shY + 10} ${cx - S * 0.62} ${shY + 1}Z`, shade(top, 0.85), { sw: 1.1 }); sh(`M${cx - S * 0.45} ${waistY + 2}H${cx + S * 0.45}L${cx + S * 0.55} ${hipY - 5}H${cx - S * 0.55}Z`, top, { sw: 0.9 }); for (const sg of [-1, 1]) line(`M${cx + sg * 4} ${shY + 4}v12`, 0.8, '#fffaf0'); }
+    detail('topkind',tk,cx,shY,S/28,A.th/58);
     if (r.outfit === 'Salopette') {
       const by = shY + A.th * 0.34;
       for (const sg of [-1, 1]) { const d = `M${cx + sg * S * 0.36} ${by + 2}L${cx + sg * S * 0.58} ${shY - 1}`; line(d, 4); line(d, 2.4, bot); }
@@ -1199,6 +1267,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       sh(`M${cx - Wd - 1} ${waistY}L${cx + Wd + 1} ${waistY}C${cx + Wd + 6} ${waistY + 12} ${cx + Hp * 1.35} ${hemY - 12} ${cx + Hp * fl} ${hemY}Q${cx} ${hemY + 9} ${cx - Hp * fl} ${hemY}C${cx - Hp * 1.35} ${hemY - 12} ${cx - Wd - 6} ${waistY + 12} ${cx - Wd - 1} ${waistY}Z`, bt, { shadeX: cx + Hp * 0.5 });
       for (const sg of [-1, 1]) line(`M${cx + sg * Hp * 0.4} ${waistY + 12}Q${cx + sg * Hp * 0.62} ${hemY - 10} ${cx + sg * Hp * 0.75} ${hemY + 3}`, 0.8, ink, 0.55);
     }
+    detail('outfit',r.outfit,cx,dress ? waistY+2 : hipY,Hp/24,A.lh/72);
     if (tk === 'Manteau') {
       const cy2 = hipY + A.lh * 0.5;
       sh(`M${cx - Hp - 1} ${hipY - 8}H${cx + Hp + 1}L${cx + Hp * 1.22} ${cy2}Q${cx} ${cy2 + 4} ${cx - Hp * 1.22} ${cy2}Z`, top, { shadeX: cx + Hp * 0.4 });
@@ -1218,6 +1287,10 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       if (tee && !bare) sh(`M${X(S - 5)} ${shY + 3}C${X(S + 5)} ${shY + 2} ${X(S + 10)} ${shY + 14} ${X(S + 10.5)} ${shY + A.th * 0.3}L${X(S + 0.5)} ${shY + A.th * 0.34}C${X(S)} ${shY + 18} ${X(S - 1)} ${shY + 12} ${X(S - 5)} ${shY + 3}Z`, top, { sw: 1.2 });
       else line(`M${X(S + 0.8)} ${wristY - 3}L${X(S + 8.6)} ${wristY - 3}`, 0.8, ink, 0.6);
       if (r.jewel === 'Montre' && sg < 0) sh(`M${X(S + 0.6)} ${wristY - 2.5}H${X(S + 8.8)}V${wristY + 0.5}H${X(S + 0.6)}Z`, '#d8a85c', { sw: 0.8 });
+      if(r.jewel==='Montre' && sg<0) {
+        sh(ell(X(S+4.6),wristY-1.6,3),'#fff4d8',{sw:.78});
+        line(`M${X(S+4.6)} ${wristY-3.5}v2l1.5 .4`,.65);
+      }
       out.push(`<g transform="translate(${X(S+4.6)} ${wristY}) scale(${sg} 1)">`);
       sh('M-3 -.5 Q-6 3 -5 7 Q-4 8 -3 5 L-2 9 Q0 13 3 9 Q5 5 3 -.5Z', skin, {sw:.9});
       line('M-2 5L0 10 M.3 6L1.5 10 M2 6L3 9',.48,ink,.65);
@@ -1237,7 +1310,11 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     }
     sh(`M${cx - hr * 0.27} ${hy + hr * 0.7}V${shY + 3}Q${cx} ${shY + 7} ${cx + hr * 0.27} ${shY + 3}V${hy + hr * 0.7}Z`, skin, { shadeX: cx + 2, sw: 1.2 });
     if (tk === 'Col roulé' || tk === 'Doudoune') { sh(`M${cx - hr * 0.4} ${hy + hr * 0.92}H${cx + hr * 0.4}L${cx + hr * 0.46} ${shY + 5}Q${cx} ${shY + 9} ${cx - hr * 0.46} ${shY + 5}Z`, tk === 'Doudoune' ? shade(top, 0.88) : top, { sw: 1.2 }); line(`M${cx - hr * 0.38} ${hy + hr * 0.92 + 3}H${cx + hr * 0.38}M${cx - hr * 0.42} ${shY}H${cx + hr * 0.42}`, 0.7, ink, 0.5); }
-    if (r.jewel === 'Collier' && tk !== 'Col roulé') line(`M${cx - hr * 0.3} ${shY + 1}Q${cx} ${shY + 9} ${cx + hr * 0.3} ${shY + 1}`, 1.2, '#d8a85c');
+    if (r.jewel === 'Collier') line(`M${cx - hr * 0.3} ${shY + 1}Q${cx} ${shY + 9} ${cx + hr * 0.3} ${shY + 1}`, 1.2, '#d8a85c');
+    if (r.jewel === 'Collier') {
+      line(`M${cx-8} ${shY+5}Q${cx} ${shY+15} ${cx+8} ${shY+5}`,.86,'#bc8735');
+      sh(ell(cx,shY+11,1.8,2.2),'#eaba63',{sw:.55});
+    }
     if (r.jewel === 'Sac' && !o.carry) { line(`M${cx + S * 0.55} ${shY + 1}L${cx - S * 0.75} ${hipY - 6}`, 1.6, '#7a5236'); sh(`M${cx - S - 6} ${hipY - 12}H${cx - S + 8}V${hipY + 4}H${cx - S - 6}Z`, '#a9714b', { sw: 1.1 }); }
     if (o.carry) {
       // bébé emmailloté dans les bras : tête contre l'épaule gauche, bras droit sous le lange
@@ -1298,10 +1375,13 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   if (bd === 'Favoris') for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.99} ${hy - hr * 0.1}C${cx + sg * rx * 1.01} ${hy + hr * 0.25} ${cx + sg * rx * 0.96} ${hy + hr * 0.5} ${cx + sg * rx * 0.86} ${hy + hr * 0.62}L${cx + sg * rx * 0.68} ${hy + hr * 0.5}C${cx + sg * rx * 0.74} ${hy + hr * 0.3} ${cx + sg * rx * 0.76} ${hy + hr * 0.1} ${cx + sg * rx * 0.76} ${hy - hr * 0.1}Z`, beardC, { mask: false, sw: 1 });
   if (bd === 'Bouc') sh(`M${cx - hr * 0.42} ${hy + hr * 0.66}C${cx - hr * 0.44} ${hy + hr * 0.92} ${cx - hr * 0.24} ${hy + hr * 1.1} ${cx} ${hy + hr * 1.12}C${cx + hr * 0.24} ${hy + hr * 1.1} ${cx + hr * 0.44} ${hy + hr * 0.92} ${cx + hr * 0.42} ${hy + hr * 0.66}L${cx + hr * 0.3} ${hy + hr * 0.68}C${cx + hr * 0.28} ${hy + hr * 0.84} ${cx + hr * 0.16} ${hy + hr * 0.88} ${cx} ${hy + hr * 0.88}C${cx - hr * 0.16} ${hy + hr * 0.88} ${cx - hr * 0.28} ${hy + hr * 0.84} ${cx - hr * 0.3} ${hy + hr * 0.68}Z`, beardC, { mask: false, sw: 1 });
   const hasStache = ['Courte', 'Longue', 'Bouc', 'Moustache'].includes(bd), my = hy + hr * (hasStache || bd === 'Moustache guidon' ? 0.69 : 0.58);
-  out.push(`<g transform="translate(${cx} ${hy}) scale(${hr/20})">`);
-  sh('M-5.7 10.6 Q-.4 12.7 5.8 10.1 Q.4 17.4 -5.7 10.6Z','#984d49',{sw:.64,mask:false});
-  out.push('<path d="M-4.6 11.2Q0 12.7 4.8 10.8Q.2 14.8 -4.6 11.2" fill="#fffdf3"/>');
-  line('M-6.3 11q0 -1 1 -1 M5 9.8q1 -.6 1.6 .8 M-1.6 14.9q2 .6 3.6 -.2',.58,ink,.57);
+  detail('age',cat,cx,hy,rx/20,hr/20);
+  const mood = PORTRAIT_PARTS.expression[r.expression] || PORTRAIT_PARTS.expression.Sourire;
+  out.push(`<g transform="translate(${cx} ${my-hr*.58}) scale(${hr/20})">`);
+  if(mood.line) line(mood.line,1.04,ink);
+  if(mood.mouth) sh(mood.mouth,'#984d49',{sw:.64,mask:false});
+  if(mood.teeth) out.push(`<path d="${mood.teeth}" fill="#fffdf3"/>`);
+  if(mood.teeth || mood.wink) line('M-6.3 11q0 -1 1 -1 M5 9.8q1 -.6 1.6 .8',.58,ink,.57);
   out.push('</g>');
   if (hasStache) { sh(stache, beardC, { mask: false, sw: 1 }); line(`M${cx - hr * 0.3} ${hy + hr * 0.55}l1.2 1.6M${cx - hr * 0.12} ${hy + hr * 0.52}l0.6 1.8M${cx + hr * 0.12} ${hy + hr * 0.52}l-0.6 1.8M${cx + hr * 0.3} ${hy + hr * 0.55}l-1.2 1.6`, 0.6, hairD, 0.8); }
   if (bd === 'Moustache guidon') for (const sg of [-1, 1]) { const d = `M${cx} ${hy + hr * 0.53}C${cx + sg * hr * 0.2} ${hy + hr * 0.47} ${cx + sg * hr * 0.42} ${hy + hr * 0.62} ${cx + sg * hr * 0.56} ${hy + hr * 0.5}q${sg * hr * 0.06} ${-hr * 0.1} ${-sg * hr * 0.04} ${-hr * 0.14}`; line(d, 4.2); line(d, 2.6, beardC); }
@@ -1309,6 +1389,9 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   for (const sg of [-1, 1]) {
     const x = cx + sg * ex;
     const size = big*(o.style==='enfant'?1.13:1);
+    if(mood.closed || (mood.wink && sg===1)) {
+      line(`M${x-size*3.6} ${eyY}q${size*3.6} ${mood.closed===1?3:-3.8} ${size*7.2} 0`,1.13,ink);
+    } else {
     out.push(`<g transform="translate(${x} ${eyY}) scale(${sg*size} ${size})">
       <path d="M-3.8 .5 Q-.6 -4.5 3.9 -.8 Q1 3.6 -3.8 .5" fill="#fffdf5"/>
       <ellipse cx="-.25" cy="-.12" rx="1.96" ry="2.03" fill="${EYES[r.eyes][1]}" stroke="${ink}" stroke-width=".44"/>
@@ -1317,9 +1400,10 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       <circle cx=".56" cy=".72" r=".3" fill="white"/>
       <path d="M-4 .7 Q-1 -4.7 3.7 -1.4 L${sex==='f'?5.2:4.2} -2.2 L3.7 -.35 Q-.6 -3.75 -4 .7" fill="${ink}"/></g>`);
     line(`M${x+sg*3*size} ${eyY+size}q${-sg*1.1} 1.1 ${-sg*2.7} 1.1`,.49,ink,.58);
+    }
     if(!baby) {
       const w=({Fins:.58,Épais:1.42}[r.brows]||1);
-      out.push(`<path transform="translate(${x} ${eyY}) scale(${sg} 1)" d="M-3.6 -4.5 Q-4 -${4.5+w} -2 -${4.9+w} Q2 -${6.3+w} 4.8 -4.3 Q2 -5.8 -3.6 -4.5" fill="${hairD}"/>`);
+      out.push(`<path transform="translate(${x} ${eyY-(mood.lift||0)}) scale(${sg} 1)" d="M-3.6 -4.5 Q-4 -${4.5+w} -2 -${4.9+w} Q2 -${6.3+w} 4.8 -4.3 Q2 -5.8 -3.6 -4.5" fill="${hairD}"/>`);
     }
     if (cat === 'senior') line(`M${x + sg * hr * 0.2} ${eyY + 0.4}l${sg * 2.6} -1M${x + sg * hr * 0.2} ${eyY + 2.4}l${sg * 2.6} 1`, 0.7, ink, 0.6);
   }
@@ -1336,7 +1420,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
 
   // ---- cheveux, avant ----
   const st = r.hairstyle;
-  if (baby) {
+  if (baby && ['Très courts','Chauve'].includes(st)) {
     if (st !== 'Chauve') {
       sh(`M${cx - rx * 0.85} ${hy - hr * 0.45}C${cx - rx * 0.6} ${hy - hr * 1.08} ${cx + rx * 0.6} ${hy - hr * 1.08} ${cx + rx * 0.85} ${hy - hr * 0.45}C${cx + rx * 0.4} ${hy - hr * 0.7} ${cx - rx * 0.4} ${hy - hr * 0.7} ${cx - rx * 0.85} ${hy - hr * 0.45}Z`, hair, { op: 0.55, sw: 1 });
       line(`M${cx - 2} ${hy - hr * 0.95}C${cx + 6} ${hy - hr * 1.18} ${cx + 9} ${hy - hr * 0.76} ${cx + 2} ${hy - hr * 0.74}`, 1.8, hairD);
@@ -1360,6 +1444,10 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     sh(`M${cx - rx} ${hy - hr * 0.05}C${cx - rx - 2} ${hy - hr * 0.95} ${cx - rx * 0.4} ${hy - hr * 1.22} ${cx + hr * 0.05} ${hy - hr * 1.18}C${cx + rx * 0.8} ${hy - hr * 1.15} ${cx + rx + 2} ${hy - hr * 0.7} ${cx + rx} ${hy - hr * 0.05}C${cx + rx * 0.9} ${hy - hr * 0.3} ${cx + rx * 0.75} ${hy - hr * 0.3} ${cx + rx * 0.62} ${hy - hr * 0.24}L${cx + rx * 0.35} ${hy - hr * 0.4}L${cx + rx * 0.1} ${hy - hr * 0.32}L${cx - rx * 0.2} ${hy - hr * 0.48}L${cx - rx * 0.5} ${hy - hr * 0.46}C${cx - rx * 0.75} ${hy - hr * 0.6} ${cx - rx * 0.9} ${hy - hr * 0.35} ${cx - rx} ${hy - hr * 0.05}Z`, hair, { shadeX: cx + rx * 0.45 });
     line(`M${cx - rx * 0.6} ${hy - hr * 0.95}Q${cx - rx * 0.1} ${hy - hr * 0.8} ${cx + rx * 0.35} ${hy - hr * 0.45}M${cx - rx * 0.2} ${hy - hr * 1.08}Q${cx + rx * 0.3} ${hy - hr * 0.9} ${cx + rx * 0.6} ${hy - hr * 0.3}`, 0.9, hairD);
   } else if (st === 'Frisés') {
+    for(let i=0;i<31;i++){
+      const t=3.12+i*.105, x=cx+Math.cos(t)*rx*1.3, y=hy-hr*.22+Math.sin(t)*hr*1.08;
+      line(`M${x} ${y}q-2 -3 -3 0t3 1`,.68,i%3 ? hairD : '#ffebc2',.66);
+    }
     for (let a = 195; a <= 345; a += 15) { const t = (a * Math.PI) / 180; sh(ell(cx + Math.cos(t) * rx * 0.95, hy - hr * 0.15 + Math.sin(t) * hr * 0.95, hr * 0.24), hair, { sw: 0.9 }); }
   } else if (st === 'Dégarni' && !baby) {
     for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.92} ${hy - hr * 0.55}Q${cx + sg * (rx + 3)} ${hy - hr * 0.1} ${cx + sg * (rx + 1)} ${hy + hr * 0.25}Q${cx + sg * rx * 0.8} ${hy} ${cx + sg * rx * 0.92} ${hy - hr * 0.55}Z`, hair, { sw: 1 });
@@ -1387,8 +1475,13 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       sh(ell(cx + rx * 1.06, shY + hr * 1.45, 2.6), top, { sw: 0.9 });
     }
   } else if (st === 'Bouclés') {
-    for (const t of [-1, -0.33, 0.33, 1]) sh(ell(cx + t * hr * 0.5, hy - hr * 0.78, hr * 0.27), hair, { sw: 1.1 });
-    for (const t of [-0.7, 0, 0.7]) line(`M${cx + t * hr * 0.6 - 1.5} ${hy - hr * 1.1}a2 2 0 1 1 3 1`, 0.8, hairD);
+    out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
+    sh('M-19 1 Q-26 -5 -20 -10 C-25 -14 -19 -20 -15 -19 Q-11 -26 -4 -22 C0 -27 8 -24 9 -21 Q17 -23 18 -16 Q26 -13 21 -8 Q24 -3 19 1 Q15 -2 17 -8 Q11 -6 9 -11 C9 -4 0 -3 1 -10 Q-6 -4 -10 -10 Q-18 -6 -16 -2Z',hair,{sw:.9});
+    for(const [x,y] of [[-18,-11],[-12,-17],[-6,-12],[0,-19],[6,-13],[13,-16],[18,-9]]){
+      line(`M${x} ${y}c-2 -4 -6 1 -2 3s8 -4 3 -6`,.75,hairD,.88);
+      line(`M${x-3} ${y-2}q2 -2 4 -1`,.85,'#fff0c1',.58);
+    }
+    out.push('</g>');
   } else if (st === 'Chignon') {
     sh(ell(cx, hy - hr * 1.22, hr * 0.42, hr * 0.36), hair, { shadeX: cx + hr * 0.15 });
     sh(`M${cx - rx - 1} ${hy + hr * 0.2}C${cx - rx - 2} ${hy - hr * 0.95} ${cx + rx + 2} ${hy - hr * 0.95} ${cx + rx + 1} ${hy + hr * 0.2}C${cx + rx * 0.6} ${hy - hr * 0.45} ${cx - rx * 0.6} ${hy - hr * 0.45} ${cx - rx - 1} ${hy + hr * 0.2}Z`, hair, { shadeX: cx + rx * 0.45 });
@@ -1399,10 +1492,14 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     line(`M${cx - hr * 0.45} ${hy - hr * 0.75}Q${cx - hr * 0.25} ${hy - hr * 0.9} ${cx - hr * 0.05} ${hy - hr * 0.92}`, 1.6, '#fffaf0', 0.7);
   }
 
-  if (r.fringe === 'Oui' && !baby && !['Chauve', 'Dégarni', 'Dreadlocks', 'En brosse'].includes(st)) sh(`M${cx - rx * 0.88} ${hy - hr * 0.3}C${cx - rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.88} ${hy - hr * 0.3}Q${cx + rx * 0.6} ${hy - hr * 0.42} ${cx + rx * 0.35} ${hy - hr * 0.3}Q${cx + rx * 0.1} ${hy - hr * 0.44} ${cx - rx * 0.15} ${hy - hr * 0.3}Q${cx - rx * 0.45} ${hy - hr * 0.44} ${cx - rx * 0.88} ${hy - hr * 0.3}Z`, hair, { sw: 1.1, shadeX: cx + rx * 0.4 });
+  if (r.fringe === 'Oui' && !['Chauve', 'Dégarni', 'Dreadlocks', 'En brosse'].includes(st)) sh(`M${cx - rx * 0.88} ${hy - hr * 0.3}C${cx - rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.88} ${hy - hr * 0.3}Q${cx + rx * 0.6} ${hy - hr * 0.42} ${cx + rx * 0.35} ${hy - hr * 0.3}Q${cx + rx * 0.1} ${hy - hr * 0.44} ${cx - rx * 0.15} ${hy - hr * 0.3}Q${cx - rx * 0.45} ${hy - hr * 0.44} ${cx - rx * 0.88} ${hy - hr * 0.3}Z`, hair, { sw: 1.1, shadeX: cx + rx * 0.4 });
 
   // ---- accessoires ----
   const acc = r.accessory;
+  if (baby && acc==='Écharpe') {
+    sh('M98 126Q120 139 142 126L145 135Q120 149 95 135Z','#c9645c');
+    line('M99 133Q120 144 141 133',.9,paper);
+  }
   if (acc === 'Casquette') {
     sh(`M${cx - rx - 1} ${hy - hr * 0.35}C${cx - rx - 1} ${hy - hr * 1.3} ${cx + rx + 1} ${hy - hr * 1.3} ${cx + rx + 1} ${hy - hr * 0.35}Z`, '#4f7c85', { shadeX: cx + rx * 0.4 });
     sh(`M${cx - rx * 0.2} ${hy - hr * 0.38}Q${cx + rx * 0.9} ${hy - hr * 0.5} ${cx + rx * 1.55} ${hy - hr * 0.28}Q${cx + rx * 0.9} ${hy - hr * 0.2} ${cx - rx * 0.2} ${hy - hr * 0.3}Z`, shade('#4f7c85', 0.8), { sw: 1.1 });
@@ -1867,7 +1964,9 @@ function portraitBox(p, view) {
   if (view === 'shoes') return '77 162 86 52';
   if (view === 'top') return `59 ${y + radius - 7} 122 ${fig.th + 26}`;
   if (view === 'bottom') return `54 ${185 - fig.lh} 132 ${fig.lh + 30}`;
-  const width = radius * (view === 'face' ? 2.84 : 3.34);
+  if(view==='hair') return `${120-radius*2} ${y-radius*1.72} ${radius*4} ${radius*4}`;
+  if(view==='wrist') return `56 ${180-fig.lh} 64 64`;
+  const width = radius * (view === 'face' ? 2.84 : pa(p).hairstyle==='Couettes' ? 4.1 : 3.56);
   return `${120 - width / 2} ${y - width * .46} ${width} ${width}`;
 }
 function portraitDrawing(p, view, original = false) {
@@ -1902,12 +2001,19 @@ function updatePortraitStrip(p) {
   if (strip && p.open) strip.innerHTML = portraitStrip(p);
 }
 
-function visChip(p, q, o, v) {
+function optionDrawing(p,q,o) {
   const candidate = { ...p, a: { ...p.a, [q.id]: o } };
-  const views = { topkind: 'top', outfit: 'bottom', shoes: 'shoes', jewel: 'body', build: 'body', height: 'body' };
+  if(q.id==='expression' && pa(p).glasses==='Solaires') candidate.a.glasses='Non';
+  if(q.id==='cat') candidate.a.birth='';
+  if(q.id==='hairstyle') candidate.a.accessory='Aucun';
+  const views = { cat:'body', sex:'body', hairstyle:'hair', accessory:'hair', topkind: 'top', outfit: 'bottom', shoes: 'shoes', jewel: o==='Montre' ? 'wrist' : o==='Collier' ? 'top' : 'body', build: 'body', height: 'body' };
   const view = views[q.id] || (q.sec === 'Visage' ? 'face' : 'head');
-  const svg = portraitDrawing(candidate, q.id === 'jewel' && o === "Boucles d'oreilles" ? 'head' : view);
-  return `<button type="button" class="vchip" data-pq="${q.id}" data-v="${esc(o)}" aria-pressed="${v === o}"><span>${svg}</span>${o}</button>`;
+  return portraitDrawing(candidate, q.id === 'jewel' && o === "Boucles d'oreilles" ? 'head' : view);
+}
+function visChip(p,q,o,v) {
+  const svg=optionDrawing(p,q,o);
+  const fixedAge=q.id==='cat' && plausible(p.a.birth);
+  return `<button type="button" class="vchip" ${fixedAge?'disabled':''} data-pq="${q.id}" data-v="${esc(o)}" aria-pressed="${v === o}"><span>${svg}</span>${o}</button>`;
 }
 
 const expandedSections = new WeakMap();
@@ -1919,14 +2025,14 @@ function fold(owner, id, label, content) {
 function avatarForm(p) {
   const tab = PSECS.includes(p.tab) ? p.tab : PSECS[0], cat = catAt(p, todayStr()) || 'adulte', r = { ...pa(p), hairstyle: hairstyleOf(p, cat) };
   if (cat === 'senior' && !personTrait(p, 'haircolor')) r.haircolor = 'gris';
-  const val = (q) => (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? personTrait(p, q.id) || '' : r[q.id]);
+  const val = (q) => q.id==='cat' ? CATS[catAt(p,todayStr())] : (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? personTrait(p, q.id) || '' : r[q.id]);
   const next = PSECS[PSECS.indexOf(tab) + 1];
   return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
-    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id === 'beard' && (sexOf(p) === 'f' || !['adulte','senior'].includes(cat))) && !(cat === 'bebe' && ['height','build','face','brows','topkind','outfit','bottom','shoes','shoecolor','jewel'].includes(q.id))).map((q) => `<div class="q"><label>${q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
+    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id === 'beard' && (sexOf(p) === 'f' || !['adulte','senior'].includes(cat))) && !(cat === 'bebe' && ['height','build','face','brows','topkind','outfit','bottom','shoes','shoecolor','jewel'].includes(q.id))).map((q) => `<div class="q"><label>${q.id==='cat' && plausible(p.a.birth) ? 'Âge calculé à partir de la date de naissance' : q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
     + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
 }
 // tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
-const RANDOM_KEYS = ['height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
+const RANDOM_KEYS = ['expression', 'height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
 function randomLook(p) {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   for (const k of RANDOM_KEYS) {
@@ -2470,13 +2576,22 @@ function wire() {
     const rnd = card.querySelector('[data-prand]'); if (rnd) rnd.onclick = () => { randomLook(p); renderJourney(); update(); };
     card.querySelector('[data-pdel]').onclick = () => { S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
     wirePortrait(card, p);
+    let redrawOptions;
     const description = card.querySelector('[data-pdescription]');
     if (description) description.oninput = () => {
       p.a.description = description.value;
+      clearTimeout(redrawOptions);
+      redrawOptions=setTimeout(()=>{
+        if(!card.isConnected) return;
+        card.querySelectorAll('.vchip[data-pq]').forEach(button=>{
+          const q=PQ.find(item=>item.id===button.dataset.pq);
+          button.querySelector('span').innerHTML=optionDrawing(p,q,button.dataset.v);
+        });
+      },180);
       const look = pa(p);
       card.querySelectorAll('button[data-pq]').forEach((button) => {
         const key = button.dataset.pq;
-        const value = key === 'hairstyle' ? hairstyleOf(p, catAt(p, todayStr())) : look[key];
+        const value = key === 'cat' ? CATS[catAt(p,todayStr())] : key === 'hairstyle' ? hairstyleOf(p, catAt(p, todayStr())) : look[key];
         button.setAttribute('aria-pressed', String(value === button.dataset.v));
       });
       if (portraits.has(p)) refreshPortrait(card, p);
@@ -2488,7 +2603,7 @@ function wire() {
       if (f.type === 'date') {
         const hint = () => card.querySelector('[data-birthhint]');
         const before = () => `${catAt(p, todayStr())}|${isChild(p)}`;
-        const was = before();
+        const was = before(), hadBirth=plausible(p.a.birth);
         f.oninput = () => { // pendant la frappe : on ne garde que les dates plausibles et on ne réaffiche rien (le curseur reste dans le champ)
           if (plausible(f.value)) { p.a.birth = f.value; if (isChild(p)) p.photos = []; refresh(); } else if (!f.value) { p.a.birth = ''; refresh(); }
         };
@@ -2496,7 +2611,7 @@ function wire() {
           const bad = f.value && !plausible(f.value);
           if (bad) { p.a.birth = ''; f.value = ''; }
           if (hint()) hint().textContent = bad ? "Date non retenue : indiquez une année entre 1900 et aujourd'hui." : '';
-          if (before() !== was) renderJourney(); // la règle sur les photos peut avoir changé
+          if (before() !== was || hadBirth!==plausible(p.a.birth)) renderJourney(); // la règle sur les photos peut avoir changé
         };
       }
     });
