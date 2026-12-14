@@ -24,7 +24,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 .5
 .hero h1{font-size:clamp(2rem,5.5vw,3.2rem)}
 .hero h1 em{color:var(--acc)}
 .hero p{color:var(--muted);font-size:1.08rem}
-.art{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;box-shadow:0 14px 34px rgba(74,54,35,.18)}
+.art{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;box-shadow:0 14px 34px rgba(9,65,73,.18)}
 .art svg,.poster svg{display:block;width:100%;height:auto}
 .hero .art svg{max-height:620px;width:auto;max-width:100%;margin:0 auto}
 .btn{display:inline-block;background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:11px 24px;font:600 1rem inherit;cursor:pointer;text-decoration:none}
@@ -47,7 +47,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
 .occs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .occ{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.occ:hover,.occ[aria-pressed=true]{border-color:var(--acc);background:rgba(154,91,60,.08)}
+.occ:hover,.occ[aria-pressed=true]{border-color:var(--acc);background:rgba(0,104,104,.08)}
 .occ svg{width:44px;height:44px}
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
@@ -59,7 +59,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .ev [data-k=date]{grid-column:2;grid-row:1}.ev [data-k=icon]{grid-column:3;grid-row:1}.ev .x{grid-column:4;grid-row:1}.ev [data-k=title]{grid-column:2/5;grid-row:2}
 .evw{border-bottom:1px dashed var(--line);padding:10px 0}.evw .ev{margin:0}
 .more{display:block;margin:6px 0 0 52px;font-size:.88rem}
-.detail{background:rgba(154,91,60,.06);border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px;margin:8px 0 0}
+.detail{background:rgba(0,104,104,.06);border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px;margin:8px 0 0}
 .q label{font-size:.88rem;margin:12px 0 5px}
 .sws{display:flex;gap:8px;flex-wrap:wrap}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .brief{margin-top:14px;font-size:.9rem;border-top:1px solid var(--line);padding-top:10px}.brief ul{margin:6px 0;padding-left:18px}.brief summary{cursor:pointer;color:var(--muted);font-size:.85rem}
@@ -67,7 +67,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .gen{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.gen h4{margin:0 0 6px}.genimg{max-width:240px;margin-bottom:8px}.genimg img{width:100%;display:block;border-radius:50%;background:#fff;mix-blend-mode:multiply}
 .brief pre{white-space:pre-wrap;font:.76rem/1.45 ui-monospace,monospace;background:var(--card);padding:8px;border-radius:8px;border:1px solid var(--line);margin:6px 0 0}
 .meter{height:4px;background:var(--line);border-radius:4px;margin:6px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
-.pcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(154,91,60,.04)}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(0,104,104,.04)}
 .phead{display:flex;align-items:center;gap:12px}.pname{flex:1}.pname small{color:var(--muted)}
 .pfig{width:54px;height:54px;background:#f4e8c8;border-radius:8px;flex:none;display:block}.pfig svg{width:54px;height:54px;display:block}
 .pform{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-top:8px}
@@ -89,7 +89,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .fmt label{flex:1;min-width:140px;margin:0;font-weight:400;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:center}
 .fmt input{width:auto}
 .total{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font:1.5rem var(--serif)}
-.poster{background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 12px 30px rgba(74,54,35,.2)}
+.poster{background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 12px 30px rgba(9,65,73,.2)}
 .cap{color:var(--muted);font-size:.85rem;margin:10px 2px 0}
 dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);max-width:440px;width:calc(100% - 32px);padding:22px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -109,8 +109,8 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
 @keyframes m-bump{0%{transform:scale(1)}40%{transform:scale(1.07,.94)}100%{transform:scale(1)}}
 @keyframes m-wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @keyframes m-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes m-glow{0%,100%{box-shadow:0 0 0 0 rgba(154,91,60,0)}50%{box-shadow:0 0 0 9px rgba(154,91,60,.16)}}
-@keyframes m-ring{0%{box-shadow:0 0 0 0 rgba(154,91,60,.45)}100%{box-shadow:0 0 0 8px rgba(154,91,60,0)}}
+@keyframes m-glow{0%,100%{box-shadow:0 0 0 0 rgba(0,104,104,0)}50%{box-shadow:0 0 0 9px rgba(0,104,104,.16)}}
+@keyframes m-ring{0%{box-shadow:0 0 0 0 rgba(0,104,104,.45)}100%{box-shadow:0 0 0 8px rgba(0,104,104,0)}}
 @keyframes m-confetti{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 /* affiche qui se dessine */
 .m-ev,.m-end{transform-box:fill-box;transform-origin:50% 60%}
@@ -138,8 +138,8 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
 .sd:disabled{cursor:default}
 /* micro-interactions */
 .btn{transition:transform .18s ease,box-shadow .18s ease,background-color .18s}
-.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(154,91,60,.28)}
-.btn.ghost:not(:disabled):hover{box-shadow:0 6px 14px rgba(74,54,35,.12)}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,104,104,.28)}
+.btn.ghost:not(:disabled):hover{box-shadow:0 6px 14px rgba(9,65,73,.12)}
 .btn:not(:disabled):active{transform:scale(.97)}
 .btn .arr{display:inline-block;transition:transform .2s}.btn:hover .arr{transform:translateX(4px)}
 .cta{animation:m-glow 2.8s ease-in-out 2.6s infinite}
@@ -147,13 +147,13 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
 .chip:not(:disabled):hover{border-color:var(--acc)}
 .chip:active,.sw:active,.occ:active{transform:scale(.94)}
 .sw:hover{transform:scale(1.12)}
-.occ:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(74,54,35,.12)}.occ:hover svg{animation:m-wiggle .5s}
+.occ:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(9,65,73,.12)}.occ:hover svg{animation:m-wiggle .5s}
 .just{animation:m-sel .35s cubic-bezier(.2,1.5,.4,1)}
 .bump{animation:m-bump .45s cubic-bezier(.2,1.5,.4,1)}
 .meter i{transition:width .6s cubic-bezier(.2,.8,.3,1)}
 .meter.full i{background:linear-gradient(90deg,var(--ok),#d8a85c);animation:m-glow 1.6s ease-out 1}
-input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(154,91,60,.12)}
-.poster.tall{background:transparent;box-shadow:none}.poster.tall svg{height:min(82vh,1100px);width:auto;max-width:100%;margin:0 auto;box-shadow:0 12px 30px rgba(74,54,35,.2)}
+input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(0,104,104,.12)}
+.poster.tall{background:transparent;box-shadow:none}.poster.tall svg{height:min(82vh,1100px);width:auto;max-width:100%;margin:0 auto;box-shadow:0 12px 30px rgba(9,65,73,.2)}
 .toisecard{width:100%}
 .mh{font:1.15rem var(--serif);margin:18px 0 2px}
 .mrow{display:grid;grid-template-columns:1fr 130px 30px;gap:6px;align-items:center;margin:8px 0}
@@ -163,7 +163,7 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(154
 .tgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:14px}
 @media(max-width:900px){.tgrid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(170px,40%);overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}.tcard{scroll-snap-align:start}}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
-.tcard:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(74,54,35,.16)}
+.tcard:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(9,65,73,.16)}
 .tcard .tv svg,.tpl .tv svg{display:block;width:100%;height:auto;border-radius:4px}
 .tcard .tv{margin-bottom:6px}
 .tcard b{font:1.08rem var(--serif);font-weight:400}.tcard small{color:var(--muted);font-size:.84rem}.tcard .go{color:var(--acc);font-size:.85rem;margin-top:4px}
@@ -203,14 +203,14 @@ dialog .confetti{position:absolute}
 @media(max-width:560px){.stw:not(.cur) .sl{display:none}}
 .step{margin-top:10px}.step b{color:var(--ink)}
 .lead{color:var(--muted);margin:-.2em 0 .6em;font-size:1.02rem}
-.nav{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:12px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);box-shadow:0 -8px 16px -12px rgba(74,54,35,.25)}
+.nav{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:12px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);box-shadow:0 -8px 16px -12px rgba(9,65,73,.25)}
 .nav .btn{padding:11px 26px}
 .fsec{margin:22px 0 4px}.fsec h3{display:flex;align-items:center;gap:10px;font-size:1.2rem;margin:0 0 8px}
 .sn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--onacc);font:700 .82rem system-ui,sans-serif}
-.recap{background:rgba(154,91,60,.07);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:22px}
+.recap{background:rgba(0,104,104,.07);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:22px}
 .recap h3{margin:0 0 6px;font-size:1.2rem}.recap ul{list-style:none;margin:0 0 6px;padding:0;color:var(--muted);font-size:.95rem}.recap li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px dashed var(--line)}.recap li b{color:var(--ink);font-weight:600;text-align:right}
 .recap .total{margin-top:10px}.recap .ok{color:var(--ok);font-size:.9rem;margin:8px 0 0}
-.resume{border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:rgba(154,91,60,.08)}.resume p{margin:0 0 8px}.resume .row{margin:0;justify-content:flex-start}
+.resume{border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:rgba(0,104,104,.08)}.resume p{margin:0 0 8px}.resume .row{margin:0;justify-content:flex-start}
 .pvbtn{display:none}
 @media(max-width:800px){
   .pvbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px}
@@ -457,18 +457,21 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   #journey .screen-content>.lead{display:none}
 }
 </style>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="identite.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="#"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path class="mk-road" pathLength="1" d="M9 36C28 32 6 22 20 17C34 12 14 8 28 4"/><path d="M28 4l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" class="mk-star"/></svg><span>La route du temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
+<header class="top"><a class="logo" href="#"><img src="assets/logo.png" width="42" height="42" alt=""><span>La Route du Temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
 
 <section class="hero">
   <div>
-    <h1><span class="hl">Toute une histoire,</span> <em class="ul">une seule route<svg class="ulsvg" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 9C60 2 120 12 180 6S270 4 298 8"/></svg></em>.</h1>
-    <p>Choisissez deux dates et racontez vos souvenirs pour créer votre affiche illustrée.</p>
-    <p class="ctas"><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a><button class="link" id="sampleIA" type="button">Voir un exemple dessiné par IA</button></p>
+    <h1>Vos souvenirs, <em>une seule route.</em></h1>
+    <p>De la première rencontre aux premiers pas, créez une affiche qui raconte votre histoire.</p>
+    <p class="ctas"><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a><button class="link" id="sampleIA" type="button">Voir l’affiche de Léa</button></p>
     <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
   </div>
-  <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Exemple d'affiche : cliquez pour la voir se dessiner à nouveau"></div>
+  <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Ouvrir l’affiche de Léa"></div>
 </section>
 
 <div class="roadline" aria-hidden="true"><svg viewBox="0 0 600 40" preserveAspectRatio="none"><path pathLength="1" d="M0 20C60 4 100 36 160 20S260 4 320 20 440 36 500 20 580 8 600 18"/></svg></div>
@@ -481,7 +484,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
     <figure class="disc reveal" style="--i:2;--rot:-2deg"><img src="assets/ia/05-moka.png" alt="Un bébé tend la main à un chien dans le jardin" loading="lazy" width="512" height="512"><figcaption>Rencontre avec Moka</figcaption></figure>
     <figure class="disc reveal" style="--i:3;--rot:3deg"><img src="assets/ia/07-premier-anniversaire.png" alt="Une famille autour du gâteau du premier anniversaire" loading="lazy" width="512" height="512"><figcaption>Le premier anniversaire</figcaption></figure>
   </div>
-  <p class="reveal" style="--i:4"><a class="btn cta" href="#creer">Créer la mienne <span class="arr">→</span></a> <button class="link" id="replay" type="button">Revoir l'affiche se dessiner</button></p>
+  <p class="reveal" style="--i:4"><a class="btn cta" href="#creer">Créer la mienne <span class="arr">→</span></a> <button class="link" id="replay" type="button">Revoir les affiches</button></p>
 </section>
 
 <section class="how reveal-group" aria-label="Comment ça marche">
@@ -2181,6 +2184,7 @@ function setPreviewZoom(zoomed) {
 }
 $('#pvzoom').onclick = () => setPreviewZoom(!$('#pvbox').classList.contains('zoomed'));
 function openPreview() {
+  $('#pvclose').textContent = 'Continuer';
   setPreviewZoom(false);
  $('#pvbox').innerHTML = $('#poster').innerHTML; $('#pvstats').innerHTML = $('#stats').innerHTML; $('#pv').showModal(); }
 function syncPreviewBtn() { /* le bouton est dans la barre du bas, recréée à chaque étape */ }
@@ -2209,7 +2213,7 @@ function syncCompactLayout() {
   if (compactScreen.matches && !wrapper) {
     const details = document.createElement('details');
     details.className = 'discover';
-    details.innerHTML = '<summary>Découvrir les modèles et les étapes</summary>';
+    details.innerHTML = '<summary>Explorer les modèles</summary>';
     gallery.before(details);
     const sections = [gallery, $('.how'), $('.tplshow')];
     details.append(...sections);
@@ -2525,11 +2529,22 @@ $('#tgrid').onclick = (ev) => {
 };
 $('#pvclose').onclick = () => $('#pv').close();
 $('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
-$('#sampleIA').onclick = () => { S = SAMPLE_IA(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
+$('#sampleIA').onclick = () => {
+  setPreviewZoom(false);
+  $('#pvbox').innerHTML = routePoster(SAMPLE_IA(), { classic: true });
+  $('#pvstats').textContent = 'La première année de Léa';
+  $('#pvclose').textContent = 'Fermer';
+  $('#pv').showModal();
+};
 if ($('#sample')) $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
-const heroPlay = () => { $('#heroArt').innerHTML = routePoster(SAMPLE_IA(), { classic: true, intro: true, anim: true }); };
-$('#heroArt').onclick = heroPlay;
-$('#heroArt').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); heroPlay(); } };
+function heroPlay() {
+  const left = routePoster({ ...illustratedExample('couple'), draw: 'aquarelle' });
+  const right = routePoster({ ...illustratedExample('anniversaire'), draw: 'enfant' });
+  const center = routePoster(SAMPLE_IA(), { classic: true, anim: true });
+  $('#heroArt').innerHTML = left + right + center;
+}
+$('#heroArt').onclick = () => $('#sampleIA').click();
+$('#heroArt').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#sampleIA').click(); } };
 heroPlay();
 // révélation au défilement : les blocs marqués .reveal et les traits .roadline s'animent en entrant dans l'écran
 document.documentElement.classList.add('js');
