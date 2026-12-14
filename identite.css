@@ -109,3 +109,36 @@ body .hero .rtart img{animation:none}
 @media(min-width:801px) and (min-height:501px){.look-strip{position:sticky;top:76px;z-index:4}}
 @media(max-height:520px){.look-view,.look-view svg{height:64px;max-height:64px}.look-strip{margin:0;padding:2px}.look-actions span{display:none}#lookImage{height:42dvh}}
 @media(max-height:340px){.look-strip{display:none}}
+
+.fold-away{display:none!important}
+.fold-tools{flex:none;min-width:0;padding:0 2px 6px}
+.fold-tools>.link{min-height:36px;font-weight:600;text-align:left;line-height:1.15}
+#journey .fold-tools .ptabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+#journey .fold-tools .chip{padding:3px 1px;min-height:36px;min-width:0;font-size:clamp(.72rem,3.55vw,.9rem);overflow-wrap:anywhere;border-radius:12px}
+#journey .fold-tools .chip[aria-selected=true]{color:white;background:#075e61}
+#journey:has(.fold-tools)>.stepper{display:none}
+#journey:has(.fold-tools) .pcard{margin:0;padding:0;border:0}
+#journey:has(.fold-tools) .pform,#journey:has(.fold-tools) .fold{margin:0;padding:0;border:0;display:block}
+#journey:has(.fold-tools) .q{margin:3px 0 9px;min-width:0}
+#journey:has(.fold-tools) .vchips{grid-template-columns:repeat(auto-fit,minmax(min(23%,82px),1fr));gap:4px}
+#journey:has(.fold-tools) .vchip{padding:3px 1px;min-width:0;overflow-wrap:anywhere;font-size:.74rem}
+#journey:has(.fold-tools) .vchip svg{height:clamp(44px,9dvh,72px)}
+#journey:has(.fold-tools) .look-view,#journey:has(.fold-tools) .look-view svg{height:clamp(68px,15dvh,136px)}
+#journey .look-strip{background:linear-gradient(112deg,#fffefa,#f6f7f3);border-color:#dbe4dc}
+#journey .look-actions{min-width:0;overflow-wrap:anywhere}
+#journey .draws .tv svg{width:100%;height:100%;border-radius:8px}
+#lookImage svg{border-radius:14px}
+@media(max-height:550px){
+ #journey:has(.fold-tools)>.step,#journey:has(.fold-tools)>.look-strip{display:none}
+ #journey .fold-tools .ptabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #journey .fold-tools .chip{font-size:.72rem;min-height:31px}
+ #journey .fold-tools>.link{min-height:30px}
+}
+#journey .screen-body::after{content:"";display:block;height:var(--page-tail,0px)}
+#journey:has(.fold-tools) .draws .tv{width:clamp(54px,18vw,82px);height:clamp(54px,18vw,82px)}
+#journey:has(.fold-tools) .draws .tpl{padding:5px;line-height:1.2}
+@media(max-width:350px){
+ #journey .look-actions .link{font-size:.77rem}
+ #journey>.step{font-size:.72rem}
+ #journey:has(.fold-tools) .vchip svg{height:42px}
+}

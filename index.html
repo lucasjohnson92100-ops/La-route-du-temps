@@ -509,7 +509,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </main>
 
 <dialog id="lookDialog" aria-labelledby="lookTitle"><h2 id="lookTitle"></h2><div id="lookImage"></div>
-<div class="chips"><button type="button" class="chip" data-mode="head">Visage</button><button type="button" class="chip" data-mode="body">Silhouette</button><button type="button" class="chip" data-mode="original">Couleurs d’origine</button></div>
+<div class="chips"><button type="button" class="chip" data-mode="head">Visage</button><button type="button" class="chip" data-mode="body">Silhouette</button><button type="button" class="chip" data-mode="original">Couleurs d’origine</button><button type="button" class="chip" data-mode="example">Exemple du style</button></div>
 <form method="dialog"><button class="btn">Fermer</button></form></dialog>
 <dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvzoom" aria-pressed="false">Agrandir</button><button type="button" class="btn" id="pvclose">Continuer</button></div></dialog>
 <dialog id="dlg">
@@ -1345,6 +1345,19 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     [1,-1].map(side=>{const x=n=>cx+side*rx*n,y=n=>hy+ry*n;
       return side===1 ? `Q${x(.97)} ${y(.45)} ${x(jawWidth)} ${y(.64)} C${x(.57)} ${y(.84)} ${x(.28)} ${y(1.02)} ${cx} ${y(1.02)}` : `C${x(.28)} ${y(1.02)} ${x(.57)} ${y(.84)} ${x(jawWidth)} ${y(.64)} Q${x(.97)} ${y(.45)} ${x(1)} ${hy}Z`;}).join('');
   sh(contour, skin, {sw:1.15,shadeX:cx+rx*.6,shadeOp:.2});
+  if (preview && !outline) {
+    out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
+    for(const side of [-1,1]) {
+      out.push(`<g transform="scale(${side} 1)">`);
+      line('M3 0Q7 -4 12 0 M4 5Q8 7 11 4',.55,ink,.38);
+      line('M6 -1Q8 -2 10 -1 M10 7L13 6',.72,'#fff5dc',.6);
+      if (o.style==='crayon' || o.style==='carte') for(let j=0;j<9;j++)
+        line(`M${16-j*.72} ${5+j}l-2.6 1.65`,.29,ink,.43);
+      out.push('</g>');
+    }
+    line('M0 3L-.7 6M-3 15Q0 16 3 15',.86,'#fff4d6',.7);
+    out.push('</g>');
+  }
   const eyY = hy + hr * (baby ? 0.2 : 0.12), ex = hr * (baby ? 0.34 : 0.36), big = baby ? 1.35 : cat === 'enfant' ? 1.2 : 1;
   if(preview && !outline) for(const side of [-1,1]) out.push(`<ellipse cx="${cx+side*rx*.56}" cy="${hy+hr*.39}" rx="${hr*.34}" ry="${hr*.21}" fill="url(#${pre}rose)"/>`);
   else   for (const sg of [-1, 1]) sh(ell(cx + sg * hr * 0.55, hy + hr * 0.45, hr * (baby ? 0.22 : 0.17), hr * 0.12), '#d98f8f', { line: false, op: baby ? 0.45 : 0.32, mask: false });
@@ -1492,6 +1505,17 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     line(`M${cx - hr * 0.45} ${hy - hr * 0.75}Q${cx - hr * 0.25} ${hy - hr * 0.9} ${cx - hr * 0.05} ${hy - hr * 0.92}`, 1.6, '#fffaf0', 0.7);
   }
 
+  if(preview && !baby && ['Longs','Courts','Mi-longs','Ondulés','Carré court','Raie sur le côté'].includes(st)){
+    out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
+    for(let i=0;i<8;i++){
+      const light=i%3===0;
+      const d=st==='Courts' ? `M${-21+i*.8} ${-9+i*.4}C-12 -7 -5 ${-26+i} 8 ${-20+i*.5}`
+        : `M0 ${-21+i*.6} Q${13-i*.6} ${-23+i*1.65} 20 ${-6+i*.6}`;
+      line(d,.36,light?'#ffdeae':hairD,.68);
+      if(st!=='Courts') {out.push('<g transform="scale(-1 1)">');line(d,.4,light?'#fff1c8':hairD,.64);out.push('</g>');}
+    }
+    out.push('</g>');
+  }
   if (r.fringe === 'Oui' && !['Chauve', 'Dégarni', 'Dreadlocks', 'En brosse'].includes(st)) sh(`M${cx - rx * 0.88} ${hy - hr * 0.3}C${cx - rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.8} ${hy - hr * 0.95} ${cx + rx * 0.88} ${hy - hr * 0.3}Q${cx + rx * 0.6} ${hy - hr * 0.42} ${cx + rx * 0.35} ${hy - hr * 0.3}Q${cx + rx * 0.1} ${hy - hr * 0.44} ${cx - rx * 0.15} ${hy - hr * 0.3}Q${cx - rx * 0.45} ${hy - hr * 0.44} ${cx - rx * 0.88} ${hy - hr * 0.3}Z`, hair, { sw: 1.1, shadeX: cx + rx * 0.4 });
 
   // ---- accessoires ----
@@ -1974,7 +1998,11 @@ function portraitDrawing(p, view, original = false) {
   const cat = catAt(p, todayStr()) || 'adulte';
   const style = original ? 'original' : drawOf(S);
   const theme = original ? { ink: '#403737', bg: '#fffdf8' } : drawTheme(THEMES[S.theme], style);
-  const filter = drawFilter(id + 'style', style);
+  // Filtre adapté aux traits fins du visage et aux petites vignettes.
+  const filter = drawFilter(id + 'style', style)
+    .replace('scale="2.4"', 'scale=".48"').replace('-1.1 1.15','-.38 1.04')
+    .replace('scale="6"', 'scale="1.6"').replace('stdDeviation="1.8"', 'stdDeviation=".62"')
+    .replace('radius="1.3"', 'radius=".65"');
   const body = personBody(p, cat, id, theme.ink, theme.bg, { preview: true, style });
   return `<svg data-portrait-style="${style}" viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${body}</g></svg>`;
 }
@@ -1987,7 +2015,7 @@ function portraitStrip(p) {
 function showPortrait(p, view) {
   const dialog = $('#lookDialog');
   const paint = mode => {
-    $('#lookImage').innerHTML = portraitDrawing(p, mode === 'original' ? 'body' : mode, mode === 'original');
+    $('#lookImage').innerHTML = mode==='example' ? portraitExample(drawOf(S)) : portraitDrawing(p, mode === 'original' ? 'body' : mode, mode === 'original');
     dialog.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
   };
   $('#lookTitle').textContent = p.a.name || 'Mon personnage';
@@ -2100,12 +2128,12 @@ function stepError() {
   return '';
 }
 
+function portraitExample(k) {
+  const i=Object.keys(DRAW).indexOf(k);
+  return `<svg width="68" height="68" viewBox="${i%3*512} ${i<3?0:512} 512 512" aria-hidden="true" overflow="hidden"><image href="assets/visages.webp" width="1536" height="1024"/></svg>`;
+}
 function stylePicker() {
-  const sample = k => {
-    const i=Object.keys(DRAW).indexOf(k), x=[260,760,1260][i%3], y=i<3?0:512;
-    return `<svg width="68" height="68" viewBox="${x-58} ${y} 116 116" aria-hidden="true"><image href="assets/portraits.png" width="1536" height="1024"/></svg>`;
-  };
-  return `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${drawOf(S) === k}"><span class="tv">${S.step===3 ? sample(k) : `<img src="assets/evenements/${k}/sourire.webp" alt="" width="68" height="68">`}</span><b>${d.label}</b></button>`).join('')}</div>`;
+  return `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${drawOf(S) === k}"><span class="tv">${S.step===3 ? portraitExample(k) : `<img src="assets/evenements/${k}/sourire.webp" alt="" width="68" height="68">`}</span><b>${d.label}</b></button>`).join('')}</div>`;
 }
 function renderJourney() {
   const oc = OCC[S.occ];
@@ -2366,6 +2394,12 @@ function sortEvents() {
 function renderEvents() {
   sortEvents();
   const opts = (sel) => Object.entries(VIG).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v.label}</option>`).join('');
+  const toolbar = document.querySelector('#journey > .fold-tools');
+  if(toolbar && $('#evs').contains(toolbar.section)){
+    toolbar.remove();
+    document.querySelectorAll('#journey .fold-away').forEach(n=>n.classList.remove('fold-away'));
+    $('#evs').closest('.screen-body').restoring=true;
+  }
   $('#evs').innerHTML = S.events.map((e, i) => `<div class="evw" data-i="${i}"><div class="ev ${e.date && (e.date < S.start || e.date > S.end) ? 'bad' : ''}" data-i="${i}"><span class="ei">${thumb(e)}</span>
     <input type="date" data-k="date" min="${S.start}" max="${S.end}" value="${e.date}" aria-label="Date"><input data-k="title" value="${esc(e.title)}" maxlength="40" placeholder="Titre" aria-label="Titre">
     <select data-k="icon" aria-label="Dessin">${opts(e.icon)}</select><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
@@ -2418,7 +2452,12 @@ function openPreview() {
   setPreviewZoom(false);
  $('#pvbox').innerHTML = $('#poster').innerHTML; $('#pvstats').innerHTML = $('#stats').innerHTML; $('#pv').showModal(); }
 function syncPreviewBtn() { /* le bouton est dans la barre du bas, recréée à chaque étape */ }
-const err = (m) => { const e = $('#err'); if (e) e.textContent = m; };
+const err = (m) => {
+  const e = $('#err');
+  if (e) e.textContent = m;
+  const panel = document.querySelector('#journey > .fold-tools');
+  if(m && panel && S.step===3) panel.section.open=false;
+};
 
 
 function showCreator(active = true) {
@@ -2462,6 +2501,7 @@ function syncCompactLayout() {
 $('#journey').addEventListener('toggle', event => {
   const section = event.target;
   if (!section.matches('[data-fold]') || !section.isConnected) return;
+  focusFold(section);
   const person = section.closest('.pcard'), memory = section.closest('.evw');
   const owner = person ? S.people[person.dataset.p] : memory ? S.events[memory.dataset.i] : S;
   if (!expandedSections.has(owner)) expandedSections.set(owner, new Set());
@@ -2572,7 +2612,7 @@ function wire() {
       if (compactScreen.matches) S.people.forEach(item => item.open = false);
       p.open = opening;
       renderJourney(); };
-    card.querySelectorAll('[data-ptab]').forEach((b) => (b.onclick = () => { p.tab = b.dataset.ptab; renderJourney(); }));
+    card.querySelectorAll('[data-ptab]').forEach((b) => (b.onclick = () => { p.tab = b.dataset.ptab; screenPage=0; renderJourney(); }));
     const rnd = card.querySelector('[data-prand]'); if (rnd) rnd.onclick = () => { randomLook(p); renderJourney(); update(); };
     card.querySelector('[data-pdel]').onclick = () => { S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
     wirePortrait(card, p);
