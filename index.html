@@ -515,11 +515,12 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   <div class="chips">
     <button type="button" class="chip" data-mode="scene">Souvenir</button>
     <button type="button" class="chip" data-mode="route">Affiche</button>
+    <button type="button" class="chip" data-mode="styles">Styles</button>
     <button type="button" class="chip" data-mode="head">Visage</button>
     <button type="button" class="chip" data-mode="body">Silhouette</button>
   </div>
   <div class="studio-select"><select id="lookStyle" aria-label="Comparer les styles"></select><select id="lookCast" aria-label="Personnage à ajouter à la scène"></select></div>
-  <form method="dialog"><button class="btn">Fermer</button></form>
+  <form method="dialog"><button type="button" class="btn" id="pickLook" hidden>Choisir ce style</button><button class="btn">Fermer</button></form>
 </dialog>
 
 <dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvzoom" aria-pressed="false">Agrandir</button><button type="button" class="btn" id="pvclose">Continuer</button></div></dialog>
@@ -537,6 +538,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 
 <footer><svg class="fdoodle" viewBox="0 0 200 24" aria-hidden="true"><path pathLength="1" d="M2 14C30 2 50 24 80 12S130 2 160 14 190 16 198 10"/></svg><p>La route du temps · maquette non contractuelle, prix indicatifs</p><p><a href="precommande.html">Précommande</a> · <a href="#creer">Créer mon affiche</a></p></footer>
 
+<script src="atelier.js"></script>
 <script src="pages.js"></script>
 <script>
 'use strict';
@@ -746,16 +748,16 @@ const detailsLabel = (e) => `${answeredCount(e)} / ${totalQ(e)} détails${(e.els
 // Les mêmes consignes servent aux tests de tests-ia/generer_styles.py.
 const DRAW = {
   carte: { label: 'Carte ancienne douce', desc: 'encre sépia et aquarelle passée, comme les ornements d\'une carte ancienne',
-    people: 'small, simple, stylised characters with minimal faces, never photorealistic',
+    people: 'recognisable, carefully drawn faces with fine sepia contours and soft washes, never photorealistic',
     prompt: 'Soft antique map illustration style: hand-drawn fine sepia ink linework with gentle watercolor washes in muted sage green, dusty rose, faded teal and warm ochre, on a plain transparent or parchment background, subject centered, no text, no letters.' },
   trait: { label: 'Trait minimaliste noir et blanc', desc: 'un trait d\'encre noire fin, sans couleur, avec beaucoup de blanc',
-    people: 'small, simple characters drawn with a few lines, minimal faces, never photorealistic',
+    people: 'distinctive, expressive faces drawn with confident fine black ink contours, never photorealistic',
     prompt: 'Minimalist black and white line art style: a single fine black ink line, no colour at all, no shading, lots of empty space, on a plain white or transparent background, subject centered, no text, no letters.' },
   crayon: { label: 'Crayon de papier, fait main', desc: 'un crayon gris très fin, sans aucune couleur, des hachures et un trait qui tremble un peu, comme dans un carnet de croquis',
     people: 'small, delicate hand-sketched characters with gentle expressive faces drawn with a few fine pencil strokes, never photorealistic',
     prompt: "Very fine graphite pencil drawing on cream sketchbook paper: delicate thin hand-drawn pencil lines, light hatching and cross-hatching, soft smudged shading, slightly wobbly imperfect strokes with visible pressure variation, fine paper grain, completely uncoloured (soft greys only), no ink, no digital smoothness, subject centered, no text, no letters." },
   aquarelle: { label: 'Aquarelle lumineuse', desc: 'lavis légers et transparents, couleurs fraîches et beaucoup de lumière',
-    people: 'small, simple, stylised characters with minimal faces, never photorealistic',
+    people: 'expressive portraits with luminous watercolor skin tones, soft edges and fine hair strands, never photorealistic',
     prompt: 'Loose bright watercolor painting style: soft wet-on-wet washes, visible paper grain, light pencil underdrawing, fresh pastel colours with luminous whites, on a plain white or transparent background, subject centered, no text, no letters.' },
   bd: { label: 'BD réaliste en couleurs', desc: 'contours encrés nets, couleurs franches, proportions réalistes',
     people: 'characters with realistic proportions and expressive faces, clearly drawn as a comic illustration, never photorealistic',
@@ -901,6 +903,7 @@ const BOTTOM_WORDS = { 'robe longue': 'Robe longue', 'jupe longue': 'Jupe longue
 const PORTRAIT_PARTS = {
   expression: {
     'Sourire': { mouth:'M-5.7 10.6 Q-.4 12.7 5.8 10.1 Q.4 17.4 -5.7 10.6Z', teeth:'M-4.6 11.2Q0 12.7 4.8 10.8Q.2 14.8 -4.6 11.2' },
+    'Sourire discret': { line:'M-4.9 11Q0 14.8 4.9 11' },
     'Rire': { mouth:'M-6 10 Q0 11.8 6 10 C5 18 -5 18 -6 10Z', teeth:'M-5 10.6Q0 12 5 10.6L4 12Q0 13 -4 12Z', closed:2 },
     'Serein': { line:'M-4.4 11.6Q0 14.9 4.4 11.6', closed:1 },
     'Sérieux': { line:'M-4 12.5Q0 11.9 4 12.5' },
@@ -951,7 +954,12 @@ const PORTRAIT_PARTS = {
 };
 
 const DESCRIPTION_TRAITS = {
-  expression: [[/clin d.oeil|clin d.œil/, 'Clin d’œil'], [/eclat de rire|rit aux eclats|rigol|rieur|rieuse/, 'Rire'], [/serieux|serieuse/, 'Sérieux'], [/etonne|surpris/, 'Étonné'], [/serein|paisible|yeux fermes/, 'Serein'], [/souri/, 'Sourire']],
+  nose: [[/\bnez (?:fin|etroit)\b/,'Fin'],[/\bnez (?:large|epate)\b/,'Large'],[/\bnez (?:retrousse|en trompette)\b/,'Retroussé']],
+  eyeShape: [[/\byeux (?:[a-z]+ )?en amande\b/,'En amande'],[/\bgrands yeux\b/,'Grands'],[/\bpetits yeux\b/,'Discrets']],
+  spacing: [[/yeux (?:[a-z]+ )?ecartes/,'Écartés'],[/yeux (?:[a-z]+ )?rapproches/,'Rapprochés']],
+  frames: [[/(?:montures?|lunettes) (?:[a-z]+ )?dore/,'Doré'],[/(?:montures?|lunettes) (?:[a-z]+ )?bleu/,'Bleu'],[/ecaille/,'Écaille']],
+  mouth: [[/bouche fine|petite bouche/,'Fine'],[/bouche large|large sourire|grande bouche/,'Large']],
+  expression: [[/sourire (?:discret|leger|timide|en coin)|leger sourire|bouche fermee/,'Sourire discret'],[/clin d.oeil|clin d.œil/, 'Clin d’œil'], [/eclat de rire|rit aux eclats|rigol|rieur|rieuse/, 'Rire'], [/serieux|serieuse/, 'Sérieux'], [/etonne|surpris/, 'Étonné'], [/serein|paisible|yeux fermes/, 'Serein'], [/souri/, 'Sourire']],
   cat: [[/\b(?:bebe|nourrisson|nouveau-ne)\b/, 'Bébé'], [/\b(?:enfant|fillette|petit garcon|petite fille)\b/, 'Enfant'], [/\b(?:ado|adolescent(?:e)?)\b/, 'Adolescent'], [/\b(?:senior|agee?|grand-mere|grand-pere)\b/, 'Senior'], [/\b(?:adulte|femme|homme)\b/, 'Adulte']],
   sex: [[/\b(?:femme|fille|fillette|adolescente|grand-mere)\b/, 'Féminin'], [/\b(?:homme|garcon|adolescent|grand-pere)\b/, 'Masculin']],
   height: [[/\b(?:de petite taille|petit(?:e)? de taille)\b/, 'Petite'], [/\b(?:de grande taille|grand(?:e)? de taille)\b/, 'Grande']],
@@ -980,8 +988,12 @@ function describedTraits(description) {
     traits.cat = CATS[years < 2 ? 'bebe' : years < 12 ? 'enfant' : years < 18 ? 'ado' : years < 65 ? 'adulte' : 'senior'];
   }
   const hair = text.match(new RegExp(`\\bcheveux ((?:[a-z-]+ ){0,3}?)(${HAIR_WORD})\\b`));
-  if (hair) { const word = hair[2]; traits.haircolor = HAIRC[word] ? word : baseColor(word.replace(/s$/, '')); }
-  const eyes = text.match(/\byeux (bleus?|verts?|gris|marron|noisette)\b/);
+  const hairWord=hair?.[2]||text.match(/\b(?:homme|femme|fille|garcon|ado|bebe) (roux|rousse|blond|blonde|brun|brune|chatain)\b/)?.[1];
+  if(hairWord){
+    const value=HAIRC[hairWord]?hairWord:baseColor(hairWord.replace(/s$/,''));
+    if(HAIRC[value])traits.haircolor=value;
+  }
+  const eyes = text.match(/\byeux (?:en amande |ecartes |rapproches )?(bleus?|verts?|gris|marron|noisette)\b/);
   if (eyes) traits.eyes = eyes[1] === 'gris' ? 'gris' : eyes[1].replace(/s$/, '');
   const clothing = (words, key, colorKey) => {
     const match = text.match(new RegExp(`\\b(${Object.keys(words).join('|')})\\b(?: (${CLOTH_WORD})\\b)?`));
@@ -1019,7 +1031,7 @@ function catAt(p, date, inferAge = true) {
   return catKey(p.a.cat || (inferAge ? inferredLook(p).cat : undefined)) || null;
 }
 const isChild = (p) => ['bebe', 'enfant', 'ado'].includes(catAt(p, todayStr()));
-const PDEF = { expression: 'Sourire', height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
+const PDEF = { eyeShape:'Naturels', nose:'Naturel', spacing:'Moyen', frames:'Noir', mouth:'Naturelle', expression: 'Sourire', height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
   topkind: 'Pull', top: 'bleu', outfit: 'Pantalon', bottom: 'gris', shoes: 'Bottines', shoecolor: 'marron', accessory: 'Aucun', jewel: 'Aucun' };
 // anciennes valeurs (avant le créateur d'avatar) ramenées aux nouvelles
 const LEGACY = { glasses: { Oui: 'Rondes' }, beard: { Barbe: 'Courte' }, outfit: { 'Robe ou jupe': 'Jupe' } };
@@ -1039,9 +1051,14 @@ const PQ = [
   { sec: 'Silhouette', id: 'skin', label: 'Teinte de peau', type: 'color', palette: SKINS },
   { sec: 'Visage', id: 'expression', label: 'Expression', type: 'choice', vis: true, options: Object.keys(PORTRAIT_PARTS.expression) },
   { sec: 'Visage', id: 'face', label: 'Forme du visage', type: 'choice', vis: true, options: ['Ovale', 'Rond', 'Carré', 'Allongé'] },
+  { sec:'Visage', id:'eyeShape', label:'Forme des yeux', type:'choice', vis:true, options:['Naturels','En amande','Grands','Discrets'] },
+  { sec:'Visage', id:'spacing', label:'Écartement des yeux', type:'choice', vis:true, options:['Rapprochés','Moyen','Écartés'] },
+  { sec:'Visage', id:'nose', label:'Nez', type:'choice', vis:true, options:['Naturel','Fin','Large','Retroussé'] },
+  { sec:'Visage', id:'mouth', label:'Bouche', type:'choice', vis:true, options:['Naturelle','Fine','Large'] },
   { sec: 'Visage', id: 'eyes', label: 'Couleur des yeux', type: 'color', palette: EYES },
   { sec: 'Visage', id: 'brows', label: 'Sourcils', type: 'choice', vis: true, options: ['Fins', 'Moyens', 'Épais'] },
   { sec: 'Visage', id: 'glasses', label: 'Lunettes', type: 'choice', vis: true, options: ['Non', 'Rondes', 'Rectangulaires', 'Papillon', 'Solaires'] },
+  { sec:'Visage', id:'frames', label:'Monture', type:'choice', vis:true, options:['Noir','Doré','Écaille','Bleu'] },
   { sec: 'Visage', id: 'beard', label: 'Barbe ou moustache', type: 'choice', vis: true, options: ['Non', 'Trois jours', 'Courte', 'Longue', 'Collier de barbe', 'Favoris', 'Bouc', 'Moustache', 'Moustache guidon'] },
   { sec: 'Visage', id: 'mark', vis: true, label: 'Signe visible', type: 'choice', options: ['Aucun', 'Taches de rousseur', 'Grain de beauté', 'Fossettes'] },
   { sec: 'Cheveux', id: 'hairstyle', label: 'Coiffure', type: 'choice', vis: true, options: ['Très courts', 'En brosse', 'Courts', 'Raie sur le côté', 'Coupe garçonne', 'Carré court', 'Mi-longs', 'Longs', 'Ondulés', 'Bouclés', 'Frisés', 'Dreadlocks', 'Tresses', 'Natte', 'Couettes', 'Queue de cheval', 'Chignon', 'Dégarni', 'Chauve'] },
@@ -1057,7 +1074,7 @@ const PQ = [
   { sec: 'Accessoires', id: 'jewel', vis: true, label: 'Autre accessoire', type: 'choice', options: ['Aucun', "Boucles d'oreilles", 'Collier', 'Montre', 'Sac'] },
   { sec: 'Accessoires', id: 'notes', label: 'Autre détail qui les rend reconnaissables', type: 'text', ph: 'Toujours un chapeau de paille' },
 ];
-const EN = { Sourire:'smiling', Rire:'laughing', 'Sérieux':'serious expression', Serein:'peaceful closed eyes', 'Étonné':'surprised', 'Clin d’œil':'winking', Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
+const EN = { Sourire:'smiling', 'Sourire discret':'small closed-mouth smile', Rire:'laughing', 'Sérieux':'serious expression', Serein:'peaceful closed eyes', 'Étonné':'surprised', 'Clin d’œil':'winking', Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
   'Très courts': 'very short', 'Mi-longs': 'shoulder-length', Frisés: 'afro-textured', Tresses: 'braided', 'Queue de cheval': 'ponytail', Dégarni: 'balding',
   Ovale: 'oval', Rond: 'round', Carré: 'square', Allongé: 'long', Fins: 'thin', Moyens: 'medium', Épais: 'thick', Rondes: 'round', Rectangulaires: 'rectangular', Papillon: 'cat-eye', Solaires: 'sun',
   'Trois jours': 'stubble', Courte: 'short beard', Longue: 'long beard', Bouc: 'goatee', Pull: 'knitted sweater', 'T-shirt': 't-shirt', Chemise: 'shirt', Veste: 'open jacket over a light t-shirt', 'Sweat à capuche': 'hoodie',
@@ -1098,13 +1115,20 @@ function personDesc(p, date) {
   const low = (v) => v.toLowerCase(), col = (k) => low(COLORS[r[k]][0]), colEn = (k) => COLORS[r[k]][2];
   const hair = r.hairstyle === 'Chauve' ? 'chauve' : hairFr(r.hairstyle, plur(low(HAIRC[r.haircolor][0]))) + (r.fringe === 'Oui' ? ' avec frange' : '');
   const dress = r.outfit.startsWith('Robe'), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
+  const traits=[
+    ['nose','nez ',{Fin:'slim nose',Large:'wide nose',Retroussé:'upturned nose'}],
+    ['eyeShape','yeux ',{Grands:'large eyes',Discrets:'small eyes','En amande':'almond-shaped eyes'}],
+    ['spacing','yeux ',{Rapprochés:'close-set eyes',Écartés:'wide-set eyes'}],
+    ['mouth','bouche ',{Fine:'small mouth',Large:'wide mouth'}],
+    ...(r.glasses==='Non'?[]:[['frames','monture ',{Noir:'black frames',Doré:'gold frames',Bleu:'blue frames','Écaille':'tortoiseshell frames'}]])
+  ].filter(([k,,map])=>map[r[k]]);
   const fr = [whoWord(p, cat, 0), low(r.expression), r.height !== 'Moyenne' && !baby && `${low(r.height)} taille`, `silhouette ${low(r.build)}`, `peau ${SKIN_WORDS[r.skin][0]}`, r.face !== 'Ovale' && `visage ${low(r.face)}`,
-    `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
+    `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, ...traits.map(([k,label])=>label+low(r[k])), r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
     r.mark !== 'Aucun' && low(r.mark), !baby && (dress ? wear(r.outfit, 'top') : wear(r.topkind, 'top')), !baby && !dress && wear(r.outfit, 'bottom'), !baby && wear(r.shoes, 'shoecolor'),
     baby && `grenouillère ${col('top')}`, r.accessory !== 'Aucun' && low(r.accessory), r.jewel !== 'Aucun' && low(r.jewel), p.a.notes].filter(Boolean).join(', ');
   const enl = [`${name}: a ${whoWord(p, cat, 1)}`, en(r.expression), r.height !== 'Moyenne' && !baby && en(r.height), `${en(r.build)} build`, `${SKIN_WORDS[r.skin][1]} skin`, r.face !== 'Ovale' && `${en(r.face)} face`,
     `${EYES[r.eyes][2]} eyes`, r.brows !== 'Moyens' && `${en(r.brows)} eyebrows`, r.hairstyle === 'Chauve' ? 'bald' : hairEn(r.hairstyle, en(r.haircolor)) + (r.fringe === 'Oui' ? ' with a fringe' : ''),
-    r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
+    ...traits.map(([k,,map])=>map[r[k]]), r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
     baby ? `${colEn('top')} onesie` : dress ? `${colEn('top')} ${en(r.outfit)}` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
     r.accessory !== 'Aucun' && en(r.accessory), r.jewel !== 'Aucun' && en(r.jewel), p.a.notes].filter(Boolean).join(', ');
   return { name, fr, en: enl };
@@ -1123,13 +1147,19 @@ function portraitFrame(p,cat){
   const shoulder=204-150*scale;
   return {scale,width,hr,shoulder,y:shoulder-hr-5*scale};
 }
+// Uniquement les attributs visuels, pour partager le cache entre tous les cadrages.
+function headAttributes(r,age,sex,style='carte'){
+  const art={style,age,sex};
+  for(const key of ['skin','face','eyes','eyeShape','spacing','brows','nose','mouth','glasses','frames','expression','mark','beard','hairstyle','haircolor','fringe','jewel','accessory'])art[key]=r[key];
+  return esc(JSON.stringify(art));
+}
 function personBody(p, cat, pre, ink, paper, o = {}) {
   cat = cat || 'adulte';
   const r = pa(p), sex = sexOf(p), baby = cat === 'bebe', adult = cat === 'adulte' || cat === 'senior';
   r.hairstyle = hairstyleOf(p, cat);
   if (!personTrait(p, 'haircolor') && cat === 'senior') r.haircolor = 'gris';
   const skin = SKINS[r.skin][1], hair = HAIRC[r.haircolor][1], hairD = shade(hair, 0.68), top = COLORS[r.top][1], bot = COLORS[r.bottom][1];
-  const preview = o.preview;
+  const preview = o.preview||(!o.carry&&!o.handL&&!o.handR);
   const junior=cat==='enfant', teen=cat==='ado', elder=cat==='senior', masculine=sex==='m';
   const faceTilt=baby?-7:junior?5:teen?-5:elder?3:masculine?2:-3;
   const outline = o.style === 'trait', comic = o.style === 'bd', wash = o.style === 'aquarelle';
@@ -1147,7 +1177,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const sh = (d, fill, o = {}) => {
     const { sw = 1.5, line = true, op = 0.85, mask = true, shadeX = null, shadeOp = 0.42 } = o;
     if (fill && mask) out.push(`<path d="${d}" fill="${paper}" ${F}/>`);
-    if (fill && !outline) out.push(`<path d="${d}" fill="${fill}" fill-opacity="${comic ? 1 : wash ? op * .86 : op}" transform="translate(${preview ? "0 0" : "1.2 1.1"})" filter="url(#${pre}w)"/>`);
+    if (fill && !outline) out.push(`<path d="${d}" fill="${fill}" fill-opacity="${comic || fill===skin ? 1 : wash ? op * .91 : op}" transform="translate(${preview ? "0 0" : "1.2 1.1"})" filter="url(#${pre}w)"/>`);
     if (preview && !outline && fill && mask && !comic) out.push(`<path d="${d}" fill="url(#${pre}${fill===skin || fill===hair ? 'light':'fold'})"/>`);
     if ((!preview || comic) && !outline && fill && shadeX !== null) {
       const id = `${pre}c${clips++}`;
@@ -1211,8 +1241,16 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     }
     // Buste et bras. Le creux de la taille dépend du profil.
     const waist=junior?19:sex==='f'?15.5:19;
-    fabric('M-5 -10L-5 -2Q-5 2 -12 3Q0 20 12 3Q4 1 4 -2V-10Z',skin);
-    shadow('M-5 -7L4 -9V-3Q0 -1 -5 -1Z');
+    const neck='M-5.3 -12C-4.9 -2.5 -4.5 .1 -11 2.3Q-1 16 11 2.3C4.6 .1 4.1 -.7 5 -12Z';
+    sh(neck,skin,{sw:outline?1.08:.62,line:outline||comic});
+    if(!outline){
+      out.push(`<defs><linearGradient id="${pre}neck" x1=".42" y1=".1" x2=".6" y2=".88">
+        <stop stop-color="#4f1b1b" stop-opacity=".75"/><stop offset=".46" stop-color="#742927" stop-opacity=".39"/>
+        <stop offset=".88" stop-color="#813124" stop-opacity=".06"/><stop offset="1" stop-color="#fff5ec" stop-opacity=".16"/></linearGradient></defs>
+        <path d="${neck}" fill="url(#${pre}neck)"/>`);
+      line('M-4.5 -3Q-4 1 -6 1.5M-5 2Q-2 2 -1 3.5M1.5 3.2Q2.7 2 5 1.9',.43,ink,.44);
+      line('M-5 2.6Q-3 2.8 -1.3 4',.68,'#fff6e8',.52);
+    }
     if(tk==='Sweat à capuche')fabric('M-18 6Q-23 -9 -6 -4L0 7L6 -4Q22 -8 19 6Z',top);
     fabric(`M-8 0C-22 4 -24 3 -22 16Q-23 23 -19 28L-${waist} 40L-19 46Q-18 48 -21 54Q0 59 21 54L19 49L20 46L${waist} 41Q23 23 21 17Q26 2 8 0Q1 13 -8 0Z`,top);
     crease('M-19 29Q-17 34 -9 36M-18 43Q-7 43 2 38M-16 46Q-2 47 10 42M18 39L12 40M-9 1Q0 15 9 1');
@@ -1294,7 +1332,12 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     }
     end();
   }
-  function backHair(A) {
+  function backHair(A){
+    out.push('<g data-vector="">');
+    vectorHair(A);
+    out.push('</g>');
+  }
+  function vectorHair(A) {
     // cheveux longs ou bouclés : partie arrière, derrière le corps
     if (r.hairstyle === 'Queue de cheval') sh(`M${cx + rx * 0.5} ${hy - hr * 0.8}C${cx + rx + 10} ${hy - hr * 0.6} ${cx + rx + 12} ${hy + hr * 0.6} ${cx + rx + 6} ${shY + 14}C${cx + rx + 2} ${shY + 6} ${cx + rx + 3} ${hy + hr * 0.2} ${cx + rx * 0.6} ${hy - hr * 0.2}Z`, hair, { shadeX: cx + rx + 4 });
     if (r.hairstyle === 'Tresses') for (const sg of [-1, 1]) { for (let i = 0; i < 6; i++) sh(ell(cx + sg * (rx + 2), hy + hr * 0.35 + i * hr * 0.36, hr * 0.2, hr * 0.22), hair, { sw: 1 }); sh(ell(cx + sg * (rx + 2), hy + hr * 0.35 + 6 * hr * 0.36, 2.4), top, { sw: 0.9 }); }
@@ -1503,16 +1546,24 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       hand(bx - rb * 0.3, by + rb * 0.95);
       sh(rell(cx + S * 0.08, shY + T * 0.5, S * 0.8, S * 0.42, 24), COLORS[b.top][1], { shadeX: cx + S * 0.3 });
       line(`M${cx - S * 0.25} ${shY + T * 0.42}Q${cx + S * 0.1} ${shY + T * 0.62} ${cx + S * 0.55} ${shY + T * 0.66}`, 0.8, ink, 0.55);
+      const infant=headAttributes({...b,hairstyle:hairstyleOf(o.carry,'bebe')},'bebe',sexOf(o.carry),o.style);
+      out.push(`<g data-atelier="${infant}"><g data-vector="">`);
       sh(ell(bx, by, rb), SKINS[b.skin][1], { shadeX: bx + rb * 0.45, shadeOp: 0.25 });
       if (b.hairstyle !== 'Chauve') line(`M${bx - rb * 0.3} ${by - rb * 0.92}C${bx + rb * 0.2} ${by - rb * 1.25} ${bx + rb * 0.5} ${by - rb * 0.75} ${bx + rb * 0.05} ${by - rb * 0.72}`, 1.6, shade(HAIRC[b.haircolor][1], 0.75));
       for (const sg of [-1, 1]) sh(ell(bx + sg * rb * 0.5, by + rb * 0.38, rb * 0.2, rb * 0.12), '#d98f8f', { line: false, op: 0.45, mask: false });
       line(`M${bx - rb * 0.5} ${by + rb * 0.05}q${rb * 0.17} ${rb * 0.16} ${rb * 0.34} 0M${bx + rb * 0.16} ${by + rb * 0.05}q${rb * 0.17} ${rb * 0.16} ${rb * 0.34} 0`, 1);
       line(`M${bx - rb * 0.14} ${by + rb * 0.45}q${rb * 0.14} ${rb * 0.12} ${rb * 0.28} 0`, 0.9);
+      out.push(`</g><image data-head="" x="${bx-1.8*rb}" y="${by-1.95*rb}" width="${3.6*rb}" height="${5.3*rb}" transform="rotate(-17 ${bx} ${by})" preserveAspectRatio="none"/></g>`);
       limb([[cx + S - 3, shY + 7], [cx + S + 6, shY + T * 0.6], [cx - S * 0.15, shY + T * 0.72]]);
       hand(cx - S * 0.22, shY + T * 0.71);
     }
   }
 
+  // Le dessin vectoriel reste disponible en cas d'échec réseau.
+  const bodyFilter=o.bodyFilter?'filter="url(#'+o.bodyFilter+')"':['crayon','trait'].includes(o.style)?'style="filter:grayscale(1)"':'';
+  out.unshift(`<g data-atelier="${headAttributes(r,cat,sex,o.style)}"><g ${bodyFilter}>`);
+  if(baby&&r.accessory==='Écharpe')sh('M98 126Q120 139 142 126L145 135Q120 149 95 135Z','#c9645c');
+  out.push('<g data-vector="">');
   // ---- tête et visage ----
   const portraitInk=outline?ink:'#372232';
   const paint=(d,c,opacity=1)=>out.push(`<path d="${d}" fill="${c}" opacity="${opacity}"/>`);
@@ -1804,10 +1855,6 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
 
   // ---- accessoires ----
   const acc = r.accessory;
-  if (baby && acc==='Écharpe') {
-    sh('M98 126Q120 139 142 126L145 135Q120 149 95 135Z','#c9645c');
-    line('M99 133Q120 144 141 133',.9,paper);
-  }
   if (acc === 'Casquette') {
     sh(`M${cx - rx - 1} ${hy - hr * 0.35}C${cx - rx - 1} ${hy - hr * 1.3} ${cx + rx + 1} ${hy - hr * 1.3} ${cx + rx + 1} ${hy - hr * 0.35}Z`, '#4f7c85', { shadeX: cx + rx * 0.4 });
     sh(`M${cx - rx * 0.2} ${hy - hr * 0.38}Q${cx + rx * 0.9} ${hy - hr * 0.5} ${cx + rx * 1.55} ${hy - hr * 0.28}Q${cx + rx * 0.9} ${hy - hr * 0.2} ${cx - rx * 0.2} ${hy - hr * 0.3}Z`, shade('#4f7c85', 0.8), { sw: 1.1 });
@@ -1831,7 +1878,9 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const filters = `<filter id="${pre}h" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="280"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/></filter>`
     + `<filter id="${pre}w" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="280"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feGaussianBlur in="d" stdDeviation=".6"/></filter>`;
   if(preview) out.push('</g>');
-  if (o.preview) return out.join('').replaceAll(` filter="url(#${pre}h)"`, '').replaceAll(` filter="url(#${pre}w)"`, '');
+  const k=hr/200;
+  out.push(`</g></g><image data-head="" x="${cx-360*k}" y="${hy-390*k}" width="${720*k}" height="${1060*k}" transform="rotate(${faceTilt} ${cx} ${hy})" preserveAspectRatio="none"/></g>`);
+  if (preview) return out.join('').replaceAll(` filter="url(#${pre}h)"`, '').replaceAll(` filter="url(#${pre}w)"`, '');
   return `<defs>${filters}</defs>${out.join('')}`;
 }
 let figId = 0;
@@ -2076,7 +2125,7 @@ let thumbId = 0;
 function drawSample(k) {
   const e = shownEvents(S)[0], p = S.people[0], n = thumbId++, fid = 'ds' + n, T = drawTheme(THEMES[S.theme], k), bg = T.bg, ink = T.ink, flt = drawFilter(fid, k);
   const vig = tint(VIG[vigKey(e ? e.icon : OCC[S.occ]?.ic || 'house')].body, `ds${n}-`, ink, bg, e ? recolor(e) : []);
-  const per = p ? `<svg x="104" y="104" width="124" height="124" viewBox="0 0 240 240">${personBody(p, catAt(p, e?.date || todayStr()) || 'adulte', `dp${n}-`, ink, bg)}</svg>` : '';
+  const per = p ? `<svg x="104" y="104" width="124" height="124" viewBox="0 0 240 240">${personBody(p, catAt(p, e?.date || todayStr()) || 'adulte', `dp${n}-`, ink, bg,{style:k})}</svg>` : '';
   return `<svg viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" fill="${bg}"/>${flt ? `<defs>${flt}</defs>` : ''}<g${flt ? ` filter="url(#${fid})"` : ''}><svg width="240" height="240" viewBox="0 0 240 240">${vig}</svg>${per}</g></svg>`;
 }
 const thumb = (e) => {
@@ -2128,10 +2177,10 @@ function routePoster(s, o = {}) {
       const drawing = tint(VIG[vigKey(e.icon)].body, rid + '-', ink, paper, recolor(e));
       const cast = groupOf(e, R * 1.18, R * 1.5, s.people);
       const vignetteSize = R * (cast.length ? 1.08 : 1.56);
-      const figures = cast.map((m, j) => `<svg x="${cx + m.dx - m.w / 2}" y="${cy + R * 0.62 - PFOOT * m.w}" width="${m.w}" height="${m.w}" viewBox="0 0 240 240">${personBody(m.p, m.cat, rid + '-person' + j + '-', ink, paper, m.o)}</svg>`).join('');
+      const figures = cast.map((m, j) => `<svg x="${cx + m.dx - m.w / 2}" y="${cy + R * 0.62 - PFOOT * m.w}" width="${m.w}" height="${m.w}" viewBox="0 0 240 240">${personBody(m.p, m.cat, rid + '-person' + j + '-', ink, paper, {...m.o,style:drawOf(s)})}</svg>`).join('');
       g += `<circle cx="${cx}" cy="${cy}" r="${R - 3}" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="2 4"/>
         <symbol id="${rid}" viewBox="0 0 240 240">${drawing}</symbol>
-        <g filter="url(#${id}-graphite)"><use href="#${rid}" opacity="${cast.length ? '.55' : '.8'}" x="${cx - vignetteSize / 2}" y="${cy - R * 0.78}" width="${vignetteSize}" height="${vignetteSize}"/>${figures}</g>`;
+        <g filter="url(#${id}-graphite)"><use href="#${rid}" opacity="${cast.length ? '.55' : '.8'}" x="${cx - vignetteSize / 2}" y="${cy - R * 0.78}" width="${vignetteSize}" height="${vignetteSize}"/></g>${figures}`;
     }
     g += `<text x="${cx}" y="${cy + R + 14}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="17" fill="${soft}" ${halo}>${esc(fmt(e.date))}</text>`;
     wrap(e.title.trim(), 17).forEach((ln, k) => { g += `<text x="${cx}" y="${cy + R + 38 + k * 24}" text-anchor="middle" font-family="${SERIF}" font-size="23" fill="${ink}" ${halo}>${esc(ln)}</text>`; });
@@ -2170,7 +2219,7 @@ function poster(s, o = {}) {
   const gap = (Y0 - Y1) * (1 - u0) * (n <= 1 ? 0.5 : (EV_TO - EV_FROM) / (n - 1)), vmax = Math.min(140, 2 * Math.min(colL - 30, W - colR - 30));
   const V = Math.round(Math.max(VSIZE, Math.min(vmax, 2 * gap - 40))), kz = V / VSIZE;
   const avail = 0.78 * 2 * Math.min(colL - 28, W - colR - 28), crowd = evs.map((e, i) => (images[i] ? [] : groupOf(e, V, avail, s.people).map((m) => ({ ...m, sid: pvid(m.p, m.cat, m.o) }))));
-  let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg, v.o)}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
+  let g = `<defs>${[...pvars.values()].map((v) => `<symbol id="${id}-q${v.n}" viewBox="0 0 240 240">${personBody(v.p, v.cat, `${id}-q${v.n}-`, ink, th.bg, {...v.o,style:dk})}</symbol>`).join('')}${[...variants.values()].map((v) => `<symbol id="${id}-v${v.n}" viewBox="0 0 240 240">${tint(VIG[v.k].body, `${id}-${v.n}-`, ink, th.bg, v.r)}</symbol>`).join('')}<radialGradient id="${id}" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="${ink}" stop-opacity="0"/><stop offset="100%" stop-color="${ink}" stop-opacity=".22"/></radialGradient></defs>`;
   g += `<rect width="${W}" height="${H}" fill="${th.bg}"/>`;
   const dfl = drawFilter(`${id}-df`, dk), fa = dfl ? ` filter="url(#${id}-df)"` : ''; // style de dessin choisi : dessins et personnages
   const fd = dfl && dk !== 'trait' ? fa : ''; // route, cadre et décors (en noir et blanc, les couleurs suffisent)
@@ -2203,7 +2252,7 @@ function poster(s, o = {}) {
     g += images[i] ? `<image href="${esc(images[i])}" x="${(cx - big / 2).toFixed(1)}" y="${(y - big / 2).toFixed(1)}" width="${big.toFixed(1)}" height="${big.toFixed(1)}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>`
       : `<use href="#${ids[i]}" x="${(vx - vs / 2).toFixed(1)}" y="${(vy - vs / 2).toFixed(1)}" width="${vs.toFixed(1)}" height="${vs.toFixed(1)}"${fa}/>`;
     const ext = has ? Math.max(...grp.map((m) => Math.abs(m.dx) + m.w * 0.17)) : 0, gx = Math.max(28 + ext, Math.min(W - 28 - ext, cx + out * V * 0.26));
-    grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + V * 0.4 - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"${fa}/>`; });
+    grp.forEach(({ sid, w, dx }) => { g += `<use href="#${sid}" x="${(gx + dx - w / 2).toFixed(1)}" y="${(y + V * 0.4 - w * PFOOT).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"/>`; });
     g += `<text x="${cx}" y="${(y + V / 2 + 9 + yo).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="11" fill="${ink}" opacity=".85">${esc(fmt(e.date))}</text>`;
     lines.forEach((ln, k) => { g += `<text x="${cx}" y="${(y + V / 2 + 22 + yo + k * 14).toFixed(1)}" text-anchor="middle" font-family="${SERIF}" font-size="13.5" fill="${ink}">${esc(ln)}</text>`; });
     g += '</g>';
@@ -2276,10 +2325,12 @@ function portraitBox(p, view) {
   if (view === 'shoes') return '77 162 86 52';
   if (view === 'top') return `65 ${frame.shoulder - 9} 110 ${frame.scale*62+14}`;
   if (view === 'bottom') return `64 ${frame.shoulder+frame.scale*35} 112 ${frame.scale*117}`;
-  if(view==='hair') return `${120-radius*2} ${y-radius*1.72} ${radius*4} ${radius*4}`;
   if(view==='wrist') return `60 ${frame.shoulder+frame.scale*42} 64 55`;
-  const width = radius * (['head','face'].includes(view) ? (['Chignon','Couettes','Frisés'].includes(pa(p).hairstyle)?3.85:3.26) : pa(p).hairstyle==='Couettes' ? 4.1 : 3.56);
-  return `${120 - width / 2} ${y - width * .46} ${width} ${width}`;
+  const r=pa(p);
+  const large=['Chignon','Couettes','Queue de cheval','Tresses','Natte','Longs','Ondulés'].includes(hairstyleOf(p,cat))||['Chapeau','Bonnet','Nœud'].includes(r.accessory);
+  const width=radius*(view==='hair'?4.36:view==='face'?2.63:large?3.94:3.37);
+  const top=view==='face'?1.29:large?1.91:1.55;
+  return `${120-width/2} ${y-radius*top} ${width} ${width}`;
 }
 function portraitDrawing(p, view, original = false, selectedStyle = drawOf(S)) {
   const id = 'look' + figId++ + '-';
@@ -2289,17 +2340,20 @@ function portraitDrawing(p, view, original = false, selectedStyle = drawOf(S)) {
   // Filtre adapté aux traits fins du visage et aux petites vignettes.
   const filter = drawFilter(id + 'style', style==='trait' ? 'original' : style)
     .replace('scale="2.4"', 'scale=".48"').replace('-1.1 1.15','-.38 1.04')
-    .replace('scale="6"', 'scale="1.6"').replace('stdDeviation="1.8"', 'stdDeviation=".62"')
-    .replace('radius="1.3"', 'radius=".65"').replaceAll('slope=".78" intercept=".24"','slope=".93" intercept=".08"');
-  const body = personBody(p, cat, id, theme.ink, theme.bg, { preview: true, style });
+    .replace('scale="6"', 'scale=".9"').replace('stdDeviation="1.8"', 'stdDeviation=".32"')
+    .replace('scale="1.1"','scale=".37"').replace('values="1.5"','values="1.16"')
+    .replace('values="1.6"', 'values="1.08"').replace('values="1.7"', 'values="1.14"')
+    .replaceAll('slope="1.2" intercept="-.08"','slope="1.04" intercept="-.02"')
+    .replace('radius="1.3"', 'radius=".39"').replaceAll('slope=".78" intercept=".24"','slope=".93" intercept=".08"');
+  const body = personBody(p, cat, id, theme.ink, theme.bg, { preview:true,style,bodyFilter:filter?id+'style':'' });
   const drawing=style==='trait' ? body.replace(/(stroke|fill)="(#[0-9a-f]{6})"/gi,(_,attr,c)=>attr+'="'+(attr==='fill' && ['#fffdf5','#ffffff','#fffdf3','#fffaf0','#fff5dc','#fff2c4','#fff3cb','#ffdeae',theme.bg].includes(c)?'#ffffff':'#252525')+'"') : body;
-  return `<svg data-portrait-style="${style}" viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${drawing}</g></svg>`;
+  return `<svg data-portrait-style="${style}" viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs>${drawing}</svg>`;
 }
 function portraitStrip(p) {
   return `<button type="button" class="look-view" data-view="head" aria-label="Agrandir le visage">${portraitDrawing(p, 'head')}</button>
     <button type="button" class="look-view" data-view="body" aria-label="Agrandir la silhouette">${portraitDrawing(p, 'body')}</button>
     <div class="look-actions"><button type="button" class="link" data-view="scene">En scène ↗</button>
-    <span>${esc(DRAW[drawOf(S)].label)}</span></div>`;
+    <button type="button" class="link compare" data-view="styles">Les 6 styles</button></div>`;
 }
 // Les personnages sont composés sur le décor sans modifier les données du projet.
 function lakeScene(people,style) {
@@ -2325,7 +2379,13 @@ function studioRoute(people,style) {
 }
 function showPortrait(p, view, drawing = drawOf(S)) {
   const dialog=$('#lookDialog'), styles=$('#lookStyle'), cast=$('#lookCast');
-  const gallery=portraitGallery.includes(p);
+  const gallery=portraitGallery.includes(p), apply=$('#pickLook');
+  apply.onclick=()=>{
+    if(!S.people.includes(p)||!DRAW[styles.value])return;
+    dialog.close();
+    S.draw=styles.value;
+    renderJourney(); update({swap:true});
+  };
   const others=S.people.includes(p)?S.people.filter(q=>q!==p):[];
   styles.replaceChildren(...Object.entries(DRAW).map(([k,v])=>new Option(v.label,k)),new Option('Couleurs d’origine','original'));
   styles.value=drawing;
@@ -2339,6 +2399,7 @@ function showPortrait(p, view, drawing = drawOf(S)) {
     if(gallery){
       cast.setAttribute('aria-label','Choisir un avatar');
       if(cast.options.length!==portraitGallery.length)cast.replaceChildren(...portraitGallery.map(({a},i)=>new Option(a.name+' · '+a.cat,String(i))));
+      cast.value=String(portraitGallery.indexOf(p));
       cast.hidden=false;
     }else{
       cast.setAttribute('aria-label','Personnage à ajouter à la scène');
@@ -2346,8 +2407,13 @@ function showPortrait(p, view, drawing = drawOf(S)) {
     }
     const art=$('#lookImage');
     art.dataset.view=mode;
-    art.innerHTML=mode==='route'?studioRoute(group,style):mode==='scene'?lakeScene(group,style):portraitDrawing(p,mode,original,style);
-    $('#lookNote').textContent=mode==='route'?'Simulation avec un souvenir au lac, sans modifier votre affiche.':mode==='scene'?'Au bord du lac · Mise en situation':original?'Couleurs d’origine':DRAW[style].label;
+    styles.hidden=mode==='styles';
+    apply.hidden=!S.people.includes(p)||styles.hidden||original||style===drawOf(S);
+    apply.nextElementSibling.classList.toggle('ghost',!apply.hidden);
+    const labels={carte:'Carte ancienne',trait:'Trait noir',crayon:'Crayon',aquarelle:'Aquarelle',bd:'BD',enfant:'Livre pour enfants'};
+    art.innerHTML=mode==='styles'?Object.keys(DRAW).map(key=>`<button type="button" data-compare="${key}" aria-label="Agrandir · ${DRAW[key].label}">${portraitDrawing(p,'head',false,key)}<span>${labels[key]}</span></button>`).join(''):mode==='route'?studioRoute(group,style):mode==='scene'?lakeScene(group,style):portraitDrawing(p,mode,original,style);
+    art.querySelectorAll('[data-compare]').forEach(tile=>tile.onclick=()=>{styles.value=tile.dataset.compare;paint('head')});
+    $('#lookNote').textContent=mode==='styles'?'Touchez un portrait pour l’agrandir.':mode==='route'?'Simulation avec un souvenir au lac, sans modifier votre affiche.':mode==='scene'?'Au bord du lac · Mise en situation':original?'Couleurs d’origine':DRAW[style].label;
     dialog.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
   };
   $('#lookTitle').textContent=p.a.name||'Mon personnage';
@@ -2368,8 +2434,13 @@ function updatePortraitStrip(p) {
 function optionDrawing(p,q,o) {
   const candidate = { ...p, a: { ...p.a, [q.id]: o } };
   if(q.id==='expression' && pa(p).glasses==='Solaires') candidate.a.glasses='Non';
+  if(q.id==='frames'&&pa(p).glasses==='Non')candidate.a.glasses='Rondes';
   if(q.id==='cat') candidate.a.birth='';
   if(q.id==='hairstyle') candidate.a.accessory='Aucun';
+  if(['eyeShape','spacing','eyes'].includes(q.id)){
+    if(pa(p).glasses==='Solaires')candidate.a.glasses='Non';
+    if(['Rire','Serein'].includes(pa(p).expression))candidate.a.expression='Sourire';
+  }
   const views = { cat:'body', sex:'body', hairstyle:'hair', accessory:'hair', topkind: 'top', outfit: 'bottom', shoes: 'shoes', jewel: o==='Montre' ? 'wrist' : o==='Collier' ? 'top' : 'body', build: 'body', height: 'body' };
   const view = views[q.id] || (q.sec === 'Visage' ? 'face' : 'head');
   return portraitDrawing(candidate, q.id === 'jewel' && o === "Boucles d'oreilles" ? 'head' : view);
@@ -2392,11 +2463,11 @@ function avatarForm(p) {
   const val = (q) => q.id==='cat' ? CATS[catAt(p,todayStr())] : (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? personTrait(p, q.id) || '' : r[q.id]);
   const next = PSECS[PSECS.indexOf(tab) + 1];
   return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
-    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id === 'beard' && (sexOf(p) === 'f' || !['adulte','senior'].includes(cat))) && !(cat === 'bebe' && ['height','build','face','brows','topkind','outfit','bottom','shoes','shoecolor','jewel'].includes(q.id))).map((q) => `<div class="q"><label>${q.id==='cat' && plausible(p.a.birth) ? 'Âge calculé à partir de la date de naissance' : q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
+    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id==='frames'&&r.glasses==='Non') && !(q.id==='fringe'&&['Chauve','Dégarni','En brosse','Dreadlocks'].includes(r.hairstyle)) && !(q.id === 'beard' && (sexOf(p) === 'f' || !['adulte','senior'].includes(cat))) && !(cat === 'bebe' && ['height','build','face','brows','topkind','outfit','bottom','shoes','shoecolor','jewel'].includes(q.id))).map((q) => `<div class="q"><label>${q.id==='cat' && plausible(p.a.birth) ? 'Âge calculé à partir de la date de naissance' : q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
     + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
 }
 // tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
-const RANDOM_KEYS = ['expression', 'height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
+const RANDOM_KEYS = ['eyeShape','nose','mouth','spacing','frames','expression', 'height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
 function randomLook(p) {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   for (const k of RANDOM_KEYS) {
@@ -2412,7 +2483,7 @@ function peopleStepHTML() {
     const cat = catAt(p, todayStr()), name = p.a.name || 'Nouvelle personne';
     const head = `<div class="phead"><span class="pfig">${portraitDrawing(p, 'head')}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
       <button type="button" class="link" data-popen>${p.open ? 'Réduire' : 'Modifier'}</button><button type="button" class="x" data-pdel aria-label="Supprimer ${esc(name)}">×</button></div>`;
-    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">L’aperçu suit la saisie. Le portrait détaillé se dessine après une pause.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${compactScreen.matches ? `<div class="q"><label for="prenom-${i}">Prénom</label><input id="prenom-${i}" data-pq="name" maxlength="40" value="${esc(p.a.name || '')}"></div>` : ''}<div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Vous pouvez affiner le résultat avec les réglages ci-dessous.</p></div><div class="portrait-controls">${portraitHTML(p)}</div>${fold(p, 'traits', 'Personnaliser les traits et la tenue', avatarForm(p))}</div></div>` : '';
+    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">Le portrait se dessine au fil de votre description.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${compactScreen.matches ? `<div class="q"><label for="prenom-${i}">Prénom</label><input id="prenom-${i}" data-pq="name" maxlength="40" value="${esc(p.a.name || '')}"></div>` : ''}<div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Les réglages manuels ont priorité sur la description.</p><button type="button" class="link" data-resetlook ${RANDOM_KEYS.some(k=>p.a[k])?'':'hidden'}>Réinitialiser les traits et la tenue</button></div><div class="portrait-controls">${portraitHTML(p)}</div>${fold(p, 'traits', 'Personnaliser les traits et la tenue', avatarForm(p))}</div></div>` : '';
     return `<div class="pcard" data-p="${i}">${head}${form}</div>`;
   }).join('');
   return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Ajoutez les personnes de vos souvenirs si vous le souhaitez.</p>${cards}
@@ -2465,6 +2536,8 @@ function stepError() {
 }
 
 function portraitExample(k) {
+  const subject=S.people.find(p=>p.open)||S.people[0];
+  if(subject)return portraitDrawing(subject,'head',false,k);
   const i=Object.keys(DRAW).indexOf(k);
   return `<svg width="68" height="68" viewBox="${i%3*512} ${i<3?0:512} 512 512" aria-hidden="true" overflow="hidden"><image href="assets/visages.webp" width="1536" height="1024"/></svg>`;
 }
@@ -2688,6 +2761,7 @@ function specialScene(e) {
 function currentVignette(e, s = S) {
   const personal = personalVignette(e, s);
   const scene = specialScene(e);
+  if (e.people?.length && eventPeople(e,s.people).length) return personal;
   if (!scene && (e.people?.length || Object.values(e.a || {}).some(Boolean) || e.els?.length)) return personal;
   return personal || `assets/evenements/${drawOf(s)}/${scene?.[1] || vigKey(e.icon)}.webp`;
 }
@@ -2949,16 +3023,38 @@ function wire() {
       p.open = opening;
       renderJourney(); };
     card.querySelectorAll('[data-ptab]').forEach((b) => (b.onclick = () => { p.tab = b.dataset.ptab; screenPage=0; renderJourney(); }));
+    const reset=card.querySelector('[data-resetlook]');
+    if(reset)reset.onclick=()=>{
+      for(const key of RANDOM_KEYS)delete p.a[key];
+      renderJourney(); update();
+    };
     const rnd = card.querySelector('[data-prand]'); if (rnd) rnd.onclick = () => { randomLook(p); renderJourney(); update(); };
     card.querySelector('[data-pdel]').onclick = () => { S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
     wirePortrait(card, p);
     let redrawOptions;
+    const visibleFields=()=>{
+      const a=pa(p);
+      return [catAt(p,todayStr()),sexOf(p),a.glasses==='Non',['Chauve','Dégarni','En brosse','Dreadlocks'].includes(a.hairstyle)].join('|');
+    };
+    const displayed=visibleFields();
     const description = card.querySelector('[data-pdescription]');
     if (description) description.oninput = () => {
       p.a.description = description.value;
+      if(isChild(p))p.photos=[];
       clearTimeout(redrawOptions);
       redrawOptions=setTimeout(()=>{
         if(!card.isConnected) return;
+        if(displayed!==visibleFields() && (p.tab||PSECS[0])!=='Identité' && description===document.activeElement){
+          const from=description.selectionStart,to=description.selectionEnd,scroll=description.scrollTop;
+          renderJourney();
+          const field=document.getElementById(description.id);
+          field?.focus({preventScroll:true});field?.setSelectionRange(from,to);
+          if(field)field.scrollTop=scroll;
+          return;
+        }
+        document.querySelectorAll('.draws [data-draw] .tv').forEach(el=>{
+          el.innerHTML=portraitDrawing(p,'head',false,el.closest('[data-draw]').dataset.draw);
+        });
         card.querySelectorAll('.vchip[data-pq]').forEach(button=>{
           const q=PQ.find(item=>item.id===button.dataset.pq);
           button.querySelector('span').innerHTML=optionDrawing(p,q,button.dataset.v);
@@ -3190,7 +3286,8 @@ const portraitGallery = [
 ].map(([name,cat,sex,hairstyle,haircolor,skin,top,extra])=>({a:{name,cat,sex,hairstyle,haircolor,skin,top,...extra}}));
 
 function openPortraitDemo() {
-  if(!['#silhouette','#souvenir','#avatar','#avatars'].includes(location.hash) || $('#lookDialog').open) return;
+  if(!['#silhouette','#souvenir','#avatar','#avatars','#styles'].includes(location.hash) || $('#lookDialog').open) return;
+  if(location.hash==='#styles')return showPortrait(portraitGallery[6],'styles','aquarelle');
   if(location.hash==='#avatars')return showPortrait(portraitGallery[0],'head','aquarelle');
   const demo = {a:{sex:'Féminin',cat:'Adulte',hairstyle:'Ondulés',outfit:'Jupe longue',expression:'Étonné',shoes:'Baskets',build:'Forte'}};
   if(location.hash!=='#silhouette') {

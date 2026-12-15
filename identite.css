@@ -161,3 +161,34 @@ body .hero .rtart img{animation:none}
 #lookImage[data-view=route] .m-ttl{stroke:#fffdf6;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
 #lookDialog[open]{max-width:96vw}
 #lookDialog #lookImage[data-view=scene]{width:100%;height:auto;aspect-ratio:1;max-height:clamp(135px,calc(95dvh - 252px),510px);margin:auto}
+
+/* Vue comparative, cadrage identique dans les six styles. */
+#lookDialog .chips{grid-template-columns:1.07fr .91fr .78fr .84fr 1.18fr}
+#lookDialog .chip{font-size:clamp(.65rem,3vw,.87rem)}
+#lookDialog #lookImage[data-view=styles]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;background:white}
+#lookImage [data-compare]{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;padding:0;gap:2px;min-height:0;border:1px solid #deded5;border-radius:12px;background:#fcfaf5;color:#204e49;cursor:pointer}
+#lookImage [data-compare]:is(:hover,:focus-visible){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#lookImage [data-compare]>svg{width:100%;height:100%;min-height:0}
+#lookImage [data-compare]>span{line-height:1.25;font-size:clamp(.71rem,2.7vw,.82rem);font-weight:600;padding:0 2px 4px}
+#lookDialog [hidden]{display:none}
+#lookDialog:has([data-view=styles]) .studio-select:not(:has(select:not([hidden]))){display:none}
+@media(min-width:500px),(max-height:620px){
+  #lookDialog #lookImage[data-view=styles]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));max-height:402px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #lookDialog[open]{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto 1fr auto auto;gap:4px 10px;width:min(96vw,750px);align-items:center;padding:8px}
+  #lookDialog #lookImage,#lookDialog #lookImage[data-view]{grid-area:1/1/5/2;height:calc(94dvh - 24px);max-height:calc(94dvh - 24px);aspect-ratio:auto}
+  #lookDialog>.studio-head,#lookDialog>.studio-select,#lookDialog .chips,#lookNote{grid-column:2}
+  #lookDialog>form{display:none}
+  #lookDialog .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #lookDialog .chip{font-size:.72rem}
+}
+.look-actions .compare{font-size:.87rem;font-weight:500;min-height:34px}
+@media(max-height:550px){.look-actions .compare{display:none}}
+[data-portrait-style] [data-waiting]{opacity:0}
+svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse at 50% 46%,#dfece7 0%,transparent 42%)}
+#lookDialog>form:last-child{display:flex;justify-content:center;gap:6px}
+#lookDialog #pickLook{font-size:.87rem;padding:6px 12px}
+@media(max-height:500px) and (orientation:landscape){
+ #lookDialog>form:last-child{display:none}
+}

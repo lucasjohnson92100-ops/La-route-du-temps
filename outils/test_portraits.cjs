@@ -5,14 +5,39 @@ const path = process.argv[2] || require('node:path').join(__dirname, '../index.h
 const js = fs.readFileSync(path,'utf8').split('<script>')[1].split('</script>')[0];
 new Function(js);
 const api = new Function(js.split('const expandedSections')[0] +
-  'return {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa};')();
+  'return {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa,personBody};')();
 const {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa} = api;
 const questions = PQ.filter(q=>q.options || q.palette || q.colors);
 const values = q=>q.options || q.colors || Object.keys(q.palette);
+// Les attributs sont les données effectivement reçues par le compositeur, quel que soit le cadrage.
+const layers = svg=>[...svg.matchAll(/data-atelier="([^"]*)"/g)].map(m=>JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&#39;',"'")));
+const subject=newPerson({name:'Prénom privé',description:'Femme de 35 ans, cheveux roux et bouclés, lunettes rondes dorées, nez retroussé, yeux verts en amande, sourire discret, pull vert.'});
+assert.equal(pa(subject).top,'vert');
+for(const style of Object.keys(DRAW)){
+  const [head]=layers(portraitDrawing(subject,'head',false,style));
+  assert.deepEqual(head,layers(portraitDrawing(subject,'body',false,style))[0]);
+  const expected={style,age:'adulte',sex:'f',hairstyle:'Bouclés',haircolor:'roux',frames:'Doré',glasses:'Rondes',eyes:'vert',eyeShape:'En amande',nose:'Retroussé',expression:'Sourire discret'};
+  for(const [k,v] of Object.entries(expected))assert.equal(head[k],v,k);
+  for(const k of ['name','description','birth','notes'])assert.ok(!(k in head));
+  const child=newPerson({cat:'Bébé',sex:'Masculin',haircolor:'blond'});
+  const carrying=api.personBody(subject,'adulte','example-','#101010','#ffffff',{style,carry:child});
+  const [parent,baby]=layers(carrying);
+  assert.deepEqual(parent,head);
+  assert.equal(baby.age,'bebe');
+  assert.equal(baby.haircolor,'blond');
+  assert.equal(baby.style,style);
+}
+subject.a.nose='Fin';
+assert.equal(layers(portraitDrawing(subject,'head'))[0].nose,'Fin');
 let renders = 0;
 function check(svg,key) {
   assert.doesNotMatch(svg,/NaN|undefined|Infinity/,key);
   assert.ok(svg.includes('data-portrait-style="'+S.draw+'"'),key);
+  const [head]=layers(svg);
+  assert.equal(head.style,S.draw);
+  assert.ok(CATS[head.age]);
+  assert.match(svg,/<image data-head=/);
+  assert.equal((svg.match(/<g[ >]/g)||[]).length,(svg.match(/<\/g>/g)||[]).length,key);
   const ids = new Set([...svg.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]));
   for (const [,id] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.has(id),id);
   renders++;
