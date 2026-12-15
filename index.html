@@ -1104,6 +1104,14 @@ function personDesc(p, date) {
 // o.carry : bébé porté dans les bras ; o.handL / o.handR : point {x, y} (repère 240) où la main gauche / droite tient celle d'un voisin.
 const figOf = (p, cat) => { const A = FIG[cat] || FIG.adulte, k = { Petite: 0.92, Grande: 1.07 }[pa(p).height] || 1; return { ...A, lh: A.lh * k, th: A.th * k }; };
 const FIG = { enfant: { hr: 24, th: 46, lh: 42, sw: 22 }, ado: { hr: 22, th: 54, lh: 62, sw: 25 }, adulte: { hr: 21, th: 58, lh: 72, sw: 28 }, senior: { hr: 21, th: 56, lh: 66, sw: 27 } };
+function portraitFrame(p,cat){
+  const r=pa(p), child=cat==='enfant';
+  const scale=({enfant:.63,ado:.88,senior:.91}[cat]||.96)*({Petite:.92,Grande:1.065}[r.height]||1);
+  const width=({Mince:.88,Forte:1.21}[r.build]||1)*(child?.73:cat==='ado'?.88:1)*(sexOf(p)==='m'?1.09:sexOf(p)==='f'?.93:1);
+  const hr=child?20:cat==='ado'?17.4:16.5;
+  const shoulder=204-150*scale;
+  return {scale,width,hr,shoulder,y:shoulder-hr-5*scale};
+}
 function personBody(p, cat, pre, ink, paper, o = {}) {
   cat = cat || 'adulte';
   const r = pa(p), sex = sexOf(p), baby = cat === 'bebe', adult = cat === 'adulte' || cat === 'senior';
@@ -1112,7 +1120,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const skin = SKINS[r.skin][1], hair = HAIRC[r.haircolor][1], hairD = shade(hair, 0.68), top = COLORS[r.top][1], bot = COLORS[r.bottom][1];
   const preview = o.preview;
   const outline = o.style === 'trait', comic = o.style === 'bd', wash = o.style === 'aquarelle';
-  const strokeScale = comic ? 1.08 : wash ? .59 : preview ? .72 : 1;
+  const strokeScale = !preview ? 1 : comic ? .88 : wash ? .43 : outline ? .57 : .56;
   const out = [], F = `filter="url(#${pre}h)"`;
   if (preview && !outline) out.push(`<defs>
     <radialGradient id="${pre}light" cx="32%" cy="24%" r="79%"><stop stop-color="#fff5da" stop-opacity=".36"/><stop offset=".58" stop-color="#fff1df" stop-opacity="0"/><stop offset="1" stop-color="#662526" stop-opacity=".31"/></radialGradient>
@@ -1145,6 +1153,125 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     out.push('</g>');
   };
   let hy, hr, rx, shY = 0, S = 0;
+  // Repère du mannequin : épaules à 0, taille à 43, pieds à 150.
+  function illustratedBody() {
+    const A = portraitFrame(p,cat), k=A.scale, w=A.width;
+    hr=A.hr; hy=A.y; rx=hr*.94; shY=A.shoulder; S=22*w;
+    const tk=r.topkind, skirt=/Jupe|Robe/.test(r.outfit), long=r.outfit.endsWith('longue');
+    const shoe=COLORS[r.shoecolor][1], dress=r.outfit.startsWith('Robe');
+    const vest=['Veste','Costume','Gilet','Manteau'].includes(tk);
+    const group=t=>out.push(`<g transform="${t}">`), end=()=>out.push('</g>');
+    const fabric=(d,c,sw=1.15)=>sh(d,c,{sw,op:.96});
+    const crease=(d,opacity=.56)=>line(d,.77,ink,opacity);
+    const glint=d=>{if(!outline)line(d,1.1,'#fff6df',.6)};
+    const shadow=d=>{if(!outline)out.push(`<path d="${d}" fill="#24152a" opacity="${comic?.23:.12}"/>`)};
+    backHair({th:60*k});
+    group(`translate(120 ${shY}) scale(${w} ${k})`);
+    if(!outline) out.push('<ellipse cx="0" cy="151" rx="33" ry="2.1" fill="#624c37" opacity=".12"/>');
+    for(const side of [-1,1]){
+      group(`scale(${side} 1) translate(${side===1?0:1} ${side===1?0:-1.6})`);
+      const bare=skirt||r.outfit==='Short';
+      // Appui décalé, genou, mollet, cheville.
+      if(bare) fabric('M2 57L20 57C22 74 17 89 17 101C21 117 13 130 15 143L8 144C9 132 4 118 6 104Q3 83 2 57Z',skin);
+      else {
+        fabric('M-1 48Q13 44 20 50C24 63 18 89 19 96L18 100Q20 118 16 132L17 136L15 141L4 140L3 136L5 132C3 120 6 106 4 102L5 98Q2 82 -1 68Z',bot);
+        crease('M2 63L9 72M5 98q4 4 9 3M5 104l5 -2M5 132q5 4 10 2M4 136l6 2M18 56Q13 84 17 95');
+        glint('M8 73Q12 82 10 93M9 112L8 128');
+        if(r.outfit==='Jean') line('M19 54Q19 81 16 99T14 137',.84,'#e1ac68');
+        if(r.outfit==='Jogging'){line('M17 56Q16 72 16 98T13 136',2,paper);fabric('M4 135L16 136V141H5Z',bot);}
+      }
+      if(r.outfit==='Short') fabric('M-1 45L21 48Q22 63 21 81L3 82L0 67Z',bot);
+      if(['Bottes','Bottines'].includes(r.shoes)){
+        const y=r.shoes==='Bottes'?111:132;
+        fabric(`M5 ${y}q6 2 12 0L16 141L6 144Z`,shoe);
+        crease(`M6 ${y+3}q5 1 10 0M6 138l6 2`);
+      }
+      const open=['Escarpins','Sandales'].includes(r.shoes);
+      fabric('M6 140Q10 143 15 139C16 144 25 144 24 149Q23 152 6 150Q4 147 6 140Z',open?skin:shoe);
+      if(r.shoes==='Escarpins') fabric('M6 141Q12 149 18 143L23 146Q26 150 20 150L6 149Z',shoe);
+      if(r.shoes==='Sandales') line('M9 141L16 148M12 147L17 143M6 149H23',2,shoe);
+      if(r.shoes==='Baskets') fabric('M5 147Q15 149 24 147L24 150Q13 152 5 150Z','#fffcf4');
+      crease('M6 148Q16 150 23 148M7 142L9 146');
+      if(!open) line('M12 143l3 -2M14 144l3 -2M16 145l3 -2',.83,paper);
+      end();
+    }
+    // Buste et bras. Le creux de la taille dépend du profil.
+    const waist=sex==='f'?15.5:19;
+    fabric('M-5 -10L-5 -2Q-5 2 -12 3Q0 20 12 3Q4 1 4 -2V-10Z',skin);
+    shadow('M-5 -7L4 -9V-3Q0 -1 -5 -1Z');
+    if(tk==='Sweat à capuche')fabric('M-18 6Q-23 -9 -6 -4L0 7L6 -4Q22 -8 19 6Z',top);
+    fabric(`M-8 0C-22 4 -24 3 -22 16Q-23 23 -19 28L-${waist} 40L-19 46Q-18 48 -21 54Q0 59 21 54L19 49L20 46L${waist} 41Q23 23 21 17Q26 2 8 0Q1 13 -8 0Z`,top);
+    crease('M-19 29Q-17 34 -9 36M-18 43Q-7 43 2 38M-16 46Q-2 47 10 42M18 39L12 40M-9 1Q0 15 9 1');
+    shadow('M-18 17Q-20 27 -9 36L-16 33L-15 40Q-11 45 4 38L-12 46L-17 43L-16 39ZM19 19Q20 32 12 38L17 36L18 29Z');
+    glint('M-14 7Q-18 13 -15 21M-10 39L-1 35');
+    detail('topkind',tk,0,0,.81,.9);
+    if(tk==='Col roulé')fabric('M-8 -3Q0 0 8 -3V5Q1 10 -8 5Z',top);
+    if(tk==='Marinière'||tk==='Doudoune')for(let j=12;j<42;j+=6){
+      const x=j<27?20:16;line(`M-${x} ${j}q${x} 3 ${x*2} 0`,tk==='Marinière'?2.5:.9,tk==='Marinière'?(r.top==='blanc'?ink:paper):ink,.84);
+    }
+    if(tk==='Sweat à capuche')line('M-8 3Q-6 11 -8 21M8 2L6 18',1.3,paper);
+    if(['Polo','Chemise'].includes(tk)){
+      fabric('M-7 -1L0 6L-7 12L-11 2Z M7 -1L0 6L7 12L11 2Z',top);
+      if(tk==='Chemise'){crease('M0 6V51');for(let j=13;j<52;j+=7)dot(0,j,1,paper);}
+    }
+    if(skirt){
+      const h=long?130:91;
+      fabric(`M-17 42Q-25 55 -27 76T-38 ${h}Q-30 ${h-3} -24 ${h+1}T-6 ${h+2}Q1 ${h} 6 ${h+3}Q13 ${h+5} 20 ${h+1}T35 ${h}C25 ${h-20} 27 59 17 42Z`,dress?top:bot);
+      for(let j=-3;j<=3;j++){
+        const x=j*4.6+Math.sin(j*4)*1.25;
+        const y=h-(j%2?13:3);
+        crease(`M${x} 46C${x*.8+1} 57 ${x*1.78-3} ${y-15} ${x*1.93} ${y}`,.8);
+        if(!outline)out.push(`<path d="M${x} 47Q${x} 64 ${2*x} ${y}l4 -2Q${x} 56 ${x} 47" fill="${ink}" opacity=".085"/>`);
+        glint(`M${x+2} 49Q${x+1} 55 ${x+3} 62`);
+      }
+      crease(`M-36 ${h-3}Q-30 ${h-7} -22 ${h-2}T-6 ${h-1}Q1 ${h-3} 6 ${h}Q13 ${h+2} 20 ${h-2}T33 ${h-3}`);
+      fabric('M-17 41Q0 44 17 41L18 46Q0 49 -18 46Z',dress?top:bot);
+    }else{
+      detail('outfit',r.outfit,0,54,.85,1.03);
+      if(r.outfit==='Salopette')fabric('M-15 2L-10 1L-7 24H7L10 1L15 2L12 24L20 55H-20L-12 24Z',bot);
+    }
+    if(vest){
+      const h=tk==='Manteau'?89:56;
+      fabric('M-10 1L0 7L10 1L2 40H-3Z',paper);
+      for(const side of [-1,1]){
+        group(`scale(${side} 1)`);
+        fabric(`M8 1L21 6Q16 30 18 40L${h>60?28:22} ${h}L2 ${h+1}L0 38Z`,top);
+        if(tk!=='Gilet')fabric('M9 0L15 9L10 11L14 14L0 38Z',top);
+        crease('M7 43L17 40L17 43L7 46Z');end();
+      }
+      if(tk==='Costume')fabric('M-3 7H3L1 11L2 26L0 31L-2 26L-1 11Z','#733742');
+      for(let y=39;y<h;y+=10)dot(3,y,.94,ink);
+    }
+    for(const side of [-1,1]){
+      group(`scale(${side} 1)`);
+      const bent=side<0;
+      const x=bent?24:29, y=bent?64:68;
+      const short=['T-shirt','Polo','Débardeur'].includes(tk);
+      fabric(`M17 3Q25 4 26 17Q27 26 ${bent?33:30} 36Q${bent?36:33} 40 ${x+3} ${y}L${x-3} ${y}Q${bent?25:22} 50 ${bent?24:21} 39Q19 27 18 15`,short?skin:top);
+      if(short&&tk!=='Débardeur')fabric('M18 5Q26 2 29 22L19 25L17 16',top);
+      if(!short){
+        shadow(`M19 16Q24 32 25 36L29 37L24 40L${x} ${y-5}L${x-3} ${y-5}L${bent?24:21} 39Z`);
+        crease(`M21 7Q18 11 18 15M23 15Q22 24 25 31M27 34l-3 4 6 -2M24 42l5 -2M${x-3} ${y-6}l5 -4`);
+        fabric(`M${x-3.5} ${y-5}l7 1 -.5 5h-7Z`,top);
+      }
+      group(`translate(${x} ${y}) rotate(${bent?13:-5})`);
+      fabric('M-2.7 0Q-3 2 -4 4L-4.8 7Q-4 8 -3 6L-2 5Q-3 10 -.6 13Q.3 14 .5 12Q2 13 2 11Q3 11 3 9Q4 8 3 4L2.5 0Z',skin,.88);
+      crease('M-1 7L.4 12M.8 7L2 11M2.1 6L3 9M-2 5L-1 3');
+      if(r.jewel==='Montre'&&bent){line('M-3 0H3',2,ink);fabric(ell(0,0,2.4),'#f8e6bf');}
+      end();end();
+    }
+    if(r.jewel==='Sac'){
+      line('M15 2L-23 57',2.8,'#89512f');
+      fabric('M-33 53L-13 57L-15 73Q-18 77 -35 71Z','#ac744c');
+      crease('M-33 56L-24 64L-14 60');dot(-24,64,1.3,'#ffd77c');
+    }
+    if(r.jewel==='Collier'){line('M-7 2Q0 27 7 2',1,'#ba8542');fabric(ell(0,15,1.7,2.4),'#f3bf52');}
+    if(r.accessory==='Écharpe'){
+      fabric('M-8 2Q-13 21 -10 36L-2 34L0 3Z','#b44d47');
+      fabric('M-10 -2Q0 3 10 -2Q18 7 8 9Q-14 15 -10 -2Z','#d46455');crease('M-8 3Q1 9 11 2');
+    }
+    end();
+  }
   function backHair(A) {
     // cheveux longs ou bouclés : partie arrière, derrière le corps
     if (r.hairstyle === 'Frisés') sh(ell(cx, hy - hr * 0.2, rx * 1.5, hr * 1.28), hair, { shadeX: cx + rx * 0.5 });
@@ -1175,7 +1302,26 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     }
   }
 
-  if (baby) {
+  if (baby && preview) {
+    hr=31;hy=100;rx=30;shY=134;
+    backHair({th:60});
+    if(!outline)out.push('<ellipse cx="120" cy="199" rx="49" ry="5" fill="#503723" opacity=".14"/>');
+    sh('M106 122Q88 129 94 156Q82 191 120 195Q158 191 146 156Q152 129 134 122Z',top);
+    line('M104 127Q120 145 136 127M102 129Q120 149 138 129M120 138V173M96 154l9 6M144 154l-9 6',.95);
+    for(const y of [145,155,165])sh(ell(124,y,1.5),paper,{sw:.65});
+    for(const sg of [-1,1]){
+      out.push(`<g transform="translate(120 0) scale(${sg} 1)">`);
+      sh('M5 185Q20 164 33 166C55 170 46 198 16 198Q4 196 5 185Z',top);
+      line('M32 170Q42 170 42 181M21 179Q27 183 26 193M25 177Q31 183 30 190',.9);
+      sh('M18 127C29 128 39 150 35 159Q34 165 17 171L12 160L23 154L17 141',top);
+      line('M22 157L26 165M20 157L24 167M24 153L30 154',.86);
+      sh('M16 161Q10 155 6 157Q4 158 8 161Q-2 163 3 168Q6 174 17 169Z',skin);
+      line('M2 165L7 164M3 168L8 167M6 170L10 169',.73);
+      sh('M7 198C-2 181 14 173 21 183Q28 198 18 201Q11 203 7 198Z',skin);
+      line('M7 188Q14 193 21 187M10 183V187M14 181V186M18 183V186',.82);
+      out.push('</g>');
+    }
+  } else if (baby) {
     // ---- bébé assis, en grenouillère ----
     hr = 31; hy = 100; rx = hr * 0.98; shY=134;
     backHair({th:60});
@@ -1190,6 +1336,8 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       sh(ell(X(28), 172, 6.2), skin, { sw: 1.2 });
       sh(ell(X(30), 197, 5.6, 7.2), skin, { sw: 1.2 });
     }
+  } else if (preview) {
+    illustratedBody();
   } else {
     // ---- silhouette debout ----
     const A = figOf(p, cat), c = { Mince: 0.86, Moyenne: 1, Forte: 1.2 }[r.build] || 1;
@@ -1334,6 +1482,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   }
 
   // ---- tête et visage ----
+  if(preview) out.push(`<g transform="rotate(${baby?-4:sex==='f'?-4:2} 120 ${hy})">`);
   if (!baby) rx = hr * ({ Rond: 1.0, Carré: 0.96, Allongé: 0.86 }[r.face] || 0.94);
   for (const sg of [-1, 1]) { sh(ell(cx + sg * rx, hy + hr * 0.12, hr * 0.16, hr * 0.24), skin, { sw: 1.1 }); if (r.jewel === "Boucles d'oreilles" && !baby) dot(cx + sg * rx, hy + hr * 0.42, 1.6, '#d8a85c'); }
   for(const side of [-1,1]) line(`M${cx+side*rx} ${hy+hr*.06}q${side*hr*.15} ${-hr*.14} ${side*hr*.07} ${hr*.11}l${-side*hr*.05} ${hr*.03}`,.68,ink,.6);
@@ -1401,7 +1550,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   line(`M${cx-.5} ${hy+hr*.21}q-.1 1.7 -1.6 2.9 q.4 1.3 2 1.1 m1.1 -.3q1 -.8 1.6 0`,.77,ink,.78);
   for (const sg of [-1, 1]) {
     const x = cx + sg * ex;
-    const size = big*(o.style==='enfant'?1.13:1);
+    const size = big*(o.style==='enfant'?1.13:preview&&!baby?.84:1);
     if(mood.closed || (mood.wink && sg===1)) {
       line(`M${x-size*3.6} ${eyY}q${size*3.6} ${mood.closed===1?3:-3.8} ${size*7.2} 0`,1.13,ink);
     } else {
@@ -1412,6 +1561,11 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       <circle cx="${-.25-sg*.72}" cy="-1" r=".61" fill="white"/>
       <circle cx=".56" cy=".72" r=".3" fill="white"/>
       <path d="M-4 .7 Q-1 -4.7 3.7 -1.4 L${sex==='f'?5.2:4.2} -2.2 L3.7 -.35 Q-.6 -3.75 -4 .7" fill="${ink}"/></g>`);
+    if(preview){
+      line(`M${x-sg*3*size} ${eyY-2*size}q${sg*3.1*size} ${-2.2*size} ${sg*6.2*size} ${-.24*size}`,.48,ink,.74);
+      if(sex==='f') for(let j=0;j<3;j++)
+        line(`M${x+sg*size*(2+j*.68)} ${eyY-size*1.21}l${sg*.82} ${-size*(1.34-j*.22)}`,.62,ink);
+    }
     line(`M${x+sg*3*size} ${eyY+size}q${-sg*1.1} 1.1 ${-sg*2.7} 1.1`,.49,ink,.58);
     }
     if(!baby) {
@@ -1465,6 +1619,27 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   } else if (st === 'Dégarni' && !baby) {
     for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.92} ${hy - hr * 0.55}Q${cx + sg * (rx + 3)} ${hy - hr * 0.1} ${cx + sg * (rx + 1)} ${hy + hr * 0.25}Q${cx + sg * rx * 0.8} ${hy} ${cx + sg * rx * 0.92} ${hy - hr * 0.55}Z`, hair, { sw: 1 });
     line(`M${cx - hr * 0.3} ${hy - hr * 0.98}q${hr * 0.15} -3 ${hr * 0.3} 0M${cx + hr * 0.05} ${hy - hr * 1.0}q${hr * 0.15} -3 ${hr * 0.3} 0`, 1, hairD);
+  } else if (preview && ['Longs','Mi-longs','Ondulés','Carré court'].includes(st)) {
+    const wave=st==='Ondulés';
+    out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
+    for (const side of [-1,1]){
+      const l=({'Longs':46,'Mi-longs':31,'Carré court':22,'Ondulés':42}[st]) + side*2;
+      out.push(`<g transform="scale(${side} 1)">`);
+      const part=side*3;
+      const lock=wave ? `C29 -1 19 6 24 13 C33 24 18 27 25 ${l-6} Q27 ${l-2} 21 ${l} Q25 ${l-4} 20 ${l-9} C11 21 24 20 17 10 Q14 5 17 0` : `C23 5 18 ${l-12} 26 ${l}Q19 ${l-2} 17 ${l-10}Q14 10 17 0`;
+      sh(`M${part} -22C${part+7} -27 22 -21 22 -9 ${lock} C18 -10 8 -6 ${part} -17Z`,hair,{sw:1.36,op:1});
+      for(let j=0;j<6;j++){
+        const d=`M${part+j*.4} ${-22+j*.88} C${14-j} ${-23+j*2.7} ${23-j} ${-18+j*.9} ${21-j*.72} 0`;
+        line(d,j%3===0?.85:.46,j%3===0&&!outline?'#ffe5ae':hairD,.7);
+      }
+      if(wave){
+        line(`M21 -5C26 5 17 6 23 16S16 26 23 ${l-5} M19 0C14 9 25 12 20 22S18 ${l-8} 22 ${l-4}`,.74,hairD,.86);
+        line('M23 -14Q27 -8 24 -4M25 14Q32 20 26 26M17 16Q19 22 15 26',.56,ink,.76);
+      }else line(`M19 -4Q17 18 21 ${l-5}M21 0Q20 18 24 ${l-2}`,.6,hairD);
+      line('M4 -16Q12 -9 14 -11M15 -7Q19 -4 15 3',.51,ink,.85);
+      out.push('</g>');
+    }
+    out.push('</g>');
   } else if (['Longs','Mi-longs','Tresses','Queue de cheval','Carré court','Ondulés','Natte','Couettes','Dreadlocks'].includes(st)) {
     const loose = ['Longs','Mi-longs','Ondulés','Carré court'].includes(st);
     const length = {'Longs':41,'Ondulés':37,'Mi-longs':28,'Carré court':21}[st] || 2;
@@ -1495,6 +1670,13 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       line(`M${x-3} ${y-2}q2 -2 4 -1`,.85,'#fff0c1',.58);
     }
     out.push('</g>');
+  } else if (preview && st==='Chignon') {
+    out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
+    sh('M-8 -20C-16 -32 5 -37 10 -28Q14 -21 6 -19Z',hair);
+    line('M-7 -26Q-1 -33 7 -27Q10 -23 4 -22M-5 -24Q-2 -29 4 -26',.8,hairD);
+    sh('M-20 1C-27 -30 26 -31 20 1Q15 -11 4 -12Q-3 -8 -14 -7Z',hair);
+    for(let i=0;i<5;i++)line(`M${-17+i*3} ${-7-i}Q${-11+i*3} -10 ${-4+i*2} -21M${18-i*2.6} ${-6-i*1.6}Q13 -15 ${6-i} -21`,.56,hairD,.77);
+    out.push('</g>');
   } else if (st === 'Chignon') {
     sh(ell(cx, hy - hr * 1.22, hr * 0.42, hr * 0.36), hair, { shadeX: cx + hr * 0.15 });
     sh(`M${cx - rx - 1} ${hy + hr * 0.2}C${cx - rx - 2} ${hy - hr * 0.95} ${cx + rx + 2} ${hy - hr * 0.95} ${cx + rx + 1} ${hy + hr * 0.2}C${cx + rx * 0.6} ${hy - hr * 0.45} ${cx - rx * 0.6} ${hy - hr * 0.45} ${cx - rx - 1} ${hy + hr * 0.2}Z`, hair, { shadeX: cx + rx * 0.45 });
@@ -1505,7 +1687,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     line(`M${cx - hr * 0.45} ${hy - hr * 0.75}Q${cx - hr * 0.25} ${hy - hr * 0.9} ${cx - hr * 0.05} ${hy - hr * 0.92}`, 1.6, '#fffaf0', 0.7);
   }
 
-  if(preview && !baby && ['Longs','Courts','Mi-longs','Ondulés','Carré court','Raie sur le côté'].includes(st)){
+  if(preview && !baby && ['Courts','Raie sur le côté'].includes(st)){
     out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
     for(let i=0;i<8;i++){
       const light=i%3===0;
@@ -1546,6 +1728,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   }
   const filters = `<filter id="${pre}h" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="280"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/></filter>`
     + `<filter id="${pre}w" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="280"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feGaussianBlur in="d" stdDeviation=".6"/></filter>`;
+  if(preview) out.push('</g>');
   if (o.preview) return out.join('').replaceAll(` filter="url(#${pre}h)"`, '').replaceAll(` filter="url(#${pre}w)"`, '');
   return `<defs>${filters}</defs>${out.join('')}`;
 }
@@ -1980,31 +2163,32 @@ function photoBlock(p) {
 
 function portraitBox(p, view) {
   const cat = catAt(p, todayStr()) || 'adulte';
-  const fig = figOf(p, cat);
   const baby = cat === 'bebe';
-  const radius = baby ? 31 : fig.hr;
-  const y = baby ? 100 : 198 - fig.lh - fig.th - radius;
-  if (view === 'body') return baby ? '42 30 156 188' : '48 -12 144 232';
+  const frame=portraitFrame(p,cat);
+  const radius = baby ? 31 : frame.hr;
+  const y = baby ? 100 : frame.y;
+  if (view === 'body') return baby ? '42 30 156 188' : '54 -8 132 220';
   if (view === 'shoes') return '77 162 86 52';
-  if (view === 'top') return `59 ${y + radius - 7} 122 ${fig.th + 26}`;
-  if (view === 'bottom') return `54 ${185 - fig.lh} 132 ${fig.lh + 30}`;
+  if (view === 'top') return `65 ${frame.shoulder - 9} 110 ${frame.scale*62+14}`;
+  if (view === 'bottom') return `64 ${frame.shoulder+frame.scale*35} 112 ${frame.scale*117}`;
   if(view==='hair') return `${120-radius*2} ${y-radius*1.72} ${radius*4} ${radius*4}`;
-  if(view==='wrist') return `56 ${180-fig.lh} 64 64`;
+  if(view==='wrist') return `60 ${frame.shoulder+frame.scale*42} 64 55`;
   const width = radius * (view === 'face' ? 2.84 : pa(p).hairstyle==='Couettes' ? 4.1 : 3.56);
   return `${120 - width / 2} ${y - width * .46} ${width} ${width}`;
 }
-function portraitDrawing(p, view, original = false) {
+function portraitDrawing(p, view, original = false, selectedStyle = drawOf(S)) {
   const id = 'look' + figId++ + '-';
   const cat = catAt(p, todayStr()) || 'adulte';
-  const style = original ? 'original' : drawOf(S);
+  const style = original ? 'original' : selectedStyle;
   const theme = original ? { ink: '#403737', bg: '#fffdf8' } : drawTheme(THEMES[S.theme], style);
   // Filtre adapté aux traits fins du visage et aux petites vignettes.
-  const filter = drawFilter(id + 'style', style)
+  const filter = drawFilter(id + 'style', style==='trait' ? 'original' : style)
     .replace('scale="2.4"', 'scale=".48"').replace('-1.1 1.15','-.38 1.04')
     .replace('scale="6"', 'scale="1.6"').replace('stdDeviation="1.8"', 'stdDeviation=".62"')
     .replace('radius="1.3"', 'radius=".65"');
   const body = personBody(p, cat, id, theme.ink, theme.bg, { preview: true, style });
-  return `<svg data-portrait-style="${style}" viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${body}</g></svg>`;
+  const drawing=style==='trait' ? body.replace(/(stroke|fill)="(#[0-9a-f]{6})"/gi,(_,attr,c)=>attr+'="'+(attr==='fill' && ['#fffdf5','#ffffff','#fffdf3','#fffaf0','#fff5dc','#fff2c4','#fff3cb','#ffdeae',theme.bg].includes(c)?'#ffffff':'#252525')+'"') : body;
+  return `<svg data-portrait-style="${style}" viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${drawing}</g></svg>`;
 }
 function portraitStrip(p) {
   return `<button type="button" class="look-view" data-view="head" aria-label="Agrandir le visage">${portraitDrawing(p, 'head')}</button>
@@ -2012,14 +2196,14 @@ function portraitStrip(p) {
     <div class="look-actions"><button type="button" class="link" data-view="body">Voir en grand ↗</button>
     <span>${esc(DRAW[drawOf(S)].label)}</span></div>`;
 }
-function showPortrait(p, view) {
+function showPortrait(p, view, drawing = drawOf(S)) {
   const dialog = $('#lookDialog');
   const paint = mode => {
-    $('#lookImage').innerHTML = mode==='example' ? portraitExample(drawOf(S)) : portraitDrawing(p, mode === 'original' ? 'body' : mode, mode === 'original');
+    $('#lookImage').innerHTML = mode==='example' ? portraitExample(drawing) : portraitDrawing(p, mode === 'original' ? 'body' : mode, mode === 'original', drawing);
     dialog.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
   };
   $('#lookTitle').textContent = p.a.name || 'Mon personnage';
-  $('#lookImage').setAttribute('aria-label', DRAW[drawOf(S)].label);
+  $('#lookImage').setAttribute('aria-label', DRAW[drawing].label);
   dialog.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => paint(button.dataset.mode));
   paint(view);
   dialog.showModal();
@@ -2838,6 +3022,15 @@ $('#replay').onclick = () => { if (compactScreen.matches) $('.discover').open = 
 const DEMO = SAMPLE_IA();
 renderJourney();
 update({ intro: true });
+
+// Démonstration isolée du brouillon et des personnes de l'affiche.
+function openPortraitDemo() {
+  if(location.hash!=='#silhouette' || $('#lookDialog').open) return;
+  const demo = {a:{sex:'Féminin',cat:'Adulte',hairstyle:'Ondulés',outfit:'Jupe longue',expression:'Étonné',shoes:'Baskets',build:'Forte'}};
+  showPortrait(demo,'body','trait');
+}
+window.addEventListener('hashchange',openPortraitDemo);
+openPortraitDemo();
 </script>
 </body>
 </html>
