@@ -1119,7 +1119,7 @@ function portraitFrame(p,cat){
   const r=pa(p), child=cat==='enfant';
   const scale=({enfant:.63,ado:.88,senior:.91}[cat]||.96)*({Petite:.92,Grande:1.065}[r.height]||1);
   const width=({Mince:.88,Forte:1.21}[r.build]||1)*(child?.73:cat==='ado'?.88:1)*(sexOf(p)==='m'?1.09:sexOf(p)==='f'?.93:1);
-  const hr=child?20:cat==='ado'?17.4:16.5;
+  const hr=child?19.5:cat==='ado'?16.5:15.3;
   const shoulder=204-150*scale;
   return {scale,width,hr,shoulder,y:shoulder-hr-5*scale};
 }
@@ -1131,7 +1131,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const skin = SKINS[r.skin][1], hair = HAIRC[r.haircolor][1], hairD = shade(hair, 0.68), top = COLORS[r.top][1], bot = COLORS[r.bottom][1];
   const preview = o.preview;
   const outline = o.style === 'trait', comic = o.style === 'bd', wash = o.style === 'aquarelle';
-  const strokeScale = !preview ? 1 : comic ? .88 : wash ? .43 : outline ? .57 : .56;
+  const strokeScale = !preview ? 1 : comic ? .88 : wash ? .31 : outline ? .46 : .39;
   const out = [], F = `filter="url(#${pre}h)"`;
   if (preview && !outline) out.push(`<defs>
     <radialGradient id="${pre}light" cx="32%" cy="24%" r="79%"><stop stop-color="#fff5da" stop-opacity=".36"/><stop offset=".58" stop-color="#fff1df" stop-opacity="0"/><stop offset="1" stop-color="#662526" stop-opacity=".31"/></radialGradient>
@@ -1151,6 +1151,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
       const id = `${pre}c${clips++}`;
       out.push(`<clipPath id="${id}"><path d="${d}"/></clipPath><rect x="${shadeX}" y="0" width="240" height="240" fill="${shade(fill, 0.7)}" fill-opacity="${shadeOp}" clip-path="url(#${id})" filter="url(#${pre}w)"/>`);
     }
+    if(preview&&!outline&&fill===hair&&mask)out.push(`<path d="${d}" fill="url(#${pre}silk)"/>`);
     if (line) out.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw * strokeScale}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`);
   };
   const line = (d, sw = 1.1, col = ink, op = 1) => out.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw * strokeScale}" stroke-opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${F}/>`);
@@ -1306,7 +1307,21 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
         : `M${cx + sg * (rx + 3)} ${hy + hr * 0.6}Q${cx + sg * (rx + 6)} ${Math.min(shY + 8, e - 6)} ${cx + sg * (rx + 2)} ${e - 4}`, 0.9, hairD);
     }
     if (r.hairstyle === 'Courts' && sex === 'f') sh(`M${cx - rx - 3} ${hy - hr * 0.3}C${cx - rx - 5} ${hy + hr * 0.5} ${cx - rx - 2} ${hy + hr * 0.78} ${cx - rx * 0.5} ${hy + hr * 0.8}L${cx + rx * 0.5} ${hy + hr * 0.8}C${cx + rx + 2} ${hy + hr * 0.78} ${cx + rx + 5} ${hy + hr * 0.5} ${cx + rx + 3} ${hy - hr * 0.3}Z`, hair);
-    if (r.hairstyle === 'Bouclés') {
+    if(preview && r.hairstyle==='Bouclés'){
+      out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
+      for(const side of [-1,1]){
+        out.push(`<g transform="scale(${side} 1)">`);
+        sh('M0 -19C8 -29 21 -22 22 -17Q30 -13 26 -6Q32 -1 27 5Q30 10 24 12C26 9 22 8 21 9L0 5Z',hair);
+        if(sex==='f')sh('M17 0C24 -10 32 2 27 8C36 16 24 20 29 24Q22 26 21 19C18 27 10 22 9 15Z',hair);
+        if(sex==='f'){
+          line('M24 3C31 10 21 12 25 17S28 12 27 12 M23 10Q18 19 23 22 M27 6C33 10 26 18 31 18 M21 14Q20 21 17 20',.73,hairD,.86);
+          if(!outline)line('M24 11Q28 9 27 6M28 11L27 13M21 15L21 17',1.22,'#fff0c1',.4);
+        }
+        line('M20 -17C28 -16 22 -6 26 -4M23 -11Q28 -10 25 -6M22 1Q29 3 26 8',.72,hairD);
+        out.push('</g>');
+      }
+      out.push('</g>');
+    }else if (r.hairstyle === 'Bouclés') {
       const low = sex === 'f' ? 1.15 : 0.35;
       for (let a = 150; a <= 390; a += 20) { const t = (a * Math.PI) / 180, yy = hy + Math.sin(t) * hr * 1.02; if (yy > hy + hr * low) continue; sh(ell(cx + Math.cos(t) * rx * 1.05, yy, hr * 0.34), hair, { sw: 1.1 }); }
       if (sex === 'f') for (const sg of [-1, 1]) for (const yy of [hy + hr * 0.6, hy + hr * 1.0]) sh(ell(cx + sg * (rx + 2), yy, hr * 0.3), hair, { sw: 1.1 });
@@ -1493,6 +1508,13 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   }
 
   // ---- tête et visage ----
+  const portraitInk=outline?ink:'#372232';
+  const paint=(d,c,opacity=1)=>out.push(`<path d="${d}" fill="${c}" opacity="${opacity}"/>`);
+  if(preview&&!outline)out.push(`<defs>
+    <radialGradient id="${pre}model" cx=".4" cy=".4" r=".61"><stop stop-color="#fff5c8" stop-opacity=".24"/><stop offset=".52" stop-color="#ff995f" stop-opacity=".06"/><stop offset=".84" stop-color="#b83d38" stop-opacity=".18"/><stop offset="1" stop-color="#41182c" stop-opacity=".38"/></radialGradient>
+    <linearGradient id="${pre}iris" x2="0" y2="1"><stop stop-color="#151324"/><stop offset=".6" stop-color="${EYES[r.eyes][1]}"/><stop offset="1" stop-color="#ffc579"/></linearGradient>
+    <linearGradient id="${pre}silk" x2=".28" y2="1"><stop stop-color="#391126" stop-opacity=".25"/><stop offset=".17" stop-color="#fff1bc" stop-opacity=".31"/><stop offset=".39" stop-color="#411129" stop-opacity=".3"/><stop offset=".63" stop-color="#ffdfa1" stop-opacity=".15"/><stop offset="1" stop-color="#321029" stop-opacity=".32"/></linearGradient></defs>`);
+
   if(preview) out.push(`<g transform="rotate(${baby?-4:sex==='f'?-4:2} 120 ${hy})">`);
   if (!baby) rx = hr * ({ Rond: 1.0, Carré: 0.96, Allongé: 0.86 }[r.face] || 0.94);
   for (const sg of [-1, 1]) { sh(ell(cx + sg * rx, hy + hr * 0.12, hr * 0.16, hr * 0.24), skin, { sw: 1.1 }); if (r.jewel === "Boucles d'oreilles" && !baby) dot(cx + sg * rx, hy + hr * 0.42, 1.6, '#d8a85c'); }
@@ -1500,17 +1522,17 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const fs = baby ? 'Rond' : r.face, ry = hr * ({ Rond: 0.98, Allongé: 1.1 }[fs] || 1.02);
   if (!baby) rx = hr * ({ Rond: 1.0, Carré: 0.96, Allongé: 0.86 }[fs] || 0.94);
   const rq = rx * 0.5, head = fs === 'Carré' ? `M${cx - rx} ${hy - ry + rq}Q${cx - rx} ${hy - ry} ${cx - rx + rq} ${hy - ry}H${cx + rx - rq}Q${cx + rx} ${hy - ry} ${cx + rx} ${hy - ry + rq}V${hy + ry - rq}Q${cx + rx} ${hy + ry} ${cx + rx - rq} ${hy + ry}H${cx - rx + rq}Q${cx - rx} ${hy + ry} ${cx - rx} ${hy + ry - rq}Z` : ell(cx, hy, rx, ry);
-  const jawWidth = fs === 'Carré' ? .92 : fs === 'Allongé' ? .73 : .79;
+  const jawWidth = fs === 'Carré' ? .92 : fs === 'Allongé' ? .73 : !preview ? .79 : cat==='enfant'?.78:sex==='m'?.76:.71;
   const contour = baby || fs==='Rond' ? head : `M${cx-rx} ${hy} C${cx-rx} ${hy-ry*1.39} ${cx+rx} ${hy-ry*1.39} ${cx+rx} ${hy} `+
     [1,-1].map(side=>{const x=n=>cx+side*rx*n,y=n=>hy+ry*n;
-      return side===1 ? `Q${x(.97)} ${y(.45)} ${x(jawWidth)} ${y(.64)} C${x(.57)} ${y(.84)} ${x(.28)} ${y(1.02)} ${cx} ${y(1.02)}` : `C${x(.28)} ${y(1.02)} ${x(.57)} ${y(.84)} ${x(jawWidth)} ${y(.64)} Q${x(.97)} ${y(.45)} ${x(1)} ${hy}Z`;}).join('');
+      return side===1 ? `Q${x(.95)} ${y(.45)} ${x(jawWidth)} ${y(.64)} C${x(.55)} ${y(.84)} ${x(.22)} ${y(1.02)} ${cx} ${y(1.02)}` : `C${x(.22)} ${y(1.02)} ${x(.55)} ${y(.84)} ${x(jawWidth)} ${y(.64)} Q${x(.95)} ${y(.45)} ${x(1)} ${hy}Z`;}).join('');
   sh(contour, skin, {sw:1.15,shadeX:cx+rx*.6,shadeOp:.2});
   if (preview && !outline) {
+    paint(contour,`url(#${pre}model)`);
     out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
     for(const side of [-1,1]) {
       out.push(`<g transform="scale(${side} 1)">`);
-      line('M3 0Q7 -4 12 0 M4 5Q8 7 11 4',.55,ink,.38);
-      line('M6 -1Q8 -2 10 -1 M10 7L13 6',.72,'#fff5dc',.6);
+      paint('M2 2Q5 -6 14 -1Q10 -1 8 3Z','#88343a',.14);
       if (o.style==='crayon' || o.style==='carte') for(let j=0;j<9;j++)
         line(`M${16-j*.72} ${5+j}l-2.6 1.65`,.29,ink,.43);
       out.push('</g>');
@@ -1548,22 +1570,44 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   if (bd === 'Favoris') for (const sg of [-1, 1]) sh(`M${cx + sg * rx * 0.99} ${hy - hr * 0.1}C${cx + sg * rx * 1.01} ${hy + hr * 0.25} ${cx + sg * rx * 0.96} ${hy + hr * 0.5} ${cx + sg * rx * 0.86} ${hy + hr * 0.62}L${cx + sg * rx * 0.68} ${hy + hr * 0.5}C${cx + sg * rx * 0.74} ${hy + hr * 0.3} ${cx + sg * rx * 0.76} ${hy + hr * 0.1} ${cx + sg * rx * 0.76} ${hy - hr * 0.1}Z`, beardC, { mask: false, sw: 1 });
   if (bd === 'Bouc') sh(`M${cx - hr * 0.42} ${hy + hr * 0.66}C${cx - hr * 0.44} ${hy + hr * 0.92} ${cx - hr * 0.24} ${hy + hr * 1.1} ${cx} ${hy + hr * 1.12}C${cx + hr * 0.24} ${hy + hr * 1.1} ${cx + hr * 0.44} ${hy + hr * 0.92} ${cx + hr * 0.42} ${hy + hr * 0.66}L${cx + hr * 0.3} ${hy + hr * 0.68}C${cx + hr * 0.28} ${hy + hr * 0.84} ${cx + hr * 0.16} ${hy + hr * 0.88} ${cx} ${hy + hr * 0.88}C${cx - hr * 0.16} ${hy + hr * 0.88} ${cx - hr * 0.28} ${hy + hr * 0.84} ${cx - hr * 0.3} ${hy + hr * 0.68}Z`, beardC, { mask: false, sw: 1 });
   const hasStache = ['Courte', 'Longue', 'Bouc', 'Moustache'].includes(bd), my = hy + hr * (hasStache || bd === 'Moustache guidon' ? 0.69 : 0.58);
-  detail('age',cat,cx,hy,rx/20,hr/20);
+  if(!preview||cat==='senior')detail('age',cat,cx,hy,rx/20,hr/20);
   const mood = PORTRAIT_PARTS.expression[r.expression] || PORTRAIT_PARTS.expression.Sourire;
   out.push(`<g transform="translate(${cx} ${my-hr*.58}) scale(${hr/20})">`);
+  if(preview && !outline && r.expression==='Sourire' && adult){
+    paint('M-5.8 10.6Q-3 11 -1 10.5L0 10.85Q1 10.1 2 10.6L5.8 10.1C3 16 -3 16 -5.8 10.6','#a3313e',sex==='f'?.55:.15);
+    line('M-1.6 13.85Q-.4 14.2 1.2 13.8',.8,'#fff9e6',.8);
+  }
   if(mood.line) line(mood.line,1.04,ink);
   if(mood.mouth) sh(mood.mouth,'#984d49',{sw:.64,mask:false});
   if(mood.teeth) out.push(`<path d="${mood.teeth}" fill="#fffdf3"/>`);
-  if(mood.teeth || mood.wink) line('M-6.3 11q0 -1 1 -1 M5 9.8q1 -.6 1.6 .8',.58,ink,.57);
+  if(!preview && (mood.teeth || mood.wink)) line('M-6.3 11q0 -1 1 -1 M5 9.8q1 -.6 1.6 .8',.58,ink,.57);
   out.push('</g>');
   if (hasStache) { sh(stache, beardC, { mask: false, sw: 1 }); line(`M${cx - hr * 0.3} ${hy + hr * 0.55}l1.2 1.6M${cx - hr * 0.12} ${hy + hr * 0.52}l0.6 1.8M${cx + hr * 0.12} ${hy + hr * 0.52}l-0.6 1.8M${cx + hr * 0.3} ${hy + hr * 0.55}l-1.2 1.6`, 0.6, hairD, 0.8); }
   if (bd === 'Moustache guidon') for (const sg of [-1, 1]) { const d = `M${cx} ${hy + hr * 0.53}C${cx + sg * hr * 0.2} ${hy + hr * 0.47} ${cx + sg * hr * 0.42} ${hy + hr * 0.62} ${cx + sg * hr * 0.56} ${hy + hr * 0.5}q${sg * hr * 0.06} ${-hr * 0.1} ${-sg * hr * 0.04} ${-hr * 0.14}`; line(d, 4.2); line(d, 2.6, beardC); }
-  line(`M${cx-.5} ${hy+hr*.21}q-.1 1.7 -1.6 2.9 q.4 1.3 2 1.1 m1.1 -.3q1 -.8 1.6 0`,.77,ink,.78);
+  if(preview){
+    out.push(`<g transform="translate(${cx} ${hy}) scale(${hr/20})">`);
+    if(!outline){
+      paint('M-1.4 2Q-1 5 -2.6 6C-3 8.6 2 8.6 2 6.7Q-1 6 -1.4 2','#ac4234',.16);
+      paint('M-1.7 6.4Q-.6 5.2 .1 6Q-.4 6.9 -1.7 6.4','#fff4d4',.79);
+    }
+    line('M-1.45 4.3Q-1.6 5.45 -2.34 6Q-2.8 7.24 -1.38 7.42M-1 7.4Q-.4 7.36 .12 7.84M1 7.44q.66 -.66 1.32 -.16',.85,ink,.83);
+    out.push('</g>');
+  }else line(`M${cx-.5} ${hy+hr*.21}q-.1 1.7 -1.6 2.9 q.4 1.3 2 1.1 m1.1 -.3q1 -.8 1.6 0`,.77,ink,.78);
   for (const sg of [-1, 1]) {
     const x = cx + sg * ex;
-    const size = big*(o.style==='enfant'?1.13:preview&&!baby?.84:1);
+    const size = big*(o.style==='enfant'?1.13:preview&&!baby?.95:1);
     if(mood.closed || (mood.wink && sg===1)) {
       line(`M${x-size*3.6} ${eyY}q${size*3.6} ${mood.closed===1?3:-3.8} ${size*7.2} 0`,1.13,ink);
+    } else if(preview){
+      out.push(`<g transform="translate(${x} ${eyY}) scale(${sg*size} ${size})">`);
+      paint('M-4 .7C-2 -2.9 1 -3.1 4 -1Q1.5 2.98 -4 .7','#fffdf5');
+      out.push(`<ellipse cx="-.25" cy="-.24" rx="1.98" ry="1.94" fill="${outline?ink:'url(#'+pre+'iris)'}" stroke="${portraitInk}" stroke-width=".25"/>`);
+      dot(-.25,-.55,1.21,portraitInk);
+      dot(-.25-sg*.85,-1.03,.54,'white');dot(-.25+sg*.79,.58,.23,'white');
+      paint(`M-4.1 .8C-2 -2.8 1.14 -3.3 3.64 -1.55Q4.25 -1.52 ${sex==='f'?5.2:4.15} -2.2Q4.2 -.84 3 -.54Q-.5 -3.2 -4.1 .8`,portraitInk);
+      if(sex==='f')paint('M1.5 -1.91Q3 -1.88 3.63 -2.96L3.17 -1.8Q4 -2 4.52 -2.88L3.9 -1.44Z',portraitInk);
+      line('M-3.1 -1.35Q-.6 -4.34 3.28 -2.47M3.3 .08Q2.46 1.44 .75 1.64',.57,ink,.65);
+      out.push('</g>');
     } else {
     out.push(`<g transform="translate(${x} ${eyY}) scale(${sg*size} ${size})">
       <path d="M-3.8 .5 Q-.6 -4.5 3.9 -.8 Q1 3.6 -3.8 .5" fill="#fffdf5"/>
@@ -1636,14 +1680,17 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     for (const side of [-1,1]){
       const l=({'Longs':46,'Mi-longs':31,'Carré court':22,'Ondulés':42}[st]) + side*2;
       out.push(`<g transform="scale(${side} 1)">`);
-      const part=side*3;
+      const part=side*4.5;
       const lock=wave ? `C29 -1 19 6 24 13 C33 24 18 27 25 ${l-6} Q27 ${l-2} 21 ${l} Q25 ${l-4} 20 ${l-9} C11 21 24 20 17 10 Q14 5 17 0` : `C23 5 18 ${l-12} 26 ${l}Q19 ${l-2} 17 ${l-10}Q14 10 17 0`;
-      sh(`M${part} -22C${part+7} -27 22 -21 22 -9 ${lock} C18 -10 8 -6 ${part} -17Z`,hair,{sw:1.36,op:1});
+      sh(`M${part} -22C${part+7} -27 22 -21 22 -9 ${lock} C19 -12 7 -5 ${part} -17Z`,hair,{sw:1.36,op:1});
       for(let j=0;j<6;j++){
         const d=`M${part+j*.4} ${-22+j*.88} C${14-j} ${-23+j*2.7} ${23-j} ${-18+j*.9} ${21-j*.72} 0`;
         line(d,j%3===0?.85:.46,j%3===0&&!outline?'#ffe5ae':hairD,.7);
       }
       if(wave){
+        line('M17 -5C14 6 24 11 19 18 M22 -8C24 -1 18 7 22 12',.95,hairD,.78);
+        paint('M17 -5 C13 6 25 6 19 18 Q12 24 18 30 C9 22 20 20 17 10 Q12 3 17 -5',outline?ink:hairD,.78);
+        line('M16 -6C11 4 20 6 17 15 M21 -11Q29 0 25 6M22 12C32 20 20 27 26 32',.47,hairD,.89);
         line(`M21 -5C26 5 17 6 23 16S16 26 23 ${l-5} M19 0C14 9 25 12 20 22S18 ${l-8} 22 ${l-4}`,.74,hairD,.86);
         line('M23 -14Q27 -8 24 -4M25 14Q32 20 26 26M17 16Q19 22 15 26',.56,ink,.76);
       }else line(`M19 -4Q17 18 21 ${l-5}M21 0Q20 18 24 ${l-2}`,.6,hairD);
@@ -1676,9 +1723,11 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   } else if (st === 'Bouclés') {
     out.push(`<g transform="translate(${cx} ${hy}) scale(${rx/20} ${hr/20})">`);
     sh('M-19 1 Q-26 -5 -20 -10 C-25 -14 -19 -20 -15 -19 Q-11 -26 -4 -22 C0 -27 8 -24 9 -21 Q17 -23 18 -16 Q26 -13 21 -8 Q24 -3 19 1 Q15 -2 17 -8 Q11 -6 9 -11 C9 -4 0 -3 1 -10 Q-6 -4 -10 -10 Q-18 -6 -16 -2Z',hair,{sw:.9});
-    for(const [x,y] of [[-18,-11],[-12,-17],[-6,-12],[0,-19],[6,-13],[13,-16],[18,-9]]){
-      line(`M${x} ${y}c-2 -4 -6 1 -2 3s8 -4 3 -6`,.75,hairD,.88);
-      line(`M${x-3} ${y-2}q2 -2 4 -1`,.85,'#fff0c1',.58);
+    for(const [x,y,k] of [[-18,-11,1],[-12,-17,-1],[-6,-12,1],[0,-19,1],[6,-13,-1],[13,-16,1],[18,-9,-1]]){
+      out.push(`<g transform="translate(${x} ${y}) scale(${k} 1)">`);
+      line('M-4 3C-6 -4 3 -5 3 -1Q2 3 -1 1M-3 4Q2 5 4 1',.73,hairD,.86);
+      line('M-3 -1Q-1 -3 1 -2M-2 0L-1 -.8',1,'#fff0c1',.58);
+      out.push('</g>');
     }
     out.push('</g>');
   } else if (preview && st==='Chignon') {
@@ -2187,7 +2236,7 @@ function portraitBox(p, view) {
   if (view === 'bottom') return `64 ${frame.shoulder+frame.scale*35} 112 ${frame.scale*117}`;
   if(view==='hair') return `${120-radius*2} ${y-radius*1.72} ${radius*4} ${radius*4}`;
   if(view==='wrist') return `60 ${frame.shoulder+frame.scale*42} 64 55`;
-  const width = radius * (view === 'face' ? 2.84 : pa(p).hairstyle==='Couettes' ? 4.1 : 3.56);
+  const width = radius * (['head','face'].includes(view) ? (['Chignon','Couettes','Frisés'].includes(pa(p).hairstyle)?3.85:3.26) : pa(p).hairstyle==='Couettes' ? 4.1 : 3.56);
   return `${120 - width / 2} ${y - width * .46} ${width} ${width}`;
 }
 function portraitDrawing(p, view, original = false, selectedStyle = drawOf(S)) {
@@ -3078,11 +3127,11 @@ update({ intro: true });
 
 // Démonstration isolée du brouillon et des personnes de l'affiche.
 function openPortraitDemo() {
-  if(!['#silhouette','#souvenir'].includes(location.hash) || $('#lookDialog').open) return;
+  if(!['#silhouette','#souvenir','#avatar'].includes(location.hash) || $('#lookDialog').open) return;
   const demo = {a:{sex:'Féminin',cat:'Adulte',hairstyle:'Ondulés',outfit:'Jupe longue',expression:'Étonné',shoes:'Baskets',build:'Forte'}};
-  if(location.hash==='#souvenir') {
+  if(location.hash!=='#silhouette') {
     Object.assign(demo.a,{name:'Camille',expression:'Sourire',top:'vert',haircolor:'roux',outfit:'Robe longue'});
-    showPortrait(demo,'scene','aquarelle');
+    showPortrait(demo,location.hash==='#avatar'?'head':'scene','aquarelle');
   } else showPortrait(demo,'body','trait');
 }
 window.addEventListener('hashchange',openPortraitDemo);
