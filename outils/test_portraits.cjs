@@ -47,7 +47,7 @@ for (S.draw of Object.keys(DRAW)) {
   for (const q of questions) {
     const found = new Set();
     for (const v of values(q)) {
-      const p = newPerson({[q.id]:v});
+      const p = newPerson({...(q.id==='romper'?{cat:'Bébé'}:{}),[q.id]:v});
       const svg = portraitDrawing(p,'body');
       check(svg,q.id+v);
       found.add(svg.replace(/look[0-9]+-/g,'look-'));

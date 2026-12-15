@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css">
+<link rel="stylesheet" href="identite.css?v=tenues2">
 </head>
 <body>
 <header class="top"><a class="logo" href="#"><img src="assets/logo.png" width="42" height="42" alt=""><span>La Route du Temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
@@ -511,13 +511,20 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 <dialog id="lookDialog" aria-labelledby="lookTitle">
   <header class="studio-head"><h2 id="lookTitle"></h2><form method="dialog"><button class="x" aria-label="Fermer">×</button></form></header>
   <div id="lookImage"></div>
+  <div id="wardrobe" hidden>
+    <select id="dressSection" aria-label="Catégorie de vêtements"></select>
+    <button type="button" id="dressPrev" aria-label="Choix précédent">‹</button>
+    <select id="dressChoice" aria-label="Tenue ou accessoire"></select>
+    <button type="button" id="dressNext" aria-label="Choix suivant">›</button>
+    <div id="dressColors" role="group" aria-label="Couleur"></div>
+  </div>
   <div id="lookNote" aria-live="polite"></div>
   <div class="chips">
     <button type="button" class="chip" data-mode="scene">Souvenir</button>
     <button type="button" class="chip" data-mode="route">Affiche</button>
     <button type="button" class="chip" data-mode="styles">Styles</button>
     <button type="button" class="chip" data-mode="head">Visage</button>
-    <button type="button" class="chip" data-mode="body">Silhouette</button>
+    <button type="button" class="chip" data-mode="body">Tenues</button>
   </div>
   <div class="studio-select"><select id="lookStyle" aria-label="Comparer les styles"></select><select id="lookCast" aria-label="Personnage à ajouter à la scène"></select></div>
   <form method="dialog"><button type="button" class="btn" id="pickLook" hidden>Choisir ce style</button><button class="btn">Fermer</button></form>
@@ -538,7 +545,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 
 <footer><svg class="fdoodle" viewBox="0 0 200 24" aria-hidden="true"><path pathLength="1" d="M2 14C30 2 50 24 80 12S130 2 160 14 190 16 198 10"/></svg><p>La route du temps · maquette non contractuelle, prix indicatifs</p><p><a href="precommande.html">Précommande</a> · <a href="#creer">Créer mon affiche</a></p></footer>
 
-<script src="atelier.js"></script>
+<script src="atelier.js?v=tenues2"></script>
 <script src="pages.js"></script>
 <script>
 'use strict';
@@ -897,8 +904,8 @@ const plausible = (v) => /^\d{4}-\d\d-\d\d$/.test(v || '') && +v.slice(0, 4) >= 
 const HAIR_WORD = 'noirs?|bruns?|brunes?|chatains?|blonds?|blondes?|roux|rousse?s?|gris(?:es)?|blancs?|blanches?';
 const CLOTH_WORD = 'bleu(?:e)?|vert(?:e)?|gris(?:e)?|noir(?:e)?|blanc(?:he)?|rouge|rose|jaune|violet(?:te)?|marron|brun(?:e)?|creme|orange';
 const baseColor = (word) => ({ blanche: 'blanc', rousse: 'roux', verte: 'vert', violette: 'violet', grise: 'gris', brune: 'brun', blonde: 'blond', bleue: 'bleu', noire: 'noir' }[word] || word);
-const TOP_WORDS = { 'col roule': 'Col roulé', mariniere: 'Marinière', debardeur: 'Débardeur', costume: 'Costume', 'sweat a capuche': 'Sweat à capuche', pull: 'Pull', veste: 'Veste', chemise: 'Chemise', 't-shirt': 'T-shirt', tshirt: 'T-shirt', manteau: 'Manteau', polo: 'Polo', gilet: 'Gilet', doudoune: 'Doudoune', sweat: 'Sweat à capuche' };
-const BOTTOM_WORDS = { 'robe longue': 'Robe longue', 'jupe longue': 'Jupe longue', jogging: 'Jogging', jean: 'Jean', pantalon: 'Pantalon', jupe: 'Jupe', robe: 'Robe', salopette: 'Salopette', short: 'Short' };
+const TOP_WORDS = { 'veste de sport':'Veste de sport',blouse:'Blouse',chemisier:'Blouse',perfecto:'Perfecto',hoodie:'Sweat à capuche', 'col roule': 'Col roulé', mariniere: 'Marinière', debardeur: 'Débardeur', costume: 'Costume', 'sweat a capuche': 'Sweat à capuche', pull: 'Pull', veste: 'Veste', chemise: 'Chemise', 't-shirt': 'T-shirt', tshirt: 'T-shirt', manteau: 'Manteau', polo: 'Polo', gilet: 'Gilet', doudoune: 'Doudoune', sweat: 'Sweat à capuche' };
+const BOTTOM_WORDS = { 'robe de ceremonie':'Robe de cérémonie','robe de mariee':'Robe de cérémonie','pantalon cargo':'Cargo',cargo:'Cargo',pantacourt:'Pantacourt',combinaison:'Combinaison',smoking:'Smoking', 'robe longue': 'Robe longue', 'jupe longue': 'Jupe longue', jogging: 'Jogging', jean: 'Jean', pantalon: 'Pantalon', jupe: 'Jupe', robe: 'Robe', salopette: 'Salopette', short: 'Short' };
 // Bibliothèque de détails vectoriels. Chaque pièce se dessine dans son repère local.
 const PORTRAIT_PARTS = {
   expression: {
@@ -954,6 +961,9 @@ const PORTRAIT_PARTS = {
 };
 
 const DESCRIPTION_TRAITS = {
+  neck:[[/n(?:œ|oe)ud papillon/,'Nœud papillon'],[/echarpe/,'Écharpe'],[/foulard/,'Foulard']],
+  prop:[[/appareil (?:photo|argentique)/,'Appareil photo'],[/sac a dos/,'Sac à dos'],[/sac a main/,'Sac à main'],[/bouquet/,'Bouquet'],[/doudou|ourson|peluche/,'Doudou'],[/bandouliere|\bsac\b/,'Bandoulière']],
+  romper:[[/grenouillere|pyjama/,'Grenouillère'],[/salopette/,'Salopette bébé'],[/duffle|brassiere/,'Duffle-coat'],[/robe/,'Robe brodée']],
   nose: [[/\bnez (?:fin|etroit)\b/,'Fin'],[/\bnez (?:large|epate)\b/,'Large'],[/\bnez (?:retrousse|en trompette)\b/,'Retroussé']],
   eyeShape: [[/\byeux (?:[a-z]+ )?en amande\b/,'En amande'],[/\bgrands yeux\b/,'Grands'],[/\bpetits yeux\b/,'Discrets']],
   spacing: [[/yeux (?:[a-z]+ )?ecartes/,'Écartés'],[/yeux (?:[a-z]+ )?rapproches/,'Rapprochés']],
@@ -967,13 +977,13 @@ const DESCRIPTION_TRAITS = {
   skin: [[/\bpeau tres claire\b/, 's1'], [/\bpeau claire\b/, 's2'], [/\bpeau mate claire\b/, 's3'], [/\bpeau (?:mate|bronzee)\b/, 's4'], [/\bpeau (?:brune|marron)\b/, 's5'], [/\bpeau (?:foncee|noire)\b/, 's6']],
   face: [[/\bvisage rond\b/, 'Rond'], [/\bvisage carre\b/, 'Carré'], [/\bvisage allonge\b/, 'Allongé'], [/\bvisage ovale\b/, 'Ovale']],
   brows: [[/sourcils fins/, 'Fins'], [/sourcils epais/, 'Épais']],
-  jewel: [[/boucles? d.oreilles?/, "Boucles d'oreilles"], [/\bcollier\b(?! de barbe)/, 'Collier'], [/\bmontre\b/, 'Montre'], [/\bsac\b/, 'Sac']],
+  jewel: [[/boucles? d.oreilles?/, "Boucles d'oreilles"], [/\bcollier\b(?! de barbe)/, 'Collier'], [/\bmontre\b/, 'Montre']],
   hairstyle: [[/\bcouettes?\b/, 'Couettes'], [/\bdreadlocks?\b/, 'Dreadlocks'], [/\bnatte\b/, 'Natte'], [/\ben brosse\b/, 'En brosse'], [/\bdegarni/, 'Dégarni'], [/\bcoupe garconne/, 'Coupe garçonne'], [/\braie sur le cote/, 'Raie sur le côté'], [/\btres courts?\b/, 'Très courts'], [/\b(?:chauve|crane rase)\b/, 'Chauve'], [/\bchignon\b/, 'Chignon'], [/\bqueue de cheval\b/, 'Queue de cheval'], [/\b(?:tresses?|nattes?)\b/, 'Tresses'], [/\b(?:bouclee?s?|boucles)(?! d.oreilles)\b/, 'Bouclés'], [/\bfrisee?s?\b/, 'Frisés'], [/\bondulee?s?\b/, 'Ondulés'], [/\bcarre court\b/, 'Carré court'], [/\bmi-longs?\b/, 'Mi-longs'], [/\bcheveux[^,.!?]{0,40}\blongs?\b/, 'Longs'], [/\bcheveux[^,.!?]{0,40}\bcourts?\b/, 'Courts']],
   fringe: [[/sans frange/, 'Non'], [/\bfrange\b/, 'Oui']],
   glasses: [[/\b(?:sans|pas de) lunettes\b/, 'Non'], [/\blunettes (?:de soleil|solaires)\b/, 'Solaires'], [/\blunettes rectangulaires\b/, 'Rectangulaires'], [/\blunettes papillon\b/, 'Papillon'], [/\blunettes\b/, 'Rondes']],
   beard: [[/moustache guidon/, 'Moustache guidon'], [/collier de barbe/, 'Collier de barbe'], [/\bfavoris\b/, 'Favoris'], [/\b(?:sans|pas de) barbe\b/, 'Non'], [/\bbarbe (?:longue|fournie)\b/, 'Longue'], [/\bbarbe de trois jours\b/, 'Trois jours'], [/\bbouc\b/, 'Bouc'], [/\bmoustache\b/, 'Moustache'], [/\bbarbe\b/, 'Courte']],
   mark: [[/\btaches? de rousseur\b/, 'Taches de rousseur'], [/\bgrain de beaute\b/, 'Grain de beauté'], [/\bfossettes?\b/, 'Fossettes']],
-  accessory: [[/\bn(?:oe|œ)ud\b/, 'Nœud'], [/\bchapeau\b/, 'Chapeau'], [/\bbonnet\b/, 'Bonnet'], [/\bcasquette\b/, 'Casquette'], [/\becharpe\b/, 'Écharpe']],
+  accessory: [[/\bn(?:oe|œ)ud\b(?! papillon)/, 'Nœud'], [/\bchapeau\b/, 'Chapeau'], [/\bbonnet\b/, 'Bonnet'], [/\bcasquette\b/, 'Casquette']],
 };
 function describedTraits(description) {
   const text = (description || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1004,13 +1014,16 @@ function describedTraits(description) {
       if (DRESSY.includes(color)) traits[colorKey] = color;
     }
   };
-  const shoes = text.match(/\b(baskets?|bottines?|bottes?|escarpins?|sandales?|chaussures de ville)\b(?: (noires?|blanches?|rouges?|bleues?|grises?|jaunes?|roses?|marron))?/);
+  const shoes = text.match(/\b(baskets?|bottines?|bottes?|escarpins?|sandales?|ballerines?|chaussures de ville|chaussures de randonnee)\b(?: (noires?|blanches?|rouges?|bleues?|grises?|jaunes?|roses?|marron))?/);
   if (shoes) {
-    traits.shoes = shoes[1].startsWith('chaussures') ? 'Ville' : shoes[1][0].toUpperCase() + shoes[1].slice(1).replace(/s$/, '') + 's';
-    if (shoes[2]) traits.shoecolor = baseColor(shoes[2].replace(/s$/, ''));
+    traits.shoes = shoes[1].includes('randonnee')?'Randonnée':shoes[1].startsWith('chaussures') ? 'Ville' : shoes[1][0].toUpperCase() + shoes[1].slice(1).replace(/s$/, '') + 's';
+    if (shoes[2]) traits.shoecolor = baseColor(shoes[2]==='gris'?'gris':shoes[2].replace(/s$/, ''));
   }
   clothing(TOP_WORDS, 'topkind', 'top');
-  clothing(BOTTOM_WORDS, 'outfit', /\brobe\b/.test(text) ? 'top' : 'bottom');
+  clothing(BOTTOM_WORDS, 'outfit', /\b(?:robe|smoking|combinaison|salopette)\b/.test(text) ? 'top' : 'bottom');
+  if(/robe de mariee/.test(text)&&!traits.top)traits.top='blanc';
+  const trim=text.match(new RegExp(`\\b(?:sac(?: a dos| a main)?|echarpe|foulard|n(?:oe|œ)ud papillon) (${CLOTH_WORD})\\b`));
+  if(trim&&DRESSY.includes(baseColor(trim[1])))traits.trim=baseColor(trim[1]);
   return Object.fromEntries(Object.entries(traits).filter(([, value]) => value));
 }
 const traitsCache = new WeakMap();
@@ -1031,15 +1044,53 @@ function catAt(p, date, inferAge = true) {
   return catKey(p.a.cat || (inferAge ? inferredLook(p).cat : undefined)) || null;
 }
 const isChild = (p) => ['bebe', 'enfant', 'ado'].includes(catAt(p, todayStr()));
-const PDEF = { eyeShape:'Naturels', nose:'Naturel', spacing:'Moyen', frames:'Noir', mouth:'Naturelle', expression: 'Sourire', height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
+const PDEF = { prop:'Aucun',neck:'Aucun',trim:'marron',romper:'Grenouillère', eyeShape:'Naturels', nose:'Naturel', spacing:'Moyen', frames:'Noir', mouth:'Naturelle', expression: 'Sourire', height: 'Moyenne', build: 'Moyenne', skin: 's2', face: 'Ovale', eyes: 'marron', brows: 'Moyens', hairstyle: 'Courts', haircolor: 'brun', fringe: 'Non', glasses: 'Non', beard: 'Non', mark: 'Aucun',
   topkind: 'Pull', top: 'bleu', outfit: 'Pantalon', bottom: 'gris', shoes: 'Bottines', shoecolor: 'marron', accessory: 'Aucun', jewel: 'Aucun' };
 // anciennes valeurs (avant le créateur d'avatar) ramenées aux nouvelles
 const LEGACY = { glasses: { Oui: 'Rondes' }, beard: { Barbe: 'Courte' }, outfit: { 'Robe ou jupe': 'Jupe' } };
-const pa = (p) => { const r = { ...PDEF, ...inferredLook(p), ...Object.fromEntries(Object.entries(p.a).filter(([, v]) => v)) }; for (const [k, m] of Object.entries(LEGACY)) if (m[r[k]]) r[k] = m[r[k]]; return r; };
+const pa = (p) => { const r = { ...PDEF, ...inferredLook(p), ...Object.fromEntries(Object.entries(p.a).filter(([, v]) => v)) }; for (const [k, m] of Object.entries(LEGACY)) if (m[r[k]]) r[k] = m[r[k]];
+  if(r.accessory==='Écharpe'){r.neck=r.neck==='Aucun'?'Écharpe':r.neck;r.accessory='Aucun'}
+  if(r.jewel==='Sac'){r.prop=r.prop==='Aucun'?'Bandoulière':r.prop;r.jewel='Aucun'}
+  return r; };
 const EYES = { marron: ['Marron', '#6b4a33', 'brown'], noisette: ['Noisette', '#9a6b3f', 'hazel'], vert: ['Vert', '#6f8f5a', 'green'], bleu: ['Bleu', '#5f87b3', 'blue'], gris: ['Gris', '#8a9096', 'grey'] };
 const DRESSY = ['rose', 'rouge', 'bleu', 'vert', 'jaune', 'violet', 'marron', 'noir', 'gris', 'blanc', 'creme'];
 // Créateur d'avatar : questions groupées en onglets ; « vis » = choix montrés avec un aperçu du visage
 const PSECS = ['Identité', 'Silhouette', 'Visage', 'Cheveux', 'Tenue', 'Accessoires'];
+const TOPS=['Pull','Col roulé','Marinière','T-shirt','Débardeur','Polo','Chemise','Gilet','Veste','Costume','Sweat à capuche','Doudoune','Manteau','Blouse','Perfecto','Veste de sport'];
+const LOWERS=['Pantalon','Jean','Jogging','Short','Jupe','Jupe longue','Cargo','Pantacourt'];
+const SUITS=['Robe','Robe longue','Robe de cérémonie','Salopette','Smoking','Combinaison'];
+const FOOTWEAR=['Baskets','Bottines','Bottes','Ville','Escarpins','Sandales','Ballerines','Randonnée'];
+const ROMPERS=['Grenouillère','Salopette bébé','Duffle-coat','Robe brodée'];
+const NECK=['Aucun','Écharpe','Foulard','Nœud papillon'];
+const PROPS=['Aucun','Bandoulière','Appareil photo','Sac à dos','Sac à main','Doudou','Bouquet'];
+function dressingKey(r,age,sex,style='carte'){
+  const baby=age==='bebe',full=SUITS.indexOf(r.outfit),pos=(list,value)=>Math.max(0,list.indexOf(value));
+  const color=key=>COLORS[key]?.[1]||COLORS.bleu[1];
+  const scarf=pos(NECK,r.neck),item=pos(PROPS,r.prop),prop=item&&(!baby||r.prop==='Doudou')?item+2:0;
+  return esc(JSON.stringify({age,sex,style,skin:r.skin,top:color(r.top),scarf,prop,trim:color(r.trim),
+    ...baby?{romper:pos(ROMPERS,r.romper)}:{
+      full,jewel:r.jewel,foot:pos(FOOTWEAR,r.shoes),shoes:color(r.shoecolor),
+      ...full<0?{shirt:pos(TOPS,r.topkind),pants:pos(LOWERS,r.outfit),bottom:color(r.bottom)}:{}
+    }
+  }));
+}
+const STYLIST=[
+  ['Bord de mer','Marinière','bleu','Jean','bleu','Baskets','blanc','Appareil photo'],
+  ['Balade en forêt','Pull','vert','Cargo','creme','Randonnée','marron','Sac à dos','Écharpe','Bonnet','rouge'],
+  ['Jour de fête','Chemise','blanc','Pantalon','noir','Ville','noir','Aucun','Nœud papillon','Aucun','rouge'],
+  ['Au jardin','Blouse','rose','Jupe longue','vert','Ballerines','rose','Bouquet'],
+  ['En ville','Perfecto','noir','Jean','bleu','Bottines','noir','Bandoulière','Foulard','Aucun','rouge'],
+  ['Week-end','Sweat à capuche','vert','Jogging','gris','Baskets','blanc','Aucun','Aucun','Casquette'],
+  ['Grand départ','T-shirt','blanc','Salopette','bleu','Baskets','rouge','Doudou'],
+  ['Soirée','Costume','noir','Smoking','noir','Ville','noir'],
+  ['Mariage','Blouse','blanc','Robe de cérémonie','blanc','Ballerines','blanc','Bouquet'],
+  ['Vacances','T-shirt','jaune','Short','vert','Sandales','marron','Appareil photo','Aucun','Chapeau'],
+  ['Dimanche','Gilet','rose','Robe longue','rose','Ballerines','creme','Sac à main'],
+  ['En hiver','Doudoune','bleu','Pantalon','gris','Bottes','marron','Aucun','Écharpe','Bonnet','jaune']
+].map(([label,topkind,top,outfit,bottom,shoes,shoecolor,prop='Aucun',neck='Aucun',accessory='Aucun',trim='marron'])=>({label,a:{topkind,top,outfit,bottom,shoes,shoecolor,prop,neck,accessory,trim}}));
+const BABY_STYLES=ROMPERS.map((romper,i)=>({label:romper,a:{romper,top:['bleu','bleu','creme','rose'][i],prop:i===0?'Doudou':'Aucun',neck:'Aucun',accessory:['Aucun','Casquette','Bonnet','Nœud'][i]}}));
+
+
 const PQ = [
   { sec: 'Identité', id: 'name', label: 'Prénom', type: 'text', ph: 'Léa' },
   { sec: 'Identité', id: 'link', label: 'Lien avec vous', type: 'text', ph: 'Ma fille, mon père, mon amie…' },
@@ -1064,17 +1115,21 @@ const PQ = [
   { sec: 'Cheveux', id: 'hairstyle', label: 'Coiffure', type: 'choice', vis: true, options: ['Très courts', 'En brosse', 'Courts', 'Raie sur le côté', 'Coupe garçonne', 'Carré court', 'Mi-longs', 'Longs', 'Ondulés', 'Bouclés', 'Frisés', 'Dreadlocks', 'Tresses', 'Natte', 'Couettes', 'Queue de cheval', 'Chignon', 'Dégarni', 'Chauve'] },
   { sec: 'Cheveux', id: 'fringe', label: 'Frange', type: 'choice', vis: true, options: ['Non', 'Oui'] },
   { sec: 'Cheveux', id: 'haircolor', label: 'Couleur des cheveux', type: 'color', palette: HAIRC },
-  { sec: 'Tenue', id: 'topkind', label: 'Haut', type: 'choice', vis: true, options: ['Pull', 'Col roulé', 'Marinière', 'T-shirt', 'Débardeur', 'Polo', 'Chemise', 'Gilet', 'Veste', 'Costume', 'Sweat à capuche', 'Doudoune', 'Manteau'] },
-  { sec: 'Tenue', id: 'top', label: 'Couleur du haut', type: 'color', colors: DRESSY },
-  { sec: 'Tenue', id: 'outfit', label: 'Bas', type: 'choice', vis: true, options: ['Pantalon', 'Jean', 'Jogging', 'Short', 'Salopette', 'Jupe', 'Jupe longue', 'Robe', 'Robe longue'] },
-  { sec: 'Tenue', id: 'bottom', label: 'Couleur du bas (pour une robe : celle du haut)', type: 'color', colors: DRESSY },
-  { sec: 'Tenue', id: 'shoes', label: 'Chaussures', type: 'choice', vis: true, options: ['Baskets', 'Bottines', 'Bottes', 'Ville', 'Escarpins', 'Sandales'] },
-  { sec: 'Tenue', id: 'shoecolor', label: 'Couleur des chaussures', type: 'color', colors: ['marron', 'noir', 'blanc', 'rouge', 'bleu', 'gris', 'jaune', 'rose'] },
-  { sec: 'Accessoires', id: 'accessory', label: 'Sur la tête ou au cou', type: 'choice', vis: true, options: ['Aucun', 'Chapeau', 'Bonnet', 'Casquette', 'Nœud', 'Écharpe'] },
-  { sec: 'Accessoires', id: 'jewel', vis: true, label: 'Autre accessoire', type: 'choice', options: ['Aucun', "Boucles d'oreilles", 'Collier', 'Montre', 'Sac'] },
+  {sec:'Tenue',id:'romper',label:'Vêtement de bébé',type:'choice',vis:true,options:ROMPERS},
+  {sec:'Tenue',id:'outfit',label:'Bas ou tenue complète',type:'choice',vis:true,options:[...LOWERS,...SUITS]},
+  {sec:'Tenue',id:'topkind',label:'Haut',type:'choice',vis:true,options:TOPS},
+  {sec:'Tenue',id:'top',label:'Couleur du haut ou de la tenue',type:'color',colors:DRESSY},
+  {sec:'Tenue',id:'bottom',label:'Couleur du bas',type:'color',colors:DRESSY},
+  {sec:'Tenue',id:'shoes',label:'Chaussures',type:'choice',vis:true,options:FOOTWEAR},
+  {sec:'Tenue',id:'shoecolor',label:'Couleur des chaussures',type:'color',colors:DRESSY},
+  {sec:'Accessoires',id:'accessory',label:'Sur la tête',type:'choice',vis:true,options:['Aucun','Chapeau','Bonnet','Casquette','Nœud']},
+  {sec:'Accessoires',id:'neck',label:'Autour du cou',type:'choice',vis:true,options:NECK},
+  {sec:'Accessoires',id:'prop',label:'Sacs et objets',type:'choice',vis:true,options:PROPS},
+  {sec:'Accessoires',id:'trim',label:'Couleur du foulard, du sac ou du nœud',type:'color',colors:DRESSY},
+  {sec:'Accessoires',id:'jewel',label:'Bijoux',type:'choice',vis:true,options:['Aucun',"Boucles d'oreilles",'Collier','Montre']},
   { sec: 'Accessoires', id: 'notes', label: 'Autre détail qui les rend reconnaissables', type: 'text', ph: 'Toujours un chapeau de paille' },
 ];
-const EN = { Sourire:'smiling', 'Sourire discret':'small closed-mouth smile', Rire:'laughing', 'Sérieux':'serious expression', Serein:'peaceful closed eyes', 'Étonné':'surprised', 'Clin d’œil':'winking', Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
+const EN = { Blouse:'gathered blouse',Perfecto:'leather jacket','Veste de sport':'track jacket',Cargo:'cargo pants',Pantacourt:'wide cropped trousers','Robe de cérémonie':'lace celebration gown',Smoking:'tuxedo',Combinaison:'jumpsuit',Ballerines:'ballet flats',Randonnée:'hiking boots',Grenouillère:'star print onesie','Salopette bébé':'baby dungarees','Duffle-coat':'knitted duffle coat','Robe brodée':'embroidered smock',Bandoulière:'crossbody satchel','Sac à main':'handbag','Appareil photo':'camera','Sac à dos':'backpack',Doudou:'teddy bear',Bouquet:'bouquet of flowers',Foulard:'silk neckerchief','Nœud papillon':'bow tie', Sourire:'smiling', 'Sourire discret':'small closed-mouth smile', Rire:'laughing', 'Sérieux':'serious expression', Serein:'peaceful closed eyes', 'Étonné':'surprised', 'Clin d’œil':'winking', Mince: 'slim', Moyenne: 'average', Forte: 'stocky', Petite: 'short', Grande: 'tall', Courts: 'short', Longs: 'long', Bouclés: 'curly', Chignon: 'bun', Chauve: 'bald', Oui: 'yes', Non: 'no', Barbe: 'beard', Moustache: 'moustache',
   'Très courts': 'very short', 'Mi-longs': 'shoulder-length', Frisés: 'afro-textured', Tresses: 'braided', 'Queue de cheval': 'ponytail', Dégarni: 'balding',
   Ovale: 'oval', Rond: 'round', Carré: 'square', Allongé: 'long', Fins: 'thin', Moyens: 'medium', Épais: 'thick', Rondes: 'round', Rectangulaires: 'rectangular', Papillon: 'cat-eye', Solaires: 'sun',
   'Trois jours': 'stubble', Courte: 'short beard', Longue: 'long beard', Bouc: 'goatee', Pull: 'knitted sweater', 'T-shirt': 't-shirt', Chemise: 'shirt', Veste: 'open jacket over a light t-shirt', 'Sweat à capuche': 'hoodie',
@@ -1099,7 +1154,7 @@ const SKIN_WORDS = { s1: ['très claire', 'very fair'], s2: ['claire', 'fair'], 
 const PLUR = { vert: 'verts', bleu: 'bleus', noir: 'noirs', brun: 'bruns', 'châtain': 'châtains', blond: 'blonds', blanc: 'blancs' };
 const plur = (w) => PLUR[w] || w;
 // accord des couleurs avec le vêtement (« veste bleue », « baskets blanches »)
-const FEMW = ['Chemise', 'Veste', 'Marinière', 'Doudoune', 'Salopette', 'Robe', 'Robe longue', 'Jupe', 'Jupe longue', 'Bottines', 'Bottes', 'Baskets', 'Sandales', 'Ville'];
+const FEMW = ['Blouse','Combinaison','Robe de cérémonie','Ballerines','Randonnée','Chemise', 'Veste', 'Marinière', 'Doudoune', 'Salopette', 'Robe', 'Robe longue', 'Jupe', 'Jupe longue', 'Bottines', 'Bottes', 'Baskets', 'Sandales', 'Ville'];
 const FEMC = { bleu: 'bleue', vert: 'verte', gris: 'grise', noir: 'noire', violet: 'violette', blanc: 'blanche' };
 const accord = (k, f, pl) => { const w = COLORS[k][0].toLowerCase(); if (w === 'marron' || w === 'crème') return w; const g = f ? FEMC[k] || w : w; return pl && !g.endsWith('s') ? g + 's' : g; };
 const BEARD_FR = { Moustache: 'moustache', 'Moustache guidon': 'moustache en guidon', Bouc: 'bouc', 'Collier de barbe': 'collier de barbe', Favoris: 'favoris', 'Trois jours': 'barbe de trois jours' };
@@ -1114,7 +1169,7 @@ function personDesc(p, date) {
   if (cat === 'senior' && !personTrait(p, 'haircolor')) r.haircolor = 'gris';
   const low = (v) => v.toLowerCase(), col = (k) => low(COLORS[r[k]][0]), colEn = (k) => COLORS[r[k]][2];
   const hair = r.hairstyle === 'Chauve' ? 'chauve' : hairFr(r.hairstyle, plur(low(HAIRC[r.haircolor][0]))) + (r.fringe === 'Oui' ? ' avec frange' : '');
-  const dress = r.outfit.startsWith('Robe'), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
+  const dress = SUITS.includes(r.outfit), wear = (w, k) => `${low(w === 'Ville' ? 'chaussures de ville' : w)} ${accord(r[k], FEMW.includes(w), k === 'shoecolor')}`;
   const traits=[
     ['nose','nez ',{Fin:'slim nose',Large:'wide nose',Retroussé:'upturned nose'}],
     ['eyeShape','yeux ',{Grands:'large eyes',Discrets:'small eyes','En amande':'almond-shaped eyes'}],
@@ -1125,12 +1180,12 @@ function personDesc(p, date) {
   const fr = [whoWord(p, cat, 0), low(r.expression), r.height !== 'Moyenne' && !baby && `${low(r.height)} taille`, `silhouette ${low(r.build)}`, `peau ${SKIN_WORDS[r.skin][0]}`, r.face !== 'Ovale' && `visage ${low(r.face)}`,
     `yeux ${plur(low(EYES[r.eyes][0]))}`, r.brows !== 'Moyens' && `sourcils ${low(r.brows)}`, hair, ...traits.map(([k,label])=>label+low(r[k])), r.glasses !== 'Non' && `lunettes ${low(r.glasses)}`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && (BEARD_FR[r.beard] || `barbe ${low(r.beard)}`),
     r.mark !== 'Aucun' && low(r.mark), !baby && (dress ? wear(r.outfit, 'top') : wear(r.topkind, 'top')), !baby && !dress && wear(r.outfit, 'bottom'), !baby && wear(r.shoes, 'shoecolor'),
-    baby && `grenouillère ${col('top')}`, r.accessory !== 'Aucun' && low(r.accessory), r.jewel !== 'Aucun' && low(r.jewel), p.a.notes].filter(Boolean).join(', ');
+    baby && `${low(r.romper)} ${col('top')}`, r.accessory !== 'Aucun' && low(r.accessory), r.jewel !== 'Aucun' && !baby && low(r.jewel),r.neck!=='Aucun'&&low(r.neck),r.prop!=='Aucun'&&(!baby||r.prop==='Doudou')&&low(r.prop), p.a.notes].filter(Boolean).join(', ');
   const enl = [`${name}: a ${whoWord(p, cat, 1)}`, en(r.expression), r.height !== 'Moyenne' && !baby && en(r.height), `${en(r.build)} build`, `${SKIN_WORDS[r.skin][1]} skin`, r.face !== 'Ovale' && `${en(r.face)} face`,
     `${EYES[r.eyes][2]} eyes`, r.brows !== 'Moyens' && `${en(r.brows)} eyebrows`, r.hairstyle === 'Chauve' ? 'bald' : hairEn(r.hairstyle, en(r.haircolor)) + (r.fringe === 'Oui' ? ' with a fringe' : ''),
     ...traits.map(([k,,map])=>map[r[k]]), r.glasses !== 'Non' && `${en(r.glasses)} glasses`, grown && sexOf(p) !== 'f' && r.beard !== 'Non' && en(r.beard), r.mark !== 'Aucun' && en(r.mark),
-    baby ? `${colEn('top')} onesie` : dress ? `${colEn('top')} ${en(r.outfit)}` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
-    r.accessory !== 'Aucun' && en(r.accessory), r.jewel !== 'Aucun' && en(r.jewel), p.a.notes].filter(Boolean).join(', ');
+    baby ? `${colEn('top')} ${en(r.romper)}` : dress ? `${colEn('top')} ${en(r.outfit)}` : `${colEn('top')} ${en(r.topkind)}`, !baby && !dress && `${colEn('bottom')} ${en(r.outfit)}`, !baby && `${colEn('shoecolor')} ${en(r.shoes)}`,
+    r.accessory !== 'Aucun' && en(r.accessory), r.jewel !== 'Aucun' && !baby && en(r.jewel),r.neck!=='Aucun'&&`${colEn('trim')} ${en(r.neck)}`, r.prop!=='Aucun'&&(!baby||r.prop==='Doudou')&&(['Bandoulière','Sac à dos','Sac à main'].includes(r.prop)?colEn('trim')+' ':'')+en(r.prop), p.a.notes].filter(Boolean).join(', ');
   return { name, fr, en: enl };
 }
 
@@ -1561,7 +1616,10 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
 
   // Le dessin vectoriel reste disponible en cas d'échec réseau.
   const bodyFilter=o.bodyFilter?'filter="url(#'+o.bodyFilter+')"':['crayon','trait'].includes(o.style)?'style="filter:grayscale(1)"':'';
-  out.unshift(`<g data-atelier="${headAttributes(r,cat,sex,o.style)}"><g ${bodyFilter}>`);
+  const frame=portraitFrame(p,cat),width=baby?106:108*frame.width;
+  const suit=preview?` data-suit="${dressingKey(r,cat,sex,o.style)}"`:'';
+  const bodyLayer=preview?`<ellipse cx="120" cy="204" rx="${baby?39:frame.width*25}" ry="1.85" fill="#53493d" opacity=".12"/><image data-body="" x="${120-width/2}" y="${baby?125:hy+hr-3.5*frame.scale}" width="${width}" height="${baby?81:162*frame.scale}" preserveAspectRatio="none"/>`:'';
+  out.unshift(`<g data-atelier="${headAttributes(r,cat,sex,o.style)}"${suit}><g data-outline="" ${bodyFilter}>`);
   if(baby&&r.accessory==='Écharpe')sh('M98 126Q120 139 142 126L145 135Q120 149 95 135Z','#c9645c');
   out.push('<g data-vector="">');
   // ---- tête et visage ----
@@ -1879,7 +1937,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
     + `<filter id="${pre}w" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="280"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feGaussianBlur in="d" stdDeviation=".6"/></filter>`;
   if(preview) out.push('</g>');
   const k=hr/200;
-  out.push(`</g></g><image data-head="" x="${cx-360*k}" y="${hy-390*k}" width="${720*k}" height="${1060*k}" transform="rotate(${faceTilt} ${cx} ${hy})" preserveAspectRatio="none"/></g>`);
+  out.push(`</g></g>${bodyLayer}<image data-head="" x="${cx-360*k}" y="${hy-390*k}" width="${720*k}" height="${1060*k}" transform="rotate(${faceTilt} ${cx} ${hy})" preserveAspectRatio="none"/></g>`);
   if (preview) return out.join('').replaceAll(` filter="url(#${pre}h)"`, '').replaceAll(` filter="url(#${pre}w)"`, '');
   return `<defs>${filters}</defs>${out.join('')}`;
 }
@@ -2321,11 +2379,13 @@ function portraitBox(p, view) {
   const frame=portraitFrame(p,cat);
   const radius = baby ? 31 : frame.hr;
   const y = baby ? 100 : frame.y;
-  if (view === 'body') return baby ? '42 30 156 188' : '54 -8 132 220';
+  if (view === 'body') return baby ? '47 33 146 182' : cat==='enfant'?'61 28 118 186':'54 -12 132 226';
+  if(view==='prop')return baby?'68 102 104 111':`70 ${frame.shoulder+frame.scale*17} 100 ${frame.scale*80}`;
+  if(view==='neck')return baby?'68 89 104 106':`87 ${frame.shoulder-frame.scale*13} 66 ${frame.scale*56}`;
   if (view === 'shoes') return '77 162 86 52';
   if (view === 'top') return `65 ${frame.shoulder - 9} 110 ${frame.scale*62+14}`;
   if (view === 'bottom') return `64 ${frame.shoulder+frame.scale*35} 112 ${frame.scale*117}`;
-  if(view==='wrist') return `60 ${frame.shoulder+frame.scale*42} 64 55`;
+  if(view==='wrist') return `121 ${frame.shoulder+frame.scale*32} 43 ${frame.scale*46}`;
   const r=pa(p);
   const large=['Chignon','Couettes','Queue de cheval','Tresses','Natte','Longs','Ondulés'].includes(hairstyleOf(p,cat))||['Chapeau','Bonnet','Nœud'].includes(r.accessory);
   const width=radius*(view==='hair'?4.36:view==='face'?2.63:large?3.94:3.37);
@@ -2351,8 +2411,8 @@ function portraitDrawing(p, view, original = false, selectedStyle = drawOf(S)) {
 }
 function portraitStrip(p) {
   return `<button type="button" class="look-view" data-view="head" aria-label="Agrandir le visage">${portraitDrawing(p, 'head')}</button>
-    <button type="button" class="look-view" data-view="body" aria-label="Agrandir la silhouette">${portraitDrawing(p, 'body')}</button>
-    <div class="look-actions"><button type="button" class="link" data-view="scene">En scène ↗</button>
+    <button type="button" class="look-view" data-view="body" aria-label="Agrandir la silhouette et essayer les tenues">${portraitDrawing(p, 'body')}</button>
+    <div class="look-actions"><button type="button" class="link" data-view="body">Tenues ↗</button>
     <button type="button" class="link compare" data-view="styles">Les 6 styles</button></div>`;
 }
 // Les personnages sont composés sur le décor sans modifier les données du projet.
@@ -2380,18 +2440,70 @@ function studioRoute(people,style) {
 function showPortrait(p, view, drawing = drawOf(S)) {
   const dialog=$('#lookDialog'), styles=$('#lookStyle'), cast=$('#lookCast');
   const gallery=portraitGallery.includes(p), apply=$('#pickLook');
+  const source=p,editing=S.people.includes(p),trials=new Map(),rail=$('#wardrobe'),section=$('#dressSection'),item=$('#dressChoice');
+  let chosen=-1,dirty=false,fromBody=view==='body',model=p;
+  function fit(q){
+    model=q;
+    if(!trials.has(q))trials.set(q,{...q,a:{...q.a}});
+    p=trials.get(q);
+    const baby=catAt(p,todayStr())==='bebe';
+    const choices=baby?[['set','Tenues'],['romper','Bébé']]:[['set','Tenues'],['topkind','Hauts'],['outfit','Bas'],['full','Ensembles'],['shoes','Chaussures']];
+    choices.push(['accessory','Chapeaux'],['neck','Au cou'],['prop','Objets']);
+    if(!baby)choices.push(['jewel','Bijoux']);
+    section.replaceChildren(...choices.map(([k,label])=>new Option(label,k)));
+    chosen=-1;
+  }
+  function rack(){
+    const r=pa(p),k=section.value,baby=catAt(p,todayStr())==='bebe';
+    const sets=baby?BABY_STYLES:STYLIST;
+    const field=PQ.find(q=>q.id===k);
+    const values=k==='set'?sets.map(s=>s.label):k==='full'?SUITS:k==='outfit'?LOWERS:k==='prop'&&baby?['Aucun','Doudou']:field.options;
+    const index=k==='set'?chosen:values.indexOf(r[k==='full'?'outfit':k]);
+    item.replaceChildren(...values.map((v,i)=>new Option(v,String(i))));
+    if(index<0)item.add(new Option(k==='set'?'Essayer une tenue':'Choisir…','-1'),0);
+    item.value=String(index);
+    const pick=i=>{
+      if(i<0)return;
+      if(k==='set'){Object.assign(p.a,sets[i].a);chosen=i}
+      else {
+        if(k==='topkind'&&SUITS.includes(r.outfit))p.a.outfit='Jean';
+        p.a[k==='full'?'outfit':k]=values[i];chosen=-1;
+      }
+      dirty=true;paint('body');
+    };
+    item.onchange=()=>pick(Number(item.value));
+    $('#dressPrev').onclick=()=>pick(index<0?values.length-1:(index+values.length-1)%values.length);
+    $('#dressNext').onclick=()=>pick((index+1)%values.length);
+    const key={topkind:'top',outfit:'bottom',full:'top',romper:'top',shoes:'shoecolor',neck:'trim',prop:'trim',set:'top'}[k];
+    const colors=$('#dressColors');
+    colors.replaceChildren();
+    colors.hidden=!key||index<0||['crayon','trait'].includes(styles.value)||(k==='prop'&&['Aucun','Bouquet','Appareil photo'].includes(r.prop))||(k==='neck'&&r.neck==='Aucun');
+    if(!colors.hidden)for(const c of DRESSY){
+      const b=document.createElement('button');b.type='button';
+      b.setAttribute('aria-label',COLORS[c][0]);b.setAttribute('aria-pressed',String(r[key]===c));
+      b.style.setProperty('--swatch',COLORS[c][1]);
+      b.onclick=()=>{p.a[key]=c;dirty=true;paint('body')};
+      colors.append(b);
+    }
+  }
+  fit(source);section.onchange=rack;
   apply.onclick=()=>{
-    if(!S.people.includes(p)||!DRAW[styles.value])return;
-    dialog.close();
-    S.draw=styles.value;
-    renderJourney(); update({swap:true});
+    if(!editing||!S.people.includes(source))return;
+    if(dirty)Object.assign(source.a,p.a);
+    if(!styles.hidden&&DRAW[styles.value])S.draw=styles.value;
+    dialog.close();renderJourney();update({swap:true});
   };
-  const others=S.people.includes(p)?S.people.filter(q=>q!==p):[];
+  const others=editing?S.people.filter(q=>q!==source):[];
+
   styles.replaceChildren(...Object.entries(DRAW).map(([k,v])=>new Option(v.label,k)),new Option('Couleurs d’origine','original'));
   styles.value=drawing;
   cast.replaceChildren(new Option('En solo',''),...others.map((q,i)=>new Option('Avec '+(q.a.name||'personnage '+(i+1)),String(i))));
   const paint = mode => {
     view=mode;
+    if(mode==='body'||mode==='head')fromBody=mode==='body';
+    dialog.classList.toggle('fitting',mode==='body');
+    rail.hidden=mode!=='body';
+    if(!rail.hidden)rack();
     const scene=mode==='scene'||mode==='route';
     const original=styles.value==='original';
     const style=original?drawing:styles.value;
@@ -2399,7 +2511,7 @@ function showPortrait(p, view, drawing = drawOf(S)) {
     if(gallery){
       cast.setAttribute('aria-label','Choisir un avatar');
       if(cast.options.length!==portraitGallery.length)cast.replaceChildren(...portraitGallery.map(({a},i)=>new Option(a.name+' · '+a.cat,String(i))));
-      cast.value=String(portraitGallery.indexOf(p));
+      cast.value=String(portraitGallery.indexOf(model));
       cast.hidden=false;
     }else{
       cast.setAttribute('aria-label','Personnage à ajouter à la scène');
@@ -2408,11 +2520,13 @@ function showPortrait(p, view, drawing = drawOf(S)) {
     const art=$('#lookImage');
     art.dataset.view=mode;
     styles.hidden=mode==='styles';
-    apply.hidden=!S.people.includes(p)||styles.hidden||original||style===drawOf(S);
+    apply.hidden=!editing||(!dirty&&(styles.hidden||original||style===drawOf(S)));
+    apply.textContent=dirty?'Garder la tenue':'Choisir ce style';
+    apply.nextElementSibling.textContent=dirty&&editing?'Annuler':'Fermer';
     apply.nextElementSibling.classList.toggle('ghost',!apply.hidden);
     const labels={carte:'Carte ancienne',trait:'Trait noir',crayon:'Crayon',aquarelle:'Aquarelle',bd:'BD',enfant:'Livre pour enfants'};
-    art.innerHTML=mode==='styles'?Object.keys(DRAW).map(key=>`<button type="button" data-compare="${key}" aria-label="Agrandir · ${DRAW[key].label}">${portraitDrawing(p,'head',false,key)}<span>${labels[key]}</span></button>`).join(''):mode==='route'?studioRoute(group,style):mode==='scene'?lakeScene(group,style):portraitDrawing(p,mode,original,style);
-    art.querySelectorAll('[data-compare]').forEach(tile=>tile.onclick=()=>{styles.value=tile.dataset.compare;paint('head')});
+    art.innerHTML=mode==='styles'?Object.keys(DRAW).map(key=>`<button type="button" data-compare="${key}" aria-label="Agrandir · ${DRAW[key].label}">${portraitDrawing(p,fromBody?'body':'head',false,key)}<span>${labels[key]}</span></button>`).join(''):mode==='route'?studioRoute(group,style):mode==='scene'?lakeScene(group,style):portraitDrawing(p,mode,original,style);
+    art.querySelectorAll('[data-compare]').forEach(tile=>tile.onclick=()=>{styles.value=tile.dataset.compare;paint(fromBody?'body':'head')});
     $('#lookNote').textContent=mode==='styles'?'Touchez un portrait pour l’agrandir.':mode==='route'?'Simulation avec un souvenir au lac, sans modifier votre affiche.':mode==='scene'?'Au bord du lac · Mise en situation':original?'Couleurs d’origine':DRAW[style].label;
     dialog.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
   };
@@ -2422,7 +2536,7 @@ function showPortrait(p, view, drawing = drawOf(S)) {
     paint(button.dataset.mode);
   });
   styles.onchange=()=>paint(styles.value==='original' && ['scene','route'].includes(view)?'body':view);
-  cast.onchange=()=>{if(gallery){p=portraitGallery[Number(cast.value)];$('#lookTitle').textContent=p.a.name;}paint(view);};
+  cast.onchange=()=>{if(gallery){fit(portraitGallery[Number(cast.value)]);$('#lookTitle').textContent=p.a.name;}paint(view);};
   paint(view);
   dialog.showModal();
 }
@@ -2441,7 +2555,8 @@ function optionDrawing(p,q,o) {
     if(pa(p).glasses==='Solaires')candidate.a.glasses='Non';
     if(['Rire','Serein'].includes(pa(p).expression))candidate.a.expression='Sourire';
   }
-  const views = { cat:'body', sex:'body', hairstyle:'hair', accessory:'hair', topkind: 'top', outfit: 'bottom', shoes: 'shoes', jewel: o==='Montre' ? 'wrist' : o==='Collier' ? 'top' : 'body', build: 'body', height: 'body' };
+  if(q.id==='topkind'&&SUITS.includes(pa(p).outfit))candidate.a.outfit='Jean';
+  const views = {prop:'prop',neck:'neck',romper:'body',cat:'body', sex:'body', hairstyle:'hair', accessory:'hair', topkind: 'top', outfit: SUITS.includes(o)?'body':'bottom', shoes: 'shoes', jewel: o==='Montre' ? 'wrist' : o==='Collier' ? 'top' : 'body', build: 'body', height: 'body' };
   const view = views[q.id] || (q.sec === 'Visage' ? 'face' : 'head');
   return portraitDrawing(candidate, q.id === 'jewel' && o === "Boucles d'oreilles" ? 'head' : view);
 }
@@ -2463,16 +2578,17 @@ function avatarForm(p) {
   const val = (q) => q.id==='cat' ? CATS[catAt(p,todayStr())] : (q.type === 'text' || q.type === 'date' || !(q.id in PDEF) ? personTrait(p, q.id) || '' : r[q.id]);
   const next = PSECS[PSECS.indexOf(tab) + 1];
   return `<div class="ptabs" role="tablist">${PSECS.map((t) => `<button type="button" class="chip" role="tab" data-ptab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>`
-    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && !(q.id==='frames'&&r.glasses==='Non') && !(q.id==='fringe'&&['Chauve','Dégarni','En brosse','Dreadlocks'].includes(r.hairstyle)) && !(q.id === 'beard' && (sexOf(p) === 'f' || !['adulte','senior'].includes(cat))) && !(cat === 'bebe' && ['height','build','face','brows','topkind','outfit','bottom','shoes','shoecolor','jewel'].includes(q.id))).map((q) => `<div class="q"><label>${q.id==='cat' && plausible(p.a.birth) ? 'Âge calculé à partir de la date de naissance' : q.label}</label>${q.vis ? `<div class="vchips">${q.options.map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
+    + (['Tenue','Accessoires'].includes(tab)?'<button type="button" class="link fitting-link" data-fit>Essayer les tenues en grand ↗</button>':'')
+    + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && (q.id!=='romper'||cat==='bebe') && !(SUITS.includes(r.outfit)&&['topkind','bottom'].includes(q.id)) && !(q.id==='frames'&&r.glasses==='Non') && !(q.id==='fringe'&&['Chauve','Dégarni','En brosse','Dreadlocks'].includes(r.hairstyle)) && !(q.id === 'beard' && (sexOf(p) === 'f' || !['adulte','senior'].includes(cat))) && !(cat === 'bebe' && ['height','build','face','brows','topkind','outfit','bottom','shoes','shoecolor','jewel'].includes(q.id))).map((q) => `<div class="q"><label>${q.id==='cat' && plausible(p.a.birth) ? 'Âge calculé à partir de la date de naissance' : q.label}</label>${q.vis ? `<div class="vchips">${(q.id==='prop'&&cat==='bebe'?['Aucun','Doudou']:q.options).map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
     + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
 }
 // tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
-const RANDOM_KEYS = ['eyeShape','nose','mouth','spacing','frames','expression', 'height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
+const RANDOM_KEYS = ['romper','trim','neck','prop','eyeShape','nose','mouth','spacing','frames','expression', 'height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
 function randomLook(p) {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   for (const k of RANDOM_KEYS) {
     const q = PQ.find((x) => x.id === k), opts = q.options || q.colors || Object.keys(q.palette);
-    p.a[k] = ['glasses', 'beard', 'mark', 'accessory', 'jewel', 'fringe'].includes(k) && Math.random() < 0.6 ? opts[0] : pick(opts);
+    p.a[k] = ['glasses', 'beard', 'mark', 'accessory', 'jewel', 'fringe','neck','prop'].includes(k) && Math.random() < 0.6 ? opts[0] : pick(opts);
   }
   if (sexOf(p) === 'f') p.a.beard = 'Non';
   if (sexOf(p) === 'm') { if (['Jupe', 'Jupe longue', 'Robe', 'Robe longue'].includes(p.a.outfit)) p.a.outfit = pick(['Pantalon', 'Jean', 'Jogging', 'Short']); if (p.a.shoes === 'Escarpins') p.a.shoes = 'Baskets'; if (['Couettes', 'Natte'].includes(p.a.hairstyle)) p.a.hairstyle = 'Courts'; }
@@ -3023,6 +3139,8 @@ function wire() {
       p.open = opening;
       renderJourney(); };
     card.querySelectorAll('[data-ptab]').forEach((b) => (b.onclick = () => { p.tab = b.dataset.ptab; screenPage=0; renderJourney(); }));
+    const fitting=card.querySelector('[data-fit]');
+    if(fitting)fitting.onclick=()=>showPortrait(p,'body');
     const reset=card.querySelector('[data-resetlook]');
     if(reset)reset.onclick=()=>{
       for(const key of RANDOM_KEYS)delete p.a[key];
@@ -3034,7 +3152,7 @@ function wire() {
     let redrawOptions;
     const visibleFields=()=>{
       const a=pa(p);
-      return [catAt(p,todayStr()),sexOf(p),a.glasses==='Non',['Chauve','Dégarni','En brosse','Dreadlocks'].includes(a.hairstyle)].join('|');
+      return [catAt(p,todayStr()),sexOf(p),SUITS.includes(a.outfit),a.glasses==='Non',['Chauve','Dégarni','En brosse','Dreadlocks'].includes(a.hairstyle)].join('|');
     };
     const displayed=visibleFields();
     const description = card.querySelector('[data-pdescription]');
@@ -3273,22 +3391,23 @@ update({ intro: true });
 
 // Démonstration isolée du brouillon et des personnes de l'affiche.
 const portraitGallery = [
-  ['Lou','Bébé','Féminin','Très courts','chatain','s2','rose',{expression:'Rire'}],
-  ['Noé','Bébé','Masculin','Bouclés','noir','s5','bleu',{}],
-  ['Zoé','Enfant','Féminin','Couettes','roux','s1','vert',{mark:'Taches de rousseur',outfit:'Salopette'}],
-  ['Sami','Enfant','Masculin','Frisés','noir','s6','jaune',{topkind:'T-shirt',outfit:'Short'}],
-  ['Inès','Adolescent','Féminin','Chignon','brun','s3','rose',{expression:'Clin d’œil',topkind:'Sweat à capuche'}],
-  ['Jules','Adolescent','Masculin','Courts','blond','s2','bleu',{glasses:'Rondes',topkind:'Marinière'}],
-  ['Camille','Adulte','Féminin','Ondulés','roux','s2','vert',{outfit:'Robe longue'}],
-  ['Amir','Adulte','Masculin','Raie sur le côté','brun','s4','bleu',{beard:'Courte',topkind:'Veste'}],
-  ['Alice','Senior','Féminin','Carré court','gris','s2','rose',{glasses:'Rondes',jewel:'Collier',outfit:'Jupe'}],
-  ['Paul','Senior','Masculin','Dégarni','gris','s3','vert',{beard:'Moustache',topkind:'Chemise'}]
+  ['Lou','Bébé','Féminin','Très courts','chatain','s2','rose',{expression:'Rire',prop:'Doudou'}],
+  ['Noé','Bébé','Masculin','Bouclés','noir','s5','bleu',{romper:'Salopette bébé'}],
+  ['Zoé','Enfant','Féminin','Couettes','roux','s1','vert',{mark:'Taches de rousseur',outfit:'Salopette',top:'bleu',shoes:'Baskets',shoecolor:'rouge'}],
+  ['Sami','Enfant','Masculin','Frisés','noir','s6','jaune',{topkind:'T-shirt',outfit:'Short',shoes:'Baskets',shoecolor:'blanc',accessory:'Casquette'}],
+  ['Inès','Adolescent','Féminin','Chignon','brun','s3','rose',{expression:'Clin d’œil',topkind:'Sweat à capuche',outfit:'Jean',bottom:'bleu',shoes:'Baskets',shoecolor:'blanc'}],
+  ['Jules','Adolescent','Masculin','Courts','blond','s2','bleu',{glasses:'Rondes',topkind:'Marinière',prop:'Appareil photo',outfit:'Cargo',bottom:'creme'}],
+  ['Camille','Adulte','Féminin','Ondulés','roux','s2','vert',{outfit:'Robe longue',prop:'Bandoulière',shoes:'Ballerines',trim:'marron'}],
+  ['Amir','Adulte','Masculin','Raie sur le côté','brun','s4','bleu',{beard:'Courte',topkind:'Veste',bottom:'creme',shoes:'Baskets',shoecolor:'blanc'}],
+  ['Alice','Senior','Féminin','Carré court','gris','s2','rose',{glasses:'Rondes',jewel:'Collier',outfit:'Jupe',topkind:'Gilet',prop:'Sac à main',shoes:'Ballerines'}],
+  ['Paul','Senior','Masculin','Dégarni','gris','s3','vert',{beard:'Moustache',topkind:'Chemise',jewel:'Montre',shoes:'Ville'}]
 ].map(([name,cat,sex,hairstyle,haircolor,skin,top,extra])=>({a:{name,cat,sex,hairstyle,haircolor,skin,top,...extra}}));
 
 function openPortraitDemo() {
-  if(!['#silhouette','#souvenir','#avatar','#avatars','#styles'].includes(location.hash) || $('#lookDialog').open) return;
+  if(!['#silhouette','#souvenir','#avatar','#avatars','#styles','#tenues'].includes(location.hash) || $('#lookDialog').open) return;
   if(location.hash==='#styles')return showPortrait(portraitGallery[6],'styles','aquarelle');
-  if(location.hash==='#avatars')return showPortrait(portraitGallery[0],'head','aquarelle');
+  if(location.hash==='#tenues')return showPortrait(portraitGallery[6],'body','aquarelle');
+  if(location.hash==='#avatars')return showPortrait(portraitGallery[0],'body','aquarelle');
   const demo = {a:{sex:'Féminin',cat:'Adulte',hairstyle:'Ondulés',outfit:'Jupe longue',expression:'Étonné',shoes:'Baskets',build:'Forte'}};
   if(location.hash!=='#silhouette') {
     Object.assign(demo.a,{name:'Camille',expression:'Sourire',top:'vert',haircolor:'roux',outfit:'Robe longue'});

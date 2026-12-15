@@ -355,6 +355,151 @@ async function compose(a){
   }
   return new Promise((ok,fail)=>c.toBlob(blob=>blob?ok(blob):fail(Error('Portrait vide')),'image/webp',.94));
 }
+// Coordonnées de coupe et points d'appui des vêtements sur un corps de 159 unités.
+const lows=[[80,2,214,606,36,-7.2,8.5],[383,0,222,609,37,-7.7,7.7],[683,0,222,609,37,-7.5,7.5],[976,0,238,609,39,-7,6.6],[25,627,290,623,51,-6.2,7],[316,627,326,623,56,-6.9,6.3],[655,627,250,623,41,-7.7,7.8],[925,627,329,623,54,-6.4,6.9]];
+const suits=[[27,0,300,743,62,-5,4],[347,0,305,743,63,-4.5,5],[653,0,371,745,77,-5,5],[35,751,274,778,55,-6,5.8],[358,751,300,778,60,-8,6],[710,751,279,778,56,-5.8,5.4]];
+const kids=[[7,9,318,731,66,-7.7,6.4],[308,9,369,731,76,-9,6],[675,9,349,731,72,-6.3,6.7],[8,755,312,761,66,-9.7,10],[344,755,324,761,67,-9.3,10],[683,755,335,761,69,-9.5,10.6]];
+const feet=[[228,440,454,660,29,227,12,12,.66],[870,1060,1094,1284,0,256,12.4,16,.55],[255,437,450,630,267,293,13.4,28,.54],[850,1057,1092,1300,306,245,12.8,12,.65],[225,436,451,657,566,216,12,11,.77],[843,1049,1099,1309,579,195,12,10,.63],[218,427,452,655,814,210,11.8,11,.72],[851,1054,1086,1299,785,237,13.6,15,.61]];
+const objects=[[40,2,357,416],[444,45,370,370],[850,89,372,233],[12,478,391,305],[426,466,394,310],[843,414,392,385],[9,804,404,420],[430,800,376,445],[849,799,381,449]];
+const rompers=[[44,0,570,618,138],[642,0,571,618,138],[41,622,550,632,138],[590,622,660,632,157]];
+const materials=new Map(),closet=new Map(),jobs=new Map();
+function material(img,id,rect,a,color){
+ const [x,y,w,h]=rect,key=[id,x,y,color,a.skin,a.style].join(':');
+ if(materials.has(key))return materials.get(key);
+ const c=canvas(w,h),ctx=c.getContext('2d'),im=crop(img,x,y,w,h),D=im.data;
+ const skin=tones[a.skin]||tones.s2,base=[245,202,165],rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+ const line=a.style==='trait',bd=a.style==='bd',pencil=a.style==='crayon',old=a.style==='carte',story=a.style==='enfant';
+ const src=line||bd?D.slice():null;
+ const full=id==='dresses'||id==='junior',goods=id==='goods',shoe=id==='shoes';
+ const mid=full&&x===653?168:goods?127:shoe?102:135;
+ for(let n=0,i=0;n<w*h;n++,i+=4){
+   if(D[i+3]<35){D[i+3]=0;continue}
+   const R=D[i],G=D[i+1],B=D[i+2],L=.25*R+.63*G+.12*B,px=n%w,py=n/w|0;
+   let edge=0;
+   if(src&&px>=2&&px<w-2&&py>=2&&py<h-2){
+     const t=w*8;
+     edge=Math.min(src[i-5],src[i+11],src[i-t+3],src[i+t+3])<117?1:
+       unit((Math.abs(src[i+9]-src[i-7])+Math.abs(src[i-t+1]-src[i+t+1])-44)/76)*unit((219-L)/88);
+   }
+   if(line){D[i]=D[i+1]=D[i+2]=255-230*Math.max(edge,.87*unit((77-L)/42));continue}
+   const u=Math.abs(px/w-.5),v=py/h;
+   const body=id==='baby'?v<.094&&u<.129||v>.435&&v<.65&&u<.31:id==='legs'?v>.29:full?v<.165&&u<.31||v<.56&&u>.20||v>.62:v<.176&&u<.22||v>.24&&u>.228;
+   const warm=!goods&&!shoe&&body?unit((R-G-5)/18)*unit((R-B-12)/23):0;
+   const blue=unit((B-R+1)/22)*unit((B-G+5)/12),light=unit(L/mid),shine=unit((L-mid)/(255-mid));
+   for(let j=0;j<3;j++){
+     let z=mix(D[i+j],rgb[j]*light+(255-rgb[j])*shine,blue);
+     z=mix(z,skin[j]*(D[i+j]/base[j])+Math.max(0,L-206)*.23,warm);
+     if(bd)z=mix(Math.round(z/31)*31,23,edge*.85);
+     if(old)z=mix(z,L,.17)+(j===0?10:j===1?4:-7);
+     if(story)z=z*.93+15+(((n*3571 ^ (n*233)>>2)&31)-15)*.59;
+     D[i+j]=z;
+   }
+   if(pencil)D[i]=D[i+1]=D[i+2]=23+.86*(D[i]*.27+D[i+1]*.61+D[i+2]*.12);
+ }
+ ctx.putImageData(im,0,0);
+ if(id==='junior'&&y===9){
+   if(x===7)ctx.clearRect(285,520,33,212);
+   if(x===308)ctx.clearRect(0,0,27,520);
+ }
+ return remember(materials,key,c,26);
+}
+async function wardrobe(a){
+ const baby=a.age==='bebe',child=a.age==='enfant',all=a.full>=0;
+ const base=(child?'k':a.sex==='m'?'m':'f')+(a.shirt<8?'1':'2');
+ const suit=child?'junior':'dresses';
+ const ids=baby?['baby']:all?[suit,'shoes']:[base,'legs','shoes'];
+ if(a.prop||a.scarf)ids.push('goods');
+ const atlas=Object.fromEntries(await Promise.all(ids.map(async id=>[id,await load(id)])));
+ const c=canvas(540,810),ctx=c.getContext('2d');
+ ctx.scale(5,5);ctx.translate(54,0);ctx.imageSmoothingQuality='high';
+ const tile=(id,rect,col)=>material(atlas[id],id,rect,a,col);
+ const mono=['trait','crayon'].includes(a.style),accent=mono?'#454545':a.trim,metal=mono?'#545454':'#a67538';
+ const add=(i,x,y,w,h,ang=0)=>{
+   ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+   ctx.drawImage(tile('goods',objects[i],a.trim),-w/2,0,w,h);ctx.restore();
+ };
+ const line=(d,w,color)=>{
+   const p=new Path2D(d);
+   ctx.strokeStyle=mono?'#222':'#573b31';ctx.lineWidth=w+.35;ctx.stroke(p);
+   ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke(p);
+ };
+ if(baby){
+   const b=rompers[a.romper],w=b[4];
+   ctx.drawImage(tile('baby',b,a.top),-w/2,0,w,159);
+   if(a.prop===7)add(7,3,76,54,70,.06);
+ }else{
+   const rect=all?(child?kids:suits)[a.full]:lows[a.pants];
+   const w=rect[4],left=-w/2-(all&&a.full===1?(child?2.8:2.2):0);
+   const bridal=all&&a.full===2&&!child,hem=all?0:51;
+   const cloth=tile(all?suit:'legs',rect,all?a.top:a.bottom);
+   const legs=()=>ctx.drawImage(cloth,left,hem,w,(bridal?158:151)-hem);
+   if(!bridal)legs();
+   const [l,r,l2,r2,t,sh,sw,high,center]=feet[a.foot];
+   for(let j=0;j<2;j++){
+     const sx=j?l2:l,end=j?r2:r,at=rect[j+5],height=high*(child?1.12:1);
+     const width=sw*(child?1.15:1),pos=at-width*(j?1-center:center);
+     if(a.foot!==2){
+       ctx.fillStyle=mono?(a.style==='trait'?'#fff':'#c6c6c6'):'rgb('+(tones[a.skin]||tones.s2).join(',')+')';
+       ctx.beginPath();ctx.ellipse(at,150,child?3.75:2.86,3.8,0,0,Math.PI*2);ctx.fill();
+     }
+     ctx.drawImage(tile('shoes',[sx,t,end-sx,sh],a.shoes),pos,159-height,width,height);
+   }
+   if(bridal)legs();
+   else if(a.foot===2&&(all&&a.full!==0||!all&&[5,7].includes(a.pants))){
+     ctx.save();ctx.beginPath();ctx.rect(-54,0,108,all?144:133);ctx.clip();legs();ctx.restore();
+   }
+   if(!all){
+     const i=a.shirt%8,sx=i%4*384;
+     const sprite=tile(base,[sx,i<4?(base==='k1'?17:6):518,384,491],a.top);
+     ctx.drawImage(sprite,-31.5-(i%4===0?.85:0),0,63,81);
+   }
+   if(a.jewel==='Collier'){
+     line('M-6 7Q0 35 6 7',.36,metal);
+     ctx.fillStyle=metal;ctx.fill(new Path2D('M0 19Q-3 23 0 24Q3 23 0 19Z'));
+   }
+   const hand=all?(child?27:23):22;
+   if(a.jewel==='Montre'){
+     ctx.save();ctx.translate(hand,all?65:66);
+     line('M-3.1 0Q0 .9 3.1 0',2.45,accent);
+     ctx.beginPath();ctx.arc(1,.12,1.96,0,7);ctx.fillStyle='#fffae5';ctx.fill();
+     ctx.strokeStyle=metal;ctx.lineWidth=.52;ctx.stroke();line('M.8 -1v1l1 .7',.32,'#383532');ctx.restore();
+   }
+   switch(a.prop){
+     case 3:line('M12 7Q3 27 -21 54',1.64,accent);add(3,-21,52,22,17,.10);break;
+     case 4:line('M-7 6Q-8 22 -6 33M7 6L6 33',.94,accent);add(4,0,31,16,12);break;
+     case 5:line('M-16 8Q-21 27 -17 40M-9 5Q-16 23 -15 39',2.15,accent);add(5,-23,34,21,24,.12);break;
+     case 6:add(6,-hand-2,73,21,23,.09);break;
+     case 7:add(7,-hand-1,62,20,25,-.2);break;
+     case 8:add(8,-hand-10,52,24,31,-.42);break;
+   }
+ }
+ if(a.scarf===1)add(0,0,baby?6:1,baby?69:26,baby?76:36);
+ if(a.scarf===2)add(1,baby?8:3,baby?6:3,baby?58:21,baby?55:20);
+ if(a.scarf===3)add(2,0,baby?12:9,baby?32:11,baby?21:6.5);
+ return new Promise((ok,fail)=>c.toBlob(blob=>{
+   if(!blob)return fail(Error('Tenue vide'));
+   const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob);
+ },'image/webp',.94));
+}
+function dress(node){
+ const key=node.dataset.suit;
+ if(!key||node.dataset.dressed)return;
+ const img=node.querySelector(':scope > image[data-body]');
+ if(!img)return;
+ const apply=url=>{
+   if(!node.isConnected)return;
+   img.onload=()=>{
+     node.setAttribute('data-dressed','true');
+     if(node.dataset.painted)node.querySelector(':scope > [data-outline]')?.remove();
+   };
+   img.setAttribute('href',url);
+ };
+ if(closet.has(key)){apply(closet.get(key));return}
+ if(!jobs.has(key))jobs.set(key,wardrobe(JSON.parse(key)).then(url=>remember(closet,key,url,32)).finally(()=>jobs.delete(key)));
+ jobs.get(key).then(apply).catch(e=>console.warn('Tenue de secours',e));
+}
+
+
 // Une seule composition par apparence. Les vignettes non visibles attendent
 // l'ouverture du panneau pour ne pas saturer le téléphone.
 const queue=[];
@@ -383,6 +528,7 @@ function mount(node,url){
     if(!node.isConnected)return;
     for(const element of node.querySelectorAll('[data-vector]'))if(element.closest('[data-atelier]')===node)element.remove();
     node.setAttribute('data-painted','true');
+    if(node.dataset.dressed)node.querySelector(':scope > [data-outline]')?.remove();
   };
   image.setAttribute('href',url);
 }
@@ -401,6 +547,7 @@ async function resolveJob({nodes,key}){
   finally{pending.delete(key)}
 }
 function draw(node){
+  dress(node);
   if(node.hasAttribute('data-painted'))return;
   const key=node.getAttribute('data-atelier');
   if(node.closest('[data-portrait-style]'))node.setAttribute('data-waiting','');
@@ -425,7 +572,7 @@ function scan(root){
   if(root.nodeType!==1)return;
   if(root.hasAttribute('data-atelier'))draw(root);
   for(const el of root.querySelectorAll('[data-atelier]')){
-    if(el.closest('.vchip,.tpl')&&!rendered.has(el.dataset.atelier)){
+    if(el.closest('.vchip,.tpl')&&(!rendered.has(el.dataset.atelier)||el.dataset.suit&&!closet.has(el.dataset.suit))){
       el.setAttribute('data-waiting','');
       lazy.observe(el);
     }

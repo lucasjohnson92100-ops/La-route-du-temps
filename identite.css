@@ -192,3 +192,28 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
 @media(max-height:500px) and (orientation:landscape){
  #lookDialog>form:last-child{display:none}
 }
+
+/* Essayage en pied */
+#wardrobe{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1.43fr) 36px;gap:4px;margin:6px 0}
+#wardrobe select,#wardrobe>button{padding:3px;min-width:0;width:100%;height:41px;border-radius:10px;font-size:.84rem;border:1px solid #b9d1cc;color:#163f41;background:#fff}
+#wardrobe>button{font-size:1.55rem;background:#edf6f4;cursor:pointer}
+#dressColors{display:flex;grid-column:1/-1;justify-content:center;align-items:center}
+#dressColors button{flex:1;max-width:38px;min-width:0;height:32px;padding:3px;border:0;background:transparent;cursor:pointer}
+#dressColors button:after{content:'';display:block;width:100%;max-width:23px;margin:auto;aspect-ratio:1;border:1px solid #0002;border-radius:50%;background:var(--swatch)}
+#dressColors button[aria-pressed=true]:after{outline:2px solid #006363;outline-offset:1px}
+#lookDialog.fitting #lookNote{display:none}
+#lookDialog.fitting #lookImage{height:clamp(128px,calc(95dvh - 311px),620px);background:radial-gradient(ellipse at 50% 40%,#fffefa 15%,#f2f4ed)}
+#lookDialog.fitting .studio-head{padding-bottom:3px}
+#lookDialog.fitting .studio-select{margin-bottom:5px}
+#lookDialog .studio-select select{background:white;color:#163f41}
+#lookDialog .chip{font-size:clamp(.65rem,3.1vw,.89rem)}
+#journey .look-view[data-view=body]{background:#e5efeb70;border-radius:12px}
+#journey .look-actions .link{display:block;width:100%}
+@media(max-height:500px) and (orientation:landscape){
+ #lookDialog.fitting #lookImage{height:calc(94dvh - 24px);grid-row:1/6}
+ #lookDialog.fitting #wardrobe,#lookDialog.fitting>form:last-child{grid-column:2}
+ #lookDialog.fitting>form:last-child{display:flex}
+ #lookDialog.fitting .chips{grid-template-columns:repeat(5,1fr);margin:0}
+ #lookDialog.fitting .chip{font-size:.64rem;min-height:32px}
+ #lookDialog.fitting #wardrobe{grid-template-columns:minmax(0,1fr) 30px minmax(0,1.3fr) 30px}
+}
