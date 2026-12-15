@@ -91,7 +91,7 @@ body .hero .rtart img{animation:none}
 #lookDialog{padding:16px;width:min(94vw,480px);max-height:96dvh;border-radius:20px;text-align:center}
 #lookDialog h2{overflow-wrap:anywhere;margin:0 0 8px}
 #lookImage{height:min(54dvh,460px);background:linear-gradient(#edf8f7,#fffdf7);border-radius:14px}
-#lookImage svg{width:100%;height:100%;display:block}
+#lookImage>svg{width:100%;height:100%;display:block}
 #lookDialog .chips{justify-content:center;gap:6px;margin:10px 0}
 #lookDialog .chip{min-height:40px;padding:6px 10px}
 #lookDialog .chip[aria-pressed=true]{background:var(--acc);color:white}
@@ -127,7 +127,7 @@ body .hero .rtart img{animation:none}
 #journey .look-strip{background:linear-gradient(112deg,#fffefa,#f6f7f3);border-color:#dbe4dc}
 #journey .look-actions{min-width:0;overflow-wrap:anywhere}
 #journey .draws .tv svg{width:100%;height:100%;border-radius:8px}
-#lookImage svg{border-radius:14px}
+#lookImage>svg{border-radius:14px}
 @media(max-height:550px){
  #journey:has(.fold-tools)>.step,#journey:has(.fold-tools)>.look-strip{display:none}
  #journey .fold-tools .ptabs{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -142,3 +142,22 @@ body .hero .rtart img{animation:none}
  #journey>.step{font-size:.72rem}
  #journey:has(.fold-tools) .vchip svg{height:42px}
 }
+#lookDialog{padding:12px;width:min(96vw,540px);max-height:96dvh}
+#lookDialog .studio-head{display:flex;align-items:center;justify-content:space-between;gap:6px;background:none;border:0;padding:0 0 6px;position:static}
+#lookDialog .studio-head h2{margin:0;text-align:left;font-size:1.28rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lookDialog .studio-head .x{height:38px;width:38px;font-size:1.4rem}
+#lookDialog #lookImage{height:clamp(135px,calc(95dvh - 252px),510px);background:#faf9f4;overflow:hidden}
+#lookDialog #lookImage[data-view=scene]{height:min(88vw,clamp(135px,calc(95dvh - 252px),510px))}
+#lookImage>svg{display:block;width:100%;height:100%}
+
+#lookImage[data-view=route]{background:#e8f0ed;padding:5px}
+#lookImage[data-view=route]>svg{border-radius:0;filter:drop-shadow(0 2px 3px #18342b22)}
+#lookDialog .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:6px 0}
+#lookDialog .chip{min-width:0;font-size:clamp(.69rem,3.35vw,.9rem);padding:4px 1px;border-radius:10px}
+#lookNote{font-size:.78rem;color:#395957;line-height:1.22;margin-top:6px}
+.studio-select{display:flex;gap:6px;margin-bottom:8px}
+.studio-select select{flex:1;min-width:0;height:41px;font-size:.86rem;padding:6px}
+#lookDialog form .btn{min-height:40px;padding:7px 25px;margin:0}
+#lookImage[data-view=route] .m-ttl{stroke:#fffdf6;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
+#lookDialog[open]{max-width:96vw}
+#lookDialog #lookImage[data-view=scene]{width:100%;height:auto;aspect-ratio:1;max-height:clamp(135px,calc(95dvh - 252px),510px);margin:auto}

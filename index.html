@@ -508,9 +508,20 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   </aside>
 </main>
 
-<dialog id="lookDialog" aria-labelledby="lookTitle"><h2 id="lookTitle"></h2><div id="lookImage"></div>
-<div class="chips"><button type="button" class="chip" data-mode="head">Visage</button><button type="button" class="chip" data-mode="body">Silhouette</button><button type="button" class="chip" data-mode="original">Couleurs d’origine</button><button type="button" class="chip" data-mode="example">Exemple du style</button></div>
-<form method="dialog"><button class="btn">Fermer</button></form></dialog>
+<dialog id="lookDialog" aria-labelledby="lookTitle">
+  <header class="studio-head"><h2 id="lookTitle"></h2><form method="dialog"><button class="x" aria-label="Fermer">×</button></form></header>
+  <div id="lookImage"></div>
+  <div id="lookNote" aria-live="polite"></div>
+  <div class="chips">
+    <button type="button" class="chip" data-mode="scene">Souvenir</button>
+    <button type="button" class="chip" data-mode="route">Affiche</button>
+    <button type="button" class="chip" data-mode="head">Visage</button>
+    <button type="button" class="chip" data-mode="body">Silhouette</button>
+  </div>
+  <div class="studio-select"><select id="lookStyle" aria-label="Comparer les styles"></select><select id="lookCast" aria-label="Personnage à ajouter à la scène"></select></div>
+  <form method="dialog"><button class="btn">Fermer</button></form>
+</dialog>
+
 <dialog id="pv" aria-label="Aperçu de mon affiche"><div class="pvbox" id="pvbox"></div><p class="stats" id="pvstats"></p><div class="row"><button type="button" class="btn" id="pvzoom" aria-pressed="false">Agrandir</button><button type="button" class="btn" id="pvclose">Continuer</button></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="orderForm">
@@ -2016,9 +2027,12 @@ function routePoster(s, o = {}) {
   const images = evs.map((e) => currentVignette(e, s));
   if (images.some((img) => !img)) g += `<defs><filter id="${id}-graphite"><feColorMatrix type="saturate" values="0"/></filter></defs>`;
   evs.forEach((e, i) => {
-    const [cx, cy] = at[i], rid = `${id}-r${i}`, halo = `stroke="${paper}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`;
+    const [cx, cy] = o.lake && evs.length===1 ? [565,845] : at[i], rid = `${id}-r${i}`, halo = `stroke="${paper}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`;
     g += `<g class="rv${o.pop && o.pop.has(e.id) ? ' pop' : ''}" style="--d:${wipe(cy)}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${paper}"/>`;
-    if (images[i]) g += `<image href="${esc(images[i])}" x="${cx - R}" y="${cy - R}" width="${route.D}" height="${route.D}" style="mix-blend-mode:multiply"/>`;
+    if (e===o.lake) {
+      const scene=lakeScene(o.cast,drawOf(s)).replace('<svg ',`<svg x="${cx-R}" y="${cy-R}" width="${R*2}" height="${R*2}" `);
+      g+=`<clipPath id="${rid}-lake"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><g clip-path="url(#${rid}-lake)">${scene}</g>`;
+    } else if (images[i]) g += `<image href="${esc(images[i])}" x="${cx - R}" y="${cy - R}" width="${route.D}" height="${route.D}" style="mix-blend-mode:multiply"/>`;
     else {
       const drawing = tint(VIG[vigKey(e.icon)].body, rid + '-', ink, paper, recolor(e));
       const cast = groupOf(e, R * 1.18, R * 1.5, s.people);
@@ -2185,7 +2199,7 @@ function portraitDrawing(p, view, original = false, selectedStyle = drawOf(S)) {
   const filter = drawFilter(id + 'style', style==='trait' ? 'original' : style)
     .replace('scale="2.4"', 'scale=".48"').replace('-1.1 1.15','-.38 1.04')
     .replace('scale="6"', 'scale="1.6"').replace('stdDeviation="1.8"', 'stdDeviation=".62"')
-    .replace('radius="1.3"', 'radius=".65"');
+    .replace('radius="1.3"', 'radius=".65"').replaceAll('slope=".78" intercept=".24"','slope=".93" intercept=".08"');
   const body = personBody(p, cat, id, theme.ink, theme.bg, { preview: true, style });
   const drawing=style==='trait' ? body.replace(/(stroke|fill)="(#[0-9a-f]{6})"/gi,(_,attr,c)=>attr+'="'+(attr==='fill' && ['#fffdf5','#ffffff','#fffdf3','#fffaf0','#fff5dc','#fff2c4','#fff3cb','#ffdeae',theme.bg].includes(c)?'#ffffff':'#252525')+'"') : body;
   return `<svg data-portrait-style="${style}" viewBox="${portraitBox(p, view)}" aria-hidden="true"><defs>${filter}</defs><g ${filter ? 'filter="url(#' + id + 'style)"' : ''}>${drawing}</g></svg>`;
@@ -2193,18 +2207,57 @@ function portraitDrawing(p, view, original = false, selectedStyle = drawOf(S)) {
 function portraitStrip(p) {
   return `<button type="button" class="look-view" data-view="head" aria-label="Agrandir le visage">${portraitDrawing(p, 'head')}</button>
     <button type="button" class="look-view" data-view="body" aria-label="Agrandir la silhouette">${portraitDrawing(p, 'body')}</button>
-    <div class="look-actions"><button type="button" class="link" data-view="body">Voir en grand ↗</button>
+    <div class="look-actions"><button type="button" class="link" data-view="scene">En scène ↗</button>
     <span>${esc(DRAW[drawOf(S)].label)}</span></div>`;
 }
+// Les personnages sont composés sur le décor sans modifier les données du projet.
+function lakeScene(people,style) {
+  const tile=Object.keys(DRAW).indexOf(style), x=[0,527,1038][tile%3], y=tile<3?0:512;
+  const figures=people.map((p,i)=>{
+    const baby=catAt(p,todayStr())==='bebe', h=baby?228:449;
+    const center=people.length===1 ? 250 : i?325:174;
+    const width=h*(baby?156/188:132/220);
+    const top=449-h*(baby?174/188:212/220);
+    const svg=portraitDrawing(p,'body',false,style).replace('<svg ',`<svg x="${center-width/2}" y="${top}" width="${width}" height="${h}" `);
+    return `<ellipse cx="${center}" cy="450" rx="78" ry="7" fill="#534537" opacity=".14"/>${svg}`;
+  }).join('');
+  return `<svg viewBox="0 0 500 500" role="img" aria-label="Promenade au bord du lac" overflow="hidden"><svg width="500" height="500" viewBox="0 0 488 488" overflow="hidden"><image href="assets/rivage.webp" x="${-x-4}" y="${-y-5}" width="1536" height="1024" opacity=".86"/></svg>${figures}</svg>`;
+}
+function studioRoute(people,style) {
+  const name=people.map(p=>p.a.name?.trim()).filter(Boolean).join(' et ');
+  const events=shownEvents(S).map(e=>({...e}));
+  const sample={date:S.end||todayStr(),title:'Au bord du lac',icon:'ship',a:{},people:[]};
+  const state={...S,format:'route',occ:S.occ||'autre',tpl:S.tpl||'autre',draw:style,
+    title:S.title.trim() || (name?'Les souvenirs de '+name:'Nos souvenirs'),
+    events:[...events.slice(0,maxEvents({...S,format:'route'})-1),sample]};
+  return routePoster(state,{lake:sample,cast:people});
+}
 function showPortrait(p, view, drawing = drawOf(S)) {
-  const dialog = $('#lookDialog');
+  const dialog=$('#lookDialog'), styles=$('#lookStyle'), cast=$('#lookCast');
+  const others=S.people.includes(p)?S.people.filter(q=>q!==p):[];
+  styles.replaceChildren(...Object.entries(DRAW).map(([k,v])=>new Option(v.label,k)),new Option('Couleurs d’origine','original'));
+  styles.value=drawing;
+  cast.replaceChildren(new Option('En solo',''),...others.map((q,i)=>new Option('Avec '+(q.a.name||'personnage '+(i+1)),String(i))));
   const paint = mode => {
-    $('#lookImage').innerHTML = mode==='example' ? portraitExample(drawing) : portraitDrawing(p, mode === 'original' ? 'body' : mode, mode === 'original', drawing);
-    dialog.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+    view=mode;
+    const scene=mode==='scene'||mode==='route';
+    const original=styles.value==='original';
+    const style=original?drawing:styles.value;
+    const group=cast.value===''?[p]:[p,others[Number(cast.value)]];
+    cast.hidden=!scene||!others.length;
+    const art=$('#lookImage');
+    art.dataset.view=mode;
+    art.innerHTML=mode==='route'?studioRoute(group,style):mode==='scene'?lakeScene(group,style):portraitDrawing(p,mode,original,style);
+    $('#lookNote').textContent=mode==='route'?'Simulation avec un souvenir au lac, sans modifier votre affiche.':mode==='scene'?'Au bord du lac · Mise en situation':original?'Couleurs d’origine':DRAW[style].label;
+    dialog.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
   };
-  $('#lookTitle').textContent = p.a.name || 'Mon personnage';
-  $('#lookImage').setAttribute('aria-label', DRAW[drawing].label);
-  dialog.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => paint(button.dataset.mode));
+  $('#lookTitle').textContent=p.a.name||'Mon personnage';
+  dialog.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
+    if(styles.value==='original' && ['scene','route'].includes(button.dataset.mode))styles.value=drawing;
+    paint(button.dataset.mode);
+  });
+  styles.onchange=()=>paint(styles.value==='original' && ['scene','route'].includes(view)?'body':view);
+  cast.onchange=()=>paint(view);
   paint(view);
   dialog.showModal();
 }
@@ -3025,9 +3078,12 @@ update({ intro: true });
 
 // Démonstration isolée du brouillon et des personnes de l'affiche.
 function openPortraitDemo() {
-  if(location.hash!=='#silhouette' || $('#lookDialog').open) return;
+  if(!['#silhouette','#souvenir'].includes(location.hash) || $('#lookDialog').open) return;
   const demo = {a:{sex:'Féminin',cat:'Adulte',hairstyle:'Ondulés',outfit:'Jupe longue',expression:'Étonné',shoes:'Baskets',build:'Forte'}};
-  showPortrait(demo,'body','trait');
+  if(location.hash==='#souvenir') {
+    Object.assign(demo.a,{name:'Camille',expression:'Sourire',top:'vert',haircolor:'roux',outfit:'Robe longue'});
+    showPortrait(demo,'scene','aquarelle');
+  } else showPortrait(demo,'body','trait');
 }
 window.addEventListener('hashchange',openPortraitDemo);
 openPortraitDemo();
