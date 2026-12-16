@@ -249,3 +249,56 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
  #lookDialog.fitting:has(#lookCollection:not([hidden])) #lookImage{height:calc(94dvh - 24px)}
  #lookDialog .catalog-filter button{min-height:27px}
 }
+
+/* Création d'un visage à partir de trois repères sur un portrait. */
+.fp-entry{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:5px 0 10px}
+.fp-entry .fp-launch{background:#e8f6f0;border:1px solid #a6cfc2;color:#035956;min-height:43px;display:flex;align-items:center;justify-content:center;flex:1;gap:8px;font-size:.94rem;font-weight:600;padding:7px 10px;border-radius:12px;cursor:pointer}
+.fp-entry button:focus-visible,#fromPhoto :focus-visible{outline:2px solid #0a6a67;outline-offset:3px}
+.fp-entry small{flex-basis:100%;font-size:.8rem;margin:0}
+.fp-entry .link{min-height:38px;font-size:.87rem}
+#fromPhoto{width:min(94vw,465px);max-width:96vw;max-height:96dvh;box-sizing:border-box;padding:clamp(12px,3vw,20px);border:1px solid #cfe2de;border-radius:22px;background:#fff;color:#143d3b;overflow:auto;overscroll-behavior:contain}
+#fromPhoto [hidden]{display:none}
+#fromPhoto::backdrop{background:#12383380}
+#fromPhoto header{align-items:center;display:flex;justify-content:space-between;margin:0 0 8px;padding:0;border:0;background:none;position:static}
+#fromPhoto h2{margin:0;font-size:clamp(1.15rem,5vw,1.56rem)}
+#fromPhoto .x{height:36px;width:36px}
+#fromPhoto p{font-size:.95rem;line-height:1.35;margin:8px 0}
+#fromPhoto .fp-muted{font-size:.8rem;color:#436763;text-align:center;margin:7px 0 0}
+.fp-sample,#fpPreview,.fp-stage{display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse,#fffdf5,#f0f5ef);overflow:hidden;border-radius:16px}
+.fp-sample{height:clamp(78px,calc(92dvh - 409px),172px);gap:8px}
+.fp-sample svg{height:95%;width:44%;border-radius:14px}
+#fromPhoto .fp-consent{display:flex;align-items:flex-start;font-size:.92rem;line-height:1.35;font-weight:500;gap:10px;padding:11px 8px;margin:12px 0;background:#f2f8f6;border-radius:12px}
+#fpYes{width:21px;height:21px;flex:none;accent-color:#066863;margin:0}
+#fromPhoto .fp-upload{position:relative;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden;margin:6px 0}
+.fp-upload:has(:disabled){opacity:.5}
+.fp-upload:focus-within{outline:3px solid #319494;outline-offset:2px}
+#fpFile{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#fpGuide{font-weight:600;text-align:center;min-height:2.7em}
+#fpStage{height:clamp(114px,calc(93dvh - 213px),540px);background:#eff4f1}
+#fpCanvas{display:block;width:auto;height:auto;max-height:100%;max-width:100%;touch-action:none;cursor:crosshair;outline-offset:-3px}
+#fpPreview{height:clamp(108px,calc(94dvh - 341px),410px)}
+#fpPreview svg{width:100%;height:100%}
+#fpPreview:has([data-waiting])::after{content:"Dessin en cours…";position:absolute;color:#285f5f;font-size:.86rem}
+#fromPhoto .fp-actions{display:flex;align-items:center;gap:6px;justify-content:space-between;margin:6px 0 0}
+#fromPhoto .btn{min-height:42px;padding:8px 11px;font-size:.89rem;margin:0;flex:1}
+#fromPhoto .link{font-size:.81rem;min-height:32px}
+#fromPhoto select{min-width:0;font-size:.88rem;margin:0;padding:6px;width:100%;height:41px;border-radius:10px;border:1px solid #afcbc4;color:#164442;background:white}
+#fromPhoto #fpUse{flex:2}
+#fpSkin{display:flex;justify-content:center;gap:4px;margin-top:5px}
+#fpSkin button{border:3px solid white;box-shadow:0 0 0 1px #e1ece7;width:33px;height:33px;border-radius:50%;cursor:pointer}
+#fpSkin button[aria-pressed=true]{box-shadow:0 0 0 2px #007067}
+#fromPhoto #fpMessage{color:#943b31;font-size:.86rem}
+#fpMessage:empty{display:none}
+@media(max-height:600px){#fromPhoto .fp-muted{font-size:.74rem}#fromPhoto header{margin-bottom:3px}#fromPhoto .fp-actions{margin-top:3px}}
+
+#fpExport{padding:15px;width:min(92vw,460px);max-height:96dvh;background:#fff;border:1px solid #d6e5e1;border-radius:20px;text-align:center;color:#143d3b}
+#fpExport::backdrop{background:#12383380}
+#fpExport h2{margin:0 0 10px;font-size:1.35rem}
+#fpExport p{font-size:.87rem;line-height:1.35}
+#fpExport img{display:block;width:100%;height:min(520px,calc(92dvh - 213px));object-fit:contain;background:#f2f8f6;border-radius:13px;user-select:auto;-webkit-touch-callout:default}
+#fpExport div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#fpExport .btn{padding:6px 11px;font-size:.88rem;min-height:42px}
+#fromPhoto #fpSex{width:37%}
+#lookExport{background:#e5f5ee;color:#075e5a;border:0;border-radius:20px;white-space:nowrap;min-height:34px;padding:4px 10px;font-size:.81rem;cursor:pointer}
+#lookDialog #lookExport[hidden]{display:none}
+#addPhotoPerson{margin:4px 8px 8px 0}

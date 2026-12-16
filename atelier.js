@@ -1,5 +1,4 @@
-// Atelier local. Les planches sont chargées à la demande. Aucune donnée personnelle
-// (texte, prénom, photo ou date de naissance) n'entre dans ce moteur.
+// Atelier local. Les photos et leurs dessins restent dans la mémoire de cet onglet.
 (() => {
 'use strict';
 const sheets=new Map(), rendered=new Map(), parts=new Map(), pending=new Map();
@@ -53,14 +52,100 @@ function geometry(a){
   const spacing=({Rapprochés:-6,Écartés:6}[a.spacing]||0);
   return {index,l,r,t,b,left,right,ey,my,cx,cy,w,sx,sy,eyes,mouth,spacing};
 }
+// Images privées. Une clé de session permet aux cadrages du même personnage
+// de partager le dessin sans sérialiser la photo dans le projet.
+const references=new Map();
+let refSeq=0;
+function prepareReference(source,points){
+  const [a,b,m]=points;
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+  const h=((m.y-y)*dx-(m.x-x)*dy)/(d*d);
+  const offset=((m.x-x)*dx+(m.y-y)*dy)/(d*d);
+  if(d<15||dx<.55*d||h<.48||h>1.82||Math.abs(offset)>.55)throw Error('Placez les points au centre des deux yeux puis au milieu des lèvres, sur un visage de face.');
+  // Normaliser le roulis, le décalage de la bouche et les proportions.
+  const c=canvas(360,480),ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.translate(180,206);
+  ctx.scale(144/d,144/(d*h));
+  ctx.transform(1,0,-offset/h,1,0,0);
+  ctx.rotate(-Math.atan2(dy,dx));
+  ctx.drawImage(source,-x,-y);
+  const data=ctx.getImageData(0,0,360,480).data;
+  const shade=new Float32Array(360*480),hist=new Uint32Array(256);
+  let count=0;
+  for(let i=0;i<shade.length;i++){
+    const j=i*4,u=i%360,v=i/360|0;
+    shade[i]=.27*data[j]+.61*data[j+1]+.12*data[j+2];
+    if(data[j+3]>200&&u>66&&u<294&&v>108&&v<397){
+      hist[Math.floor(shade[i])]++;count++;
+    }
+  }
+  if(count<46000)throw Error('Le visage est trop près du bord. Essayez une photo où le visage apparaît en entier.');
+  const quantile=q=>{let sum=0;for(let i=0;i<256;i++)if((sum+=hist[i])>=count*q)return i;return 255};
+  const low=quantile(.025),high=quantile(.95);
+  if(high-low<22)throw Error('La photo manque de contraste. Essayez une photo mieux éclairée.');
+  const code='local-'+(++refSeq)+'-';
+  references.set(code,{data,shade,low,high});
+  return code;
+}
+function forgetReference(code){
+  if(!references.delete(code))return;
+  for(const cache of [parts,rendered])for(const key of cache.keys())if(key.includes(code))cache.delete(key);
+}
+window.PortraitPhoto=Object.freeze({prepare:prepareReference,forget:forgetReference});
+function inkReference(raw,W,H,g,style,code){
+  const ref=references.get(code);
+  if(!ref)throw Error('Photo indisponible');
+  const {data,shade,low,high}=ref;
+  const scale=1/(high-low);
+  const cx=(g.left+g.right)/2-g.l,cy=g.ey-g.t+7;
+  const smooth=t=>{t=unit(t);return t*t*(3-2*t)};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const dst=(y*W+x)*4;
+    if(!raw[dst+3])continue;
+    const u=(x-cx)/(g.right-g.left),v=(y-cy)/(g.my-g.ey);
+    // Garder les oreilles et le contour dessiné. Fondu autour des tempes et du menton.
+    const mask=smooth((1.035-Math.abs(u)-.155*Math.max(0,v-.58))/.20)*smooth((v+.91)/.39)*smooth((1.59-v)/.28);
+    if(mask<=0)continue;
+    const sx=Math.round(180+144*u),sy=Math.round(206+144*v),i=sy*360+sx,p=i*4;
+    if(sx<10||sx>=350||sy<10||sy>=470||!data[p+3])continue;
+    const l=shade[i],near=(shade[i-1]+shade[i+1]+shade[i-360]+shade[i+360]+4*l)/8;
+    const far=(shade[i-6]+shade[i+6]+shade[i-2160]+shade[i+2160]+shade[i-1444]+shade[i+1444]+shade[i-1436]+shade[i+1436])/8;
+    const contrast=unit((near-low)*scale),edge=unit((far-near)*scale*3.4);
+    const grain=(Math.imul(i^(i>>>8),1578731191)>>>24)/255-.5;
+    const hatch=((sx+2*sy)%9<2?1:0)*unit((.77-contrast)*2);
+    let r,gc,b;
+    if(style==='trait'){
+      r=gc=b=252-229*unit(edge*1.52+unit((.20-contrast)*5));
+    }else if(style==='crayon'){
+      r=gc=b=78+171*contrast-58*edge+grain*23-27*hatch;
+    }else{
+      const bd=style==='bd',book=style==='enfant',sepia=style==='carte';
+      const level=bd?Math.round(contrast*6)/6:contrast;
+      const tone=42+194*level-(bd?102:book?48:sepia?69:44)*edge+(bd?0:grain*(book?28:sepia?20:11))-(sepia?16:book?12:0)*hatch;
+      const chroma=unit((data[p]-data[p+1]-30)/68)*unit(1.45-Math.abs(v-1)*5)*unit(1.4-Math.abs(u)*2.1);
+      const white=unit((tone-172)/65)*unit(1-(data[p]-data[p+2])/35);
+      const warm=unit(tone/150)*(1-white);
+      r=tone+warm*(33+chroma*19);
+      gc=tone-warm*(3+chroma*22);
+      b=tone-warm*(40+chroma*7);
+      if(bd&&tone<62){r=32;gc=24;b=25}
+    }
+    const alpha=mask*data[p+3]/255;
+    raw[dst]=mix(raw[dst],r,alpha);raw[dst+1]=mix(raw[dst+1],gc,alpha);raw[dst+2]=mix(raw[dst+2],b,alpha);
+  }
+}
+
+
 // Déformation continue en coordonnées inverses : les paupières se déplacent
 // avec les pupilles tandis que les oreilles et les contours restent fixes.
 function face(a,g,img,rest){
   const {l,r,t,b,left,right,ey,my,cx,cy,w,sx,sy,spacing,index}=g;
   const pad=7,W=r-l,H=b-t+2*pad;
-  const key=JSON.stringify([index,a.style,a.face,a.chin,a.cheeks,a.haircolor,a.eyes,a.skin,a.brows,a.spacing,a.eyeShape,a.nose,a.expression,a.mouth]);
+  const key=JSON.stringify([index,a.photoRef,a.style,a.face,a.chin,a.cheeks,a.haircolor,a.eyes,a.skin,a.brows,a.spacing,a.eyeShape,a.nose,a.expression,a.mouth]);
   if(parts.has(key))return parts.get(key);
   const raw=crop(img,l,t-pad,W,H).data;
+  if(a.photoRef)inkReference(raw,W,H,g,a.style,a.photoRef);
   const closed=rest&&crop(rest,l,t-pad,W,H).data;
   const c=canvas(W,H),ctx=c.getContext('2d'),im=ctx.createImageData(W,H),dst=im.data;
   const line=a.style==='trait',pencil=a.style==='crayon',comic=a.style==='bd';
@@ -629,7 +714,11 @@ async function render(node){
   const body=node.querySelector(':scope > image[data-body]');
   try{
     const [portrait,outfit]=await Promise.all([
-      cached(rendered,pending,atelier,async a=>asURL(await compose(a)),35),
+      cached(rendered,pending,atelier,async a=>{
+        const url=await asURL(await compose(a));
+        if(a.photoRef&&!references.has(a.photoRef))throw Error('Photo retirée');
+        return url;
+      },35),
       suit?cached(closet,jobs,suit,wardrobe,27):null
     ]);
     if(!node.isConnected)return;
@@ -669,7 +758,7 @@ function draw(node){
   if(active.has(node)||node.dataset.painted)return;
   active.add(node);
   node.setAttribute('data-waiting','');
-  if(node.closest('#lookImage,.look-strip,.pbig'))queue.unshift(node);else queue.push(node);
+  if(node.closest('#fpPreview,#lookImage,.look-strip,.pbig'))queue.unshift(node);else queue.push(node);
   if(busy<4)drain();
 }
 document.addEventListener('click',e=>{

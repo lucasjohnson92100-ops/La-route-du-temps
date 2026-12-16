@@ -5,7 +5,7 @@ const path = process.argv[2] || require('node:path').join(__dirname, '../index.h
 const js = fs.readFileSync(path,'utf8').split('<script>')[1].split('</script>')[0];
 new Function(js);
 const api = new Function(js.split('const expandedSections')[0] +
-  'return {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa,personBody,choicesFor,selectCollection,STYLIST,BABY_STYLES,outfitFamily,collections,currentSet};')();
+  'return {canUsePhoto,PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa,personBody,choicesFor,selectCollection,STYLIST,BABY_STYLES,outfitFamily,collections,currentSet};')();
 const {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa} = api;
 const questions = PQ.filter(q=>q.options || q.palette || q.colors);
 const values = q=>q.options || q.colors || Object.keys(q.palette);
@@ -123,3 +123,35 @@ for(const looks of [STYLIST,BABY_STYLES]){
     }
   }
 }
+
+// Le portrait de session suit le personnage, sans dépendre de sa tenue.
+// Les scènes de jeunesse, les autres personnes et les brouillons n'en héritent pas.
+const imported=newPerson({cat:'Adulte',sex:'Masculin',name:'Personnage test'});
+imported.photos=[{ref:'local-42-'}];
+for(const style of Object.keys(DRAW)){
+  imported.consent=false;
+  assert.equal(layers(portraitDrawing(imported,'head',false,style))[0].photoRef,undefined);
+  imported.consent=true;
+  const [head]=layers(portraitDrawing(imported,'head',false,style));
+  assert.equal(head.photoRef,'local-42-');
+  assert.equal(head.style,style);
+  assert.equal(layers(portraitDrawing(newPerson(),'head',false,style))[0].photoRef,undefined);
+  imported.a.topkind=imported.a.topkind==='Marinière'?'Col mao':'Marinière';
+  assert.deepEqual(layers(portraitDrawing(imported,'body',false,style))[0],head);
+  for(const [age,label] of Object.entries(CATS)){
+    const [frame]=layers(api.personBody(imported,age,'scene-','#123456','#ffffff',{style}));
+    const allowed=['senior','adulte'].includes(age);
+    assert.equal(frame.photoRef,allowed?'local-42-':undefined);
+    assert.equal(api.canUsePhoto(newPerson({cat:label})),allowed);
+  }
+}
+const draftCode=js.slice(js.indexOf('function writeDraft()'),js.indexOf("window.addEventListener('pagehide'"));
+let draft;
+new Function('S','portraits','localStorage','DRAFT_KEY',draftCode+';writeDraft();')(
+  {occ:'couple',events:[],people:[imported]},new WeakMap(),{setItem:(_,s)=>draft=s},'test'
+);
+assert.ok(draft&&!draft.includes('local-42-'));
+const [saved]=JSON.parse(draft).s.people;
+assert.deepEqual(saved.photos,[]);
+assert.equal(saved.consent,false);
+console.log('Photo vérifiée pour les six styles, les cinq âges et le brouillon.');

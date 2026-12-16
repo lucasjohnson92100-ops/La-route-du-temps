@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=collection18">
+<link rel="stylesheet" href="identite.css?v=photo19">
 </head>
 <body>
 <header class="top"><a class="logo" href="#"><img src="assets/logo.png" width="42" height="42" alt=""><span>La Route du Temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
@@ -508,8 +508,41 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   </aside>
 </main>
 
+<dialog id="fromPhoto" aria-labelledby="fpTitle">
+  <header><h2 id="fpTitle">Créer depuis une photo</h2><button class="x" type="button" aria-label="Fermer" data-discard>×</button></header>
+  <div data-fp="start">
+    <div class="fp-sample" aria-hidden="true"></div>
+    <p>Choisissez un portrait de face, bien éclairé, avec les yeux et la bouche visibles.</p>
+    <label class="fp-consent"><input type="checkbox" id="fpYes"> La personne a 18 ans ou plus. C’est moi ou j’ai son accord pour utiliser cette photo.</label>
+    <label class="fp-upload btn" for="fpFile">Choisir une photo<input type="file" id="fpFile" accept="image/jpeg,image/png,image/webp" disabled></label>
+    <p class="fp-muted">JPEG, PNG ou WebP · 12 Mo maximum</p>
+    <p class="fp-muted">Traitement sur cet appareil. La photo et le visage dessiné restent hors du brouillon et de la commande. Exportez le dessin avant de quitter ou de recharger la page.</p>
+  </div>
+  <div data-fp="align" hidden>
+    <p id="fpGuide" aria-live="polite"></p>
+    <div class="fp-stage" id="fpStage"><canvas id="fpCanvas" tabindex="0" role="application" aria-label="Placez les repères sur le visage, avec le doigt ou les flèches et Entrée"></canvas></div>
+    <div class="fp-actions"><button type="button" id="fpBack" class="btn ghost">Autre photo</button><button type="button" id="fpUndo" class="btn ghost">Défaire</button></div>
+  </div>
+  <div data-fp="result" hidden>
+    <div id="fpPreview"></div>
+    <div class="fp-actions"><button class="link" id="fpReframe" type="button">Replacer les points</button><button type="button" id="fpView" class="link">En pied</button></div>
+    <div class="fp-actions"><select aria-label="Sexe du personnage" id="fpSex"></select><select id="fpStyle" aria-label="Style de dessin"></select></div>
+    <div class="fp-actions"><select aria-label="Coiffure" id="fpHair"></select><select id="fpColor" aria-label="Couleur des cheveux"></select></div>
+    <div id="fpSkin" role="group" aria-label="Teinte du dessin"></div>
+    <div class="fp-actions"><button class="btn ghost" type="button" id="fpSave">Exporter</button><button class="btn" type="button" id="fpUse">Utiliser cet avatar</button></div>
+    <p class="fp-muted" id="fpAfter"></p>
+  </div>
+  <p id="fpMessage" role="status"></p>
+</dialog>
+<dialog id="fpExport" aria-labelledby="fpExportTitle">
+  <h2 id="fpExportTitle">Mon avatar</h2>
+  <img alt="Dessin de votre personnage à enregistrer">
+  <p>Sur mobile, vous pouvez aussi faire un appui long sur le dessin pour l’enregistrer.</p>
+  <div><button type="button" class="btn ghost">Retour</button><a class="btn" download="mon-avatar.png">Télécharger le PNG</a></div>
+</dialog>
+
 <dialog id="lookDialog" aria-labelledby="lookTitle">
-  <header class="studio-head"><h2 id="lookTitle"></h2><button type="button" id="undoLook" hidden aria-label="Annuler la dernière modification">↶ Défaire</button><form method="dialog"><button class="x" aria-label="Fermer">×</button></form></header>
+  <header class="studio-head"><h2 id="lookTitle"></h2><button type="button" id="lookExport" hidden aria-label="Exporter le dessin en PNG">↓ PNG</button><button type="button" id="undoLook" hidden aria-label="Annuler la dernière modification">↶ Défaire</button><form method="dialog"><button class="x" aria-label="Fermer">×</button></form></header>
   <div id="lookImage"></div>
   <button type="button" class="link" id="retryArt">Aperçu simplifié · Réessayer</button>
   <div id="wardrobe" hidden>
@@ -547,7 +580,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 
 <footer><svg class="fdoodle" viewBox="0 0 200 24" aria-hidden="true"><path pathLength="1" d="M2 14C30 2 50 24 80 12S130 2 160 14 190 16 198 10"/></svg><p>La route du temps · maquette non contractuelle, prix indicatifs</p><p><a href="precommande.html">Précommande</a> · <a href="#creer">Créer mon affiche</a></p></footer>
 
-<script src="atelier.js?v=collection18"></script>
+<script src="atelier.js?v=photo19"></script>
 <script src="pages.js"></script>
 <script>
 'use strict';
@@ -1308,8 +1341,9 @@ function portraitFrame(p,cat){
   return {scale,width,hr,shoulder,y:shoulder-hr-5*scale};
 }
 // Uniquement les attributs visuels, pour partager le cache entre tous les cadrages.
-function headAttributes(r,age,sex,style='carte'){
+function headAttributes(r,age,sex,style='carte',photoRef){
   const art={style,age,sex,hatTint:COLORS[r.hatcolor]?.[1]||null};
+  if(photoRef&&['adulte','senior'].includes(age))art.photoRef=photoRef;
   for(const key of ['chin','cheeks','volume','highlights','parting','skin','face','eyes','eyeShape','spacing','brows','nose','mouth','glasses','frames','expression','mark','beard','hairstyle','haircolor','fringe','jewel','accessory'])art[key]=r[key];
   return esc(JSON.stringify(art));
 }
@@ -1724,7 +1758,7 @@ function personBody(p, cat, pre, ink, paper, o = {}) {
   const frame=portraitFrame(p,cat),width=baby?106:108*frame.width;
   const suit=preview?` data-suit="${dressingKey(r,cat,sex,o.style)}"`:'';
   const bodyLayer=preview?`<ellipse cx="120" cy="204" rx="${baby?39:frame.width*25}" ry="1.85" fill="#53493d" opacity=".12"/><image data-body="" x="${120-width/2}" y="${baby?125:hy+hr-3.5*frame.scale}" width="${width}" height="${baby?81:162*frame.scale}" preserveAspectRatio="none"/>`:'';
-  out.unshift(`<g data-atelier="${headAttributes(r,cat,sex,o.style)}"${suit}><g data-outline="" ${bodyFilter}>`);
+  out.unshift(`<g data-atelier="${headAttributes(r,cat,sex,o.style,activePhoto(p))}"${suit}><g data-outline="" ${bodyFilter}>`);
   if(baby&&r.accessory==='Écharpe')sh('M98 126Q120 139 142 126L145 135Q120 149 95 135Z','#c9645c');
   out.push('<g data-vector="">');
   // ---- tête et visage ----
@@ -2464,19 +2498,256 @@ function groupOf(e, V, avail, people) {
   return ms.map((m) => ({ p: m.p, cat: m.cat, o: m.o, w: m.w, dx: m.x - mid }));
 }
 
-function photoBlock(p) {
-  const cat = catAt(p, todayStr(), false);
-  let h = '<div class="photos"><b>Photo de référence (facultative)</b>';
-  if (!cat) return h + '<p class="hint">Indiquez d\'abord la date de naissance ou la tranche d\'âge.</p></div>';
-  if (['bebe', 'enfant', 'ado'].includes(cat)) return h + '<p class="warn">Nous n\'acceptons pas les photos de personnes de moins de 18 ans. Décrivez cette personne avec les questions ci-dessus : le dessin est réalisé sans photo.</p></div>';
-  h += `<label class="chk"><input type="checkbox" data-consent ${p.consent ? 'checked' : ''}> J'ai l'accord de cette personne pour utiliser sa photo comme modèle.</label>
-    <input type="file" data-file accept="image/jpeg,image/png,image/webp" multiple ${p.consent && p.photos.length < 2 ? '' : 'disabled'}>
-    <div class="thumbs">${p.photos.map((f, i) => `<span class="ph"><img src="${f.url}" alt="${esc(f.name)}"><button type="button" class="x" data-rmphoto="${i}" aria-label="Retirer la photo">×</button></span>`).join('')}</div>
-    <p class="hint" data-photomsg>Adultes uniquement, 2 photos au maximum (5 Mo chacune). Elle sert de modèle au dessinateur et n'est jamais imprimée. Maquette : la photo reste sur votre appareil.</p></div>`;
-  return h;
+function activePhoto(p){
+  return p?.consent&&p.photos?.[0]?.ref;
+}
+function clearPhotos(p){
+  for(const entry of p.photos||[])if(entry.ref)window.PortraitPhoto.forget(entry.ref);
+  p.photos=[];p.consent=false;
+  for(const panel of ['#lookImage','#pvbox']){
+    const el=$(panel);
+    if(el&&!el.closest('dialog[open]'))el.replaceChildren();
+  }
+}
+function canUsePhoto(p){
+  const age=catAt(p,todayStr());
+  return (!age||age==='adulte'||age==='senior')&&!['Bébé','Enfant','Adolescent'].includes(inferredLook(p).cat);
+}
+function photoBlock(p){
+  if(!canUsePhoto(p))return '<div class="fp-entry"><small>Pour les moins de 18 ans, créez le personnage avec la description et les réglages.</small></div>';
+  const used=activePhoto(p);
+  return `<div class="fp-entry">
+    <button type="button" class="fp-launch" data-from-photo><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg>${used?'Changer de photo':'Créer à partir d’une photo'}</button>
+    ${used?'<button type="button" class="link" data-clear-photo>Retirer</button><small>Visage photo actif pour cette session · <button type="button" class="link" data-photo-save>Télécharger l’avatar</button></small>':''}
+    <span role="status" class="warn" data-fp-error></span>
+  </div>`;
+}
+function wirePhoto(card,p){
+  const block=card.querySelector('.fp-entry');
+  if(!block)return;
+  block.onclick=async event=>{
+    const button=event.target.closest('button');
+    if(!button)return;
+    if(button.hasAttribute('data-from-photo'))return importPhoto(p);
+    if(button.hasAttribute('data-clear-photo')){
+      clearPhotos(p);renderJourney();update({swap:true});
+    }
+    if(button.hasAttribute('data-photo-save')){
+      button.disabled=true;
+      try{await saveAvatar(card.querySelector('.pbig svg'))}
+      catch(e){block.querySelector('[data-fp-error]').textContent=e.message}
+      finally{button.disabled=false}
+    }
+  };
+}
+async function saveAvatar(svg){
+  if(!svg?.querySelector('[data-painted][data-dressed]'))throw Error('Attendez la fin du dessin puis réessayez.');
+  const dlg=$('#fpExport'), img=dlg.querySelector('img'), link=dlg.querySelector('a');
+  const {x,y,width,height}=svg.viewBox.baseVal;
+  const out=document.createElement('canvas'),ctx=out.getContext('2d');
+  out.width=Math.round(1560*width/height);out.height=1560;
+  ctx.scale(out.width/width,out.height/height);ctx.translate(-x,-y);
+  const layers=await Promise.all([...svg.querySelectorAll('image[data-body],image[data-head]')].map(async el=>{
+    const bitmap=new Image();
+    bitmap.src=el.getAttribute('href');
+    const matrix=el.transform.baseVal.consolidate()?.matrix;
+    const rect=['x','y','width','height'].map(k=>Number(el.getAttribute(k)));
+    await bitmap.decode();
+    return {bitmap,matrix,rect};
+  }));
+  if(!svg.isConnected||dlg.open)return;
+  for(const {bitmap,matrix,rect} of layers){
+    ctx.save();
+    if(matrix)ctx.transform(matrix.a,matrix.b,matrix.c,matrix.d,matrix.e,matrix.f);
+    ctx.drawImage(bitmap,...rect);ctx.restore();
+  }
+  const png=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
+  if(!png)throw Error('Export impossible. Réessayez.');
+  if(!svg.isConnected||dlg.open)return;
+  const url=URL.createObjectURL(png);
+  link.href=url;
+  img.src=out.toDataURL('image/png');
+  dlg.querySelector('button').onclick=()=>dlg.close();
+  dlg.onclose=()=>{URL.revokeObjectURL(url);img.removeAttribute('src');link.removeAttribute('href')};
+  dlg.showModal();
+}
+function importPhoto(person){
+  const dlg=$('#fromPhoto'),adding=!person;
+  if(dlg.open||adding&&S.people.length>=6)return;
+  const p=person||newPerson();
+  if(!canUsePhoto(p))return;
+  const original=p.a,trial={...p,a:{...p.a},photos:[],consent:true};
+  if(!catAt(p,todayStr()))trial.a.cat='Adulte';
+  const file=$('#fpFile'),yes=$('#fpYes'),canvas=$('#fpCanvas'),ctx=canvas.getContext('2d');
+  const message=$('#fpMessage'),guide=$('#fpGuide'),use=$('#fpUse'),preview=$('#fpPreview');
+  const style=$('#fpStyle'),hair=$('#fpHair'),color=$('#fpColor'),skin=$('#fpSkin');
+  const source=document.createElement('canvas');
+  let points=[],cursor=null,view='head',ticket=0,ref=null,closed=false,phase='';
+  const warn=text=>{message.textContent=text};
+  function show(name){
+    phase=name;
+    dlg.querySelectorAll('[data-fp]').forEach(el=>el.hidden=el.dataset.fp!==name);
+    warn('');dlg.scrollTop=0;
+  }
+  function forget(){
+    if(ref)PortraitPhoto.forget(ref);
+    ref=null;trial.photos=[];preview.replaceChildren();
+  }
+  function reset(){
+    ticket++;forget();file.value='';file.disabled=!yes.checked;
+    points=[];cursor=null;source.width=canvas.width=1;source.height=canvas.height=1;
+    show('start');
+  }
+  const clean=()=>{
+    if(closed)return;
+    closed=true;ticket++;forget();file.value='';yes.checked=false;
+    canvas.width=source.width=1;canvas.height=source.height=1;
+    dlg.querySelector('.fp-sample').replaceChildren();
+    dlg.querySelectorAll('button,select,input,canvas').forEach(el=>{
+      el.onclick=el.onchange=el.onkeydown=el.onpointerdown=null;
+    });
+    dlg.onclose=null;
+  };
+  dlg.querySelector('[data-discard]').onclick=()=>dlg.close();
+  yes.checked=false;
+  yes.onchange=()=>{file.disabled=!yes.checked;if(!yes.checked)reset()};
+  function guidePoints(){
+    ctx.drawImage(source,0,0);
+    const scale=source.width/Math.max(1,canvas.getBoundingClientRect().width);
+    const paintPoint=({x,y},c)=>{
+      ctx.beginPath();ctx.arc(x,y,7*scale,0,Math.PI*2);
+      ctx.strokeStyle='#fff';ctx.lineWidth=4*scale;ctx.stroke();
+      ctx.strokeStyle=c;ctx.lineWidth=2.2*scale;ctx.stroke();
+      ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,1.9*scale,0,Math.PI*2);ctx.fill();
+    };
+    points.forEach(point=>paintPoint(point,'#006c63'));
+    if(cursor)paintPoint(cursor,'#cf5626');
+    guide.textContent=['1/3 · Touchez le centre d’un œil.','2/3 · Touchez le centre de l’autre œil.','3/3 · Touchez le milieu de la bouche.'][points.length]||'';
+    $('#fpUndo').disabled=!points.length;
+  }
+  function draw(){
+    trial.photos=[{ref}];
+    preview.innerHTML=portraitDrawing(trial,view,false,style.value);
+    $('#fpView').textContent=view==='head'?'En pied':'Visage';
+    skin.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===pa(trial).skin)));
+    warn('');refreshActions();
+  }
+  function refreshActions(){
+    const ready=!!preview.querySelector('[data-painted][data-dressed]');
+    use.disabled=$('#fpSave').disabled=!ready;
+    if(preview.querySelector('[data-failed]'))warn('Dessin indisponible. Réessayez en changeant de style.');
+  }
+  const watcher=new MutationObserver(refreshActions);
+  watcher.observe(preview,{attributes:true,subtree:true,attributeFilter:['data-painted','data-failed']});
+  dlg.onclose=()=>{watcher.disconnect();clean()};
+  function point(pt){
+    if(phase!=='align')return;
+    warn('');cursor=null;
+    if(points.length===1&&Math.hypot(pt.x-points[0].x,pt.y-points[0].y)<15){
+      warn('Les deux yeux sont trop proches. Utilisez un portrait plus grand.');return;
+    }
+    points.push(pt);
+    if(points.length<3)return guidePoints();
+    try{
+      const eyes=points.slice(0,2).sort((a,b)=>a.x-b.x);
+      ref=PortraitPhoto.prepare(source,[...eyes,points[2]]);
+      show('result');draw();
+    }catch(error){forget();points=[];show('align');guidePoints();warn(error.message)}
+  }
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    e.preventDefault();
+    const box=canvas.getBoundingClientRect();
+    point({x:(e.clientX-box.left)*canvas.width/box.width,y:(e.clientY-box.top)*canvas.height/box.height});
+  };
+  canvas.onkeydown=e=>{
+    if(!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Enter',' '].includes(e.key))return;
+    e.preventDefault();
+    if(!cursor)cursor={x:canvas.width/2,y:canvas.height/2};
+    if(e.key==='Enter'||e.key===' ')return point(cursor);
+    const step=e.shiftKey?1:Math.max(1,canvas.width/60);
+    cursor.x=Math.max(0,Math.min(canvas.width,cursor.x+step*((e.key==='ArrowRight')-(e.key==='ArrowLeft'))));
+    cursor.y=Math.max(0,Math.min(canvas.height,cursor.y+step*((e.key==='ArrowDown')-(e.key==='ArrowUp'))));
+    guidePoints();
+  };
+  file.onchange=async()=>{
+    const f=file.files[0];file.value='';
+    if(!f||!yes.checked)return;
+    if(!['image/jpeg','image/webp','image/png'].includes(f.type))return warn('Choisissez un fichier JPEG, PNG ou WebP.');
+    if(f.size>12*1024*1024)return warn('La photo dépasse 12 Mo. Choisissez un fichier plus léger.');
+    const n=++ticket;
+    file.disabled=true;warn('Ouverture du portrait…');
+    const read=new FileReader();
+    try{
+      const image=new Image();
+      image.src=await new Promise((ok,fail)=>{
+        read.onload=()=>ok(read.result);read.onerror=fail;read.readAsDataURL(f);
+      });
+      if(n!==ticket||closed||!dlg.open)return;
+      await image.decode();
+      if(n!==ticket||closed||!dlg.open)return;
+      if(Math.min(image.naturalWidth,image.naturalHeight)<100)throw Error();
+      const ratio=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
+      canvas.width=source.width=Math.round(image.naturalWidth*ratio);
+      canvas.height=source.height=Math.round(image.naturalHeight*ratio);
+      source.getContext('2d').drawImage(image,0,0,source.width,source.height);
+      show('align');guidePoints();
+    }catch{if(n===ticket)warn('Photo illisible ou trop petite. Essayez un autre portrait.')}
+    finally{if(n===ticket)file.disabled=!yes.checked}
+  };
+  $('#fpUndo').onclick=()=>{points.pop();warn('');guidePoints()};
+  $('#fpBack').onclick=reset;
+  $('#fpReframe').onclick=()=>{forget();points=[];show('align');guidePoints()};
+  $('#fpView').onclick=()=>{view=view==='head'?'body':'head';draw()};
+  $('#fpSave').onclick=async()=>{
+    try{await saveAvatar(preview.querySelector('svg'))}catch(e){warn(e.message)}
+  };
+  const age=catAt(trial,todayStr()),sex=$('#fpSex');
+  sex.replaceChildren(...PQ.find(q=>q.id==='sex').options.map(v=>new Option(v,v)));
+  sex.value=personTrait(trial,'sex')||'Non précisé';
+  sex.onchange=()=>{
+    trial.a.sex=sex.value;
+    hair.value=hairstyleOf(trial,age);
+    draw();
+  };
+  hair.replaceChildren(...PQ.find(q=>q.id==='hairstyle').options.map(v=>new Option(v,v)));
+  hair.value=hairstyleOf(trial,age);
+  color.replaceChildren(...Object.entries(HAIRC).map(([v,[label]])=>new Option(label,v)));
+  color.value=age==='senior'&&!personTrait(p,'haircolor')?'gris':pa(p).haircolor;
+  style.replaceChildren(...Object.entries(DRAW).map(([k,v])=>new Option(v.label,k)));
+  style.value=drawOf(S);
+  style.onchange=draw;
+  hair.onchange=()=>{trial.a.hairstyle=hair.value;draw()};
+  color.onchange=()=>{trial.a.haircolor=color.value;draw()};
+  skin.replaceChildren();
+  for(const [id,[label,tone]] of Object.entries(SKINS)){
+    const b=document.createElement('button');b.type='button';b.dataset.tone=id;b.title=label;b.setAttribute('aria-label',label);
+    b.style.backgroundColor=tone;b.onclick=()=>{trial.a.skin=id;draw()};skin.append(b);
+  }
+  use.onclick=()=>{
+    if(!yes.checked||!ref||!canUsePhoto(p)||!preview.querySelector('[data-painted][data-dressed]'))return;
+    if(adding){
+      if(S.people.length>=6)return warn('Six personnages maximum.');
+      S.people.forEach(q=>q.open=false);S.people.push(p);
+    }
+    clearPhotos(p);p.photos=[{ref}];ref=null;p.consent=true;
+    if(sexOf(trial)!==sexOf(p))collections.delete(p);
+    Object.assign(original,trial.a);
+    S.draw=style.value;
+    portraits.delete(p);
+    dlg.close();
+    if(adding&&!S.occ)S.step=0;
+    renderJourney();update({swap:true});
+    if(adding){
+      if(compactScreen.matches)showCreator();else $('#creer').scrollIntoView();
+      showPortrait(p,'body',S.draw);
+    }
+  };
+  $('#fpAfter').textContent=adding?'Le personnage sera ajouté à votre affiche. Vous pourrez ensuite choisir sa tenue.':'Le style choisi s’applique à toute l’affiche.';
+  dlg.querySelector('.fp-sample').innerHTML=portraitDrawing(portraitGallery[6],'head',false,'crayon')+portraitDrawing(portraitGallery[7],'head',false,'aquarelle');
+  reset();dlg.showModal();
 }
 
-// Créateur d'avatar : onglets, choix avec aperçu du visage, valeurs par défaut déjà cochées
 
 function portraitBox(p, view) {
   const cat = catAt(p, todayStr()) || 'adulte';
@@ -2646,7 +2917,7 @@ function showPortrait(p, view, drawing = drawOf(S), initial='') {
   };
   apply.onclick=()=>{
     if(!editing||!S.people.includes(source))return;
-    if(dirty){if(collections.has(p))collections.set(source,collections.get(p));else collections.delete(source);Object.assign(source.a,p.a);if(isChild(source))source.photos=[];}
+    if(dirty){if(collections.has(p))collections.set(source,collections.get(p));else collections.delete(source);Object.assign(source.a,p.a);if(!canUsePhoto(source))clearPhotos(source);}
     if(DRAW[styles.value])S.draw=styles.value;
     dialog.close();renderJourney();update({swap:true});
   };
@@ -2678,6 +2949,12 @@ function showPortrait(p, view, drawing = drawOf(S), initial='') {
     }
     const art=$('#lookImage');
     art.dataset.view=mode;
+    const save=$('#lookExport');
+    save.hidden=!configuring||!activePhoto(p)||!canUsePhoto(p);
+    save.onclick=async()=>{
+      try{await saveAvatar(art.querySelector('svg'))}
+      catch(e){save.textContent=e.message.startsWith('Attendez')?'Patientez…':'Réessayer';setTimeout(()=>save.textContent='↓ PNG',1800)}
+    };
     styles.hidden=mode==='styles';
     apply.hidden=!editing||(!dirty&&(styles.hidden||original||style===drawOf(S)));
     apply.textContent=dirty?'Garder les choix':'Choisir ce style';
@@ -2757,7 +3034,7 @@ function avatarForm(p) {
     + (['Cheveux','Tenue'].includes(tab)?`<div class="catalog-filter" role="group" aria-label="Collection">${filterButtons(p)}</div>`:'')
     + (tab==='Tenue'?setMenu(p,cat):'')
     + PQ.filter((q) => (!compactScreen.matches || q.id !== 'name') && q.sec === tab && available(q.id,r,cat,sexOf(p)) && (q.id!=='romper'||cat==='bebe') && !(SUITS.includes(r.outfit)&&['topkind','bottom'].includes(q.id)) && !(q.id==='frames'&&r.glasses==='Non')  ).map((q) => `<div class="q"><label>${q.id==='cat' && plausible(p.a.birth) ? 'Âge calculé à partir de la date de naissance' : q.label}</label>${q.vis ? `<div class="vchips">${choicesFor(p,q).map((o) => visChip(p, q, o, val(q))).join('')}</div>` : fieldHTML(q, val(q), 'pq')}</div>`).join('')
-    + (tab === 'Identité' ? photoBlock(p) : '') + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
+    + (next ? `<button type="button" class="btn ghost small" data-ptab="${next}">Suivant : ${next} →</button>` : '');
 }
 // tirage au sort de l'apparence (sans toucher au prénom, au lien ni à l'âge)
 const RANDOM_KEYS = ['chin','cheeks','shoulders','hips','waist','legs','volume','parting','highlights','pattern','hatcolor','romper','trim','neck','prop','eyeShape','nose','mouth','spacing','frames','expression', 'height', 'build', 'skin', 'face', 'eyes', 'brows', 'hairstyle', 'fringe', 'haircolor', 'glasses', 'beard', 'mark', 'topkind', 'top', 'outfit', 'bottom', 'shoes', 'shoecolor', 'accessory', 'jewel'];
@@ -2776,10 +3053,11 @@ function peopleStepHTML() {
     const cat = catAt(p, todayStr()), name = p.a.name || 'Nouvelle personne';
     const head = `<div class="phead"><span class="pfig">${portraitDrawing(p, 'head')}</span><div class="pname"><b>${esc(name)}</b><br><small>${cat ? CATS[cat] : 'Âge à préciser'}${p.a.link ? ' · ' + esc(p.a.link) : ''}</small></div>
       <button type="button" class="link" data-popen>${p.open ? 'Réduire' : 'Modifier'}</button><button type="button" class="x" data-pdel aria-label="Supprimer ${esc(name)}">×</button></div>`;
-    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">Le portrait se dessine au fil de votre description.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${compactScreen.matches ? `<div class="q"><label for="prenom-${i}">Prénom</label><input id="prenom-${i}" data-pq="name" maxlength="40" value="${esc(p.a.name || '')}"></div>` : ''}<div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Les réglages manuels ont priorité sur la description.</p><button type="button" class="link" data-resetlook ${RANDOM_KEYS.some(k=>p.a[k])?'':'hidden'}>Réinitialiser les traits et la tenue</button></div><div class="portrait-controls">${portraitHTML(p)}</div>${fold(p, 'traits', 'Personnaliser les traits et la tenue', avatarForm(p))}</div></div>` : '';
+    const form = p.open ? `<div class="pform"><div class="pbig">${personThumb(p)}<p class="hint">Le portrait se dessine au fil de votre description.</p><button type="button" class="link" data-prand>Tirer au sort l'apparence</button></div><div>${photoBlock(p)}${compactScreen.matches ? `<div class="q"><label for="prenom-${i}">Prénom</label><input id="prenom-${i}" data-pq="name" maxlength="40" value="${esc(p.a.name || '')}"></div>` : ''}<div class="q"><label for="person-description-${i}">Décrivez son apparence</label><textarea id="person-description-${i}" data-pdescription maxlength="500" rows="3" placeholder="Ex. Femme de 35 ans, cheveux roux et bouclés, lunettes rondes, pull vert.">${esc(p.a.description || '')}</textarea><p class="hint">Les réglages manuels ont priorité sur la description.</p><button type="button" class="link" data-resetlook ${RANDOM_KEYS.some(k=>p.a[k])?'':'hidden'}>Réinitialiser les traits et la tenue</button></div><div class="portrait-controls">${portraitHTML(p)}</div>${fold(p, 'traits', 'Personnaliser les traits et la tenue', avatarForm(p))}</div></div>` : '';
     return `<div class="pcard" data-p="${i}">${head}${form}</div>`;
   }).join('');
   return `<h2>Qui apparaît dans votre histoire ?</h2><p class="hint">Ajoutez les personnes de vos souvenirs si vous le souhaitez.</p>${cards}
+    ${!S.people.length?'<button type="button" id="addPhotoPerson" class="btn">Créer à partir d’une photo</button>':''}
     <button type="button" class="btn ghost" id="addPerson" ${S.people.length >= 6 ? 'disabled' : ''}>+ Ajouter une personne</button><p class="count">${S.people.length} / 6 personnes.</p>`;
 }
 
@@ -3004,6 +3282,7 @@ function portraitSpec(p) {
   return { kind: 'portrait', style: drawOf(S), scene };
 }
 function portraitHTML(p) {
+  if(activePhoto(p))return '';
   const state = portraits.get(p), current = state?.key === JSON.stringify(portraitSpec(p));
   return `<button type="button" class="btn ghost small" data-pgen ${state?.busy || genCount >= GEN_MAX ? 'disabled' : ''}>${state?.busy ? 'Portrait en cours…' : current && state.img ? 'Redessiner le portrait' : 'Générer le portrait détaillé'}</button>
     <div role="status">${current && state.error ? `<p class="warn">${esc(state.error)}</p>` : ''}${state?.img && !current ? '<p class="hint">L’apparence a changé. Vous pouvez générer un nouveau portrait.</p>' : ''}</div>
@@ -3015,6 +3294,7 @@ function repaintPortrait(p) {
   if (card) refreshPortrait(card, p);
 }
 async function requestPortrait(p, automatic = false) {
+  if(activePhoto(p))return;
   if (!S.people.includes(p)) return;
   const spec = portraitSpec(p), key = JSON.stringify(spec), previous = portraits.get(p);
   if (previous?.busy) return;
@@ -3221,7 +3501,7 @@ syncCompactLayout();
 if (location.hash === '#creer') showCreator();
 function wire() {
   const j = $('#journey');
-  j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) { S.format = 'route'; S.draw = 'crayon'; } S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
+  j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) { S.format = 'route'; if(!S.people.some(activePhoto))S.draw = 'crayon'; } S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
   j.querySelectorAll('[data-tpl]').forEach((b) => (b.onclick = () => { S.tpl = b.dataset.tpl; S.theme = TPL[S.tpl].theme; renderJourney(); update({ intro: true }); }));
   const on = (sel, ev, fn) => { const el = j.querySelector(sel); if (el) el['on' + ev] = fn; };
   on('#names', 'input', (e) => { S.names = e.target.value; if (!S.titleEdited) $('#title').value = OCC[S.occ].title.replace('{n}', S.names.trim() || '…'); update(); });
@@ -3307,6 +3587,7 @@ function wire() {
     w.querySelectorAll('input[data-x]').forEach((f) => (f.oninput = () => { e.els[+f.dataset.xi].a[f.dataset.x] = f.value; w.querySelector('[data-brief]').outerHTML = briefHTML(e); animateMeters(); }));
     w.querySelectorAll('button[data-x]').forEach((b) => (b.onclick = () => { queueScene(); const a = e.els[+b.dataset.xi].a, id = b.dataset.x; a[id] = a[id] === b.dataset.v ? '' : b.dataset.v; renderEvents(); wire(); update(); }));
   });
+  on('#addPhotoPerson','click',()=>importPhoto());
   on('#addPerson', 'click', () => { S.people.forEach((p) => (p.open = false)); S.people.push(newPerson()); renderJourney(); });
   j.querySelectorAll('.pcard').forEach((card) => {
     const p = S.people[+card.dataset.p];
@@ -3332,7 +3613,7 @@ function wire() {
       renderJourney(); update();
     };
     const rnd = card.querySelector('[data-prand]'); if (rnd) rnd.onclick = () => { randomLook(p); renderJourney(); update(); };
-    card.querySelector('[data-pdel]').onclick = () => { S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
+    card.querySelector('[data-pdel]').onclick = () => { clearPhotos(p);S.people.splice(+card.dataset.p, 1); S.events.forEach((e) => (e.people = (e.people || []).filter((id) => id !== p.id))); renderJourney(); update(); };
     wirePortrait(card, p);
     let redrawOptions;
     const visibleFields=()=>{
@@ -3342,8 +3623,13 @@ function wire() {
     const displayed=visibleFields();
     const description = card.querySelector('[data-pdescription]');
     if (description) description.oninput = () => {
+      const beforePhoto=canUsePhoto(p);
       p.a.description = description.value;
-      if(isChild(p))p.photos=[];
+      if(beforePhoto!==canUsePhoto(p)){
+        if(!canUsePhoto(p))clearPhotos(p);
+        card.querySelector('.fp-entry').outerHTML=photoBlock(p);
+        wirePhoto(card,p);
+      }
       clearTimeout(redrawOptions);
       redrawOptions=setTimeout(()=>{
         if(!card.isConnected) return;
@@ -3380,7 +3666,7 @@ function wire() {
         const before = () => `${catAt(p, todayStr())}|${isChild(p)}`;
         const was = before(), hadBirth=plausible(p.a.birth);
         f.oninput = () => { // pendant la frappe : on ne garde que les dates plausibles et on ne réaffiche rien (le curseur reste dans le champ)
-          if (plausible(f.value)) { p.a.birth = f.value; if (isChild(p)) p.photos = []; refresh(); } else if (!f.value) { p.a.birth = ''; refresh(); }
+          if (plausible(f.value)) { p.a.birth = f.value; if (!canUsePhoto(p)) clearPhotos(p); refresh(); } else if (!f.value) { p.a.birth = ''; if(!canUsePhoto(p))clearPhotos(p); refresh(); }
         };
         f.onblur = () => {
           const bad = f.value && !plausible(f.value);
@@ -3392,24 +3678,10 @@ function wire() {
     });
     card.querySelectorAll('button[data-pq]').forEach((b) => (b.onclick = () => {
       const id = b.dataset.pq; if(id==='sex')collections.delete(p); p.a[id] = p.a[id] === b.dataset.v ? '' : b.dataset.v;
-      if (id === 'cat' && isChild(p)) p.photos = [];
+      if (id==='cat'&&!canUsePhoto(p))clearPhotos(p);
       renderJourney(); update();
     }));
-    const consent = card.querySelector('[data-consent]');
-    if (consent) consent.onchange = () => { p.consent = consent.checked; renderJourney(); };
-    const file = card.querySelector('[data-file]');
-    if (file) file.onchange = () => {
-      const msg = card.querySelector('[data-photomsg]'); let err = '';
-      for (const f of file.files) {
-        if (p.photos.length >= 2) { err = '2 photos au maximum.'; break; }
-        if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { err = 'Format refusé : JPEG, PNG ou WebP uniquement.'; continue; }
-        if (f.size > 5 * 1024 * 1024) { err = 'Photo trop lourde (5 Mo maximum).'; continue; }
-        p.photos.push({ name: f.name, url: URL.createObjectURL(f) });
-      }
-      renderJourney();
-      if (err) { const m = $('#journey').querySelectorAll('.pcard')[+card.dataset.p]?.querySelector('[data-photomsg]'); if (m) { m.textContent = err; m.className = 'warn'; } }
-    };
-    card.querySelectorAll('[data-rmphoto]').forEach((b) => (b.onclick = () => { URL.revokeObjectURL(p.photos[+b.dataset.rmphoto].url); p.photos.splice(+b.dataset.rmphoto, 1); renderJourney(); }));
+    wirePhoto(card,p);
   });
   j.querySelectorAll('button[data-ep]').forEach((b) => (b.onclick = () => {
     const w = b.closest('.evw'), e = S.events[+w.dataset.i], sel = e.people || (e.people = []);
@@ -3433,7 +3705,7 @@ function wire() {
   on('#pvbtn', 'click', openPreview);
   on('#resume', 'click', () => {
     const d = readDraft(); if (!d) return;
-    S = { ...blank(), ...d.s }; S.people.forEach((p) => { p.photos = []; p.open = false; p.consent = false; });
+    S.people.forEach(clearPhotos); S = { ...blank(), ...d.s }; S.people.forEach((p) => { p.photos = []; p.open = false; p.consent = false; });
     if (!d.s.illustratedStyles && S.format === 'route') S.draw = 'crayon';
     S.people.forEach(p => { if (p.portrait) { portraits.set(p, p.portrait); delete p.portrait; } });
     S.events.forEach(e => { if (e.imageKey) { vignetteKeys.set(e, e.imageKey); delete e.imageKey; } });
@@ -3494,7 +3766,7 @@ $('#orderForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const m = $('#orderMsg');
   try {
-    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, events: S.events.map((event) => ({ ...event, img: currentVignette(event) })), people: S.people.map((p) => { const { description, ...a } = p.a; return { ...p, a: { ...inferredLook(p), ...Object.fromEntries(Object.entries(a).filter(([, value]) => value)) }, photos: p.photos.map((f) => f.name) }; }), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })), tableau: tableauSpec(S) }), caption: S.title }) });
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), product: 'affiche-' + S.format + (S.frame ? '-cadre' : ''), story: JSON.stringify({ ...S, events: S.events.map((event) => ({ ...event, img: currentVignette(event) })), people: S.people.map((p) => { const { description, ...a } = p.a; return { ...p, a: { ...inferredLook(p), ...Object.fromEntries(Object.entries(a).filter(([, value]) => value)) }, photos: [],consent:false }; }), briefs: shownEvents(S).map((ev) => ({ title: ev.title, date: ev.date, ...brief(ev) })), tableau: tableauSpec(S) }), caption: S.title }) });
     if (!r.ok) throw new Error();
     m.className = 'done'; m.textContent = 'Merci ! Votre demande est envoyée.';
     confetti(m, 60);
@@ -3537,10 +3809,16 @@ $('#tgrid').onclick = (ev) => {
   const b = ev.target.closest('[data-start]');
   if (!b) return;
   const k = b.dataset.start;
-  S = { ...blank(), occ: k, tpl: k, theme: TPL[k].theme, step: 1, format: 'route' };
+  S.people.forEach(clearPhotos); S = { ...blank(), occ: k, tpl: k, theme: TPL[k].theme, step: 1, format: 'route' };
   lastStep = 0; renderJourney(); update({ intro: true });
   if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' });
 };
+for(const id of ['#pvbox','#lookImage']){
+  const panel=$(id);
+  panel.closest('dialog').addEventListener('close',()=>{
+    if(panel.querySelector('[data-atelier*="photoRef"]'))panel.replaceChildren();
+  });
+}
 $('#pvclose').onclick = () => $('#pv').close();
 $('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
 $('#sampleIA').onclick = () => {
@@ -3550,7 +3828,7 @@ $('#sampleIA').onclick = () => {
   $('#pvclose').textContent = 'Fermer';
   $('#pv').showModal();
 };
-if ($('#sample')) $('#sample').onclick = () => { S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
+if ($('#sample')) $('#sample').onclick = () => { S.people.forEach(clearPhotos); S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 function heroPlay() {
   const left = routePoster({ ...illustratedExample('couple'), draw: 'aquarelle' });
   const right = routePoster({ ...illustratedExample('anniversaire'), draw: 'enfant' });
@@ -3593,6 +3871,7 @@ const portraitGallery = [
 ].map(([name,cat,sex,hairstyle,haircolor,skin,top,extra])=>({a:{name,cat,sex,hairstyle,haircolor,skin,top,...extra}}));
 
 function openPortraitDemo() {
+  if(location.hash==='#photo'&&!$('#lookDialog').open)return importPhoto();
   if(!$('#lookDialog').open&&['#collection','#coupes'].includes(location.hash)){
     const hair=location.hash==='#coupes';
     return showPortrait(portraitGallery.find(q=>q.a.name===(hair?'Victor':'Maëlle')),hair?'head':'body','aquarelle',hair?'hairstyle':'set');
