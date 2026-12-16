@@ -73,3 +73,24 @@ for (S.draw of Object.keys(DRAW)) {
   }
 }
 console.log(renders,'rendus vérifiés pour',questions.reduce((n,q)=>n+values(q).length,0),'valeurs');
+// Non-régression de l'atelier en pied. Vérifier les deux clés de cache, et
+// non seulement le dessin de secours qui utilise les mêmes réglages.
+const outfitOf=svg=>JSON.parse(svg.match(/data-suit="([^"]*)"/)[1].replaceAll('&quot;','"'));
+const alex=newPerson({name:'Test privé',description:'Homme athlétique, épaules larges, jambes longues, visage en cœur, menton pointu, joues pleines, dégradé bouclé, mèches cuivrées, col roulé marron, pantalon rouge, bottes crème et montre.'});
+for(const style of Object.keys(DRAW)){
+  const svg=portraitDrawing(alex,'body',false,style);
+  const [head]=layers(svg), suit=outfitOf(svg);
+  for(const [key,value] of Object.entries({style,face:'En cœur',chin:'Pointu',cheeks:'Pleines',hairstyle:'Dégradé bouclé',highlights:'Cuivre'}))assert.equal(head[key],value,key);
+  for(const [key,value] of Object.entries({style,build:'Athlétique',legs:'Longues',shoulders:'Larges',shirt:1,pants:0,foot:2,shoes:'#ecc88a',jewel:'Montre'}))assert.equal(suit[key],value,key);
+  assert.deepEqual(suit,outfitOf(portraitDrawing(alex,'head',false,style)));
+  assert.equal(head.skin,suit.skin);
+  assert.doesNotMatch(JSON.stringify(suit),/privé|description/);
+}
+for(const id of ['waist','hips','legs','shoulders','pattern','build','volume','parting','highlights','face','chin','cheeks','hairstyle','hatcolor']){
+  const opts=values(PQ.find(q=>q.id===id));
+  const keys=opts.map(value=>{
+    const svg=portraitDrawing(newPerson({accessory:'Bonnet',[id]:value}),'body');
+    return JSON.stringify([layers(svg),outfitOf(svg)]);
+  });
+  assert.equal(new Set(keys).size,opts.length,id);
+}

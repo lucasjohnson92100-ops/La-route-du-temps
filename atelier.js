@@ -6,9 +6,15 @@ const sheets=new Map(), rendered=new Map(), parts=new Map(), pending=new Map();
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function load(key){
   if(!sheets.has(key)){
-    const img=new Image();
-    img.src='assets/atelier/'+key+'.webp';
-    sheets.set(key,img.decode().then(()=>img).catch(err=>{sheets.delete(key);throw err}));
+    const fetchPlate=retry=>new Promise((resolve,reject)=>{
+      const img=new Image();
+      const timer=setTimeout(()=>reject(Error(key)),9000);
+      img.onload=()=>{clearTimeout(timer);resolve(img)};
+      img.onerror=()=>{clearTimeout(timer);reject(Error(key))};
+      img.src='assets/atelier/'+key+'.webp'+(retry?'?retry=2':'');
+    });
+    const plate=fetchPlate(false).catch(()=>fetchPlate(true)).catch(error=>{sheets.delete(key);throw error});
+    remember(sheets,key,plate,13);
   }
   return sheets.get(key);
 }
@@ -41,7 +47,7 @@ function geometry(a){
   const index=['bebe','enfant','ado','adulte','senior'].indexOf(a.age)+(a.sex==='m'?5:0);
   const [l,r,t,b,left,right,ey,my]=marks[index];
   const cx=(l+r)/2,cy=(t+b)/2;
-  const w=(a.age==='bebe'?355:a.age==='enfant'?322:300)*({Rond:1.07,Allongé:.91,Carré:1.045}[a.face]||1);
+  const w=(a.age==='bebe'?355:a.age==='enfant'?322:300)*({Rond:1.115,Allongé:.87,Carré:1.065,'En cœur':1.04,Losange:1.025,Triangle:.99}[a.face]||1);
   const sx=w/(r-l),sy=400/(b-t);
   const eyes=(ey-cy)*sy, mouth=(my-cy)*sy;
   const spacing=({Rapprochés:-6,Écartés:6}[a.spacing]||0);
@@ -52,7 +58,7 @@ function geometry(a){
 function face(a,g,img,rest){
   const {l,r,t,b,left,right,ey,my,cx,cy,w,sx,sy,spacing,index}=g;
   const pad=7,W=r-l,H=b-t+2*pad;
-  const key=JSON.stringify([index,a.style,a.face,a.haircolor,a.eyes,a.skin,a.brows,a.spacing,a.eyeShape,a.nose,a.expression,a.mouth]);
+  const key=JSON.stringify([index,a.style,a.face,a.chin,a.cheeks,a.haircolor,a.eyes,a.skin,a.brows,a.spacing,a.eyeShape,a.nose,a.expression,a.mouth]);
   if(parts.has(key))return parts.get(key);
   const raw=crop(img,l,t-pad,W,H).data;
   const closed=rest&&crop(rest,l,t-pad,W,H).data;
@@ -61,7 +67,13 @@ function face(a,g,img,rest){
   const skin=tones[a.skin]||tones.s2, color=iris[a.eyes]||iris.marron;
   const depth=gray(skin)/200, richness=unit((243-skin[0])/153);
   const mood=a.expression, surprise=mood==='Étonné', calm=mood==='Serein', laugh=mood==='Rire';
-  const broad=({Rond:.085,Carré:.13,Allongé:-.047}[a.face]||0);
+  const jawProfiles={
+    Rond:[.045,.055,-.02],Carré:[.01,.082,.046],Allongé:[-.02,-.025,0],
+    'En cœur':[.015,-.09,-.047],Losange:[.052,-.079,-.04],Triangle:[-.018,.091,.014]
+  };
+  const [cheek,jowl,tip]=jawProfiles[a.face]||[0,0,0];
+  const jawTip=tip+({Pointu:-.125,Large:.098}[a.chin]||0);
+  const apples=cheek+({Creuses:-.05,Pleines:.058}[a.cheeks]||0);
   const mouthScale=({Fine:.83,Large:1.15}[a.mouth]||1)*(surprise?.64:laugh?1.07:1);
   const nose=({Fin:.78,Large:1.25,Retroussé:.93}[a.nose]||1);
   const eyeSize=({Grands:1.24,Discrets:.82}[a.eyeShape]||1)*(surprise?1.16:1);
@@ -71,14 +83,16 @@ function face(a,g,img,rest){
   const hairTone=dye[a.haircolor]||dye.brun;
   for(let j=0;j<H;j++){
     const y=j+t-pad, dy=y-ey, lip=y-my, chin=unit((y-ey)/(b-ey));
-    const jaw=1+broad*Math.sin(chin*Math.PI*.82)**2;
+    const blend=unit((chin-.22)/.57),point=unit((chin-.62)/.38);
+    const jaw=1+apples*falloff((chin-.37)/.42)+jowl*blend*blend*(3-2*blend)+jawTip*point*point*(3-2*point);
     const eyeWeight=falloff(dy/44),browWeight=falloff((dy+37)/24);
     const noseWeight=falloff((dy-(my-ey)*.56)/42);
     const mouthWeight=falloff(lip/58);
     for(let i=0;i<W;i++){
       const x=l+i,dx=x-cx,side=dx<0?-1:1;
       const ex=side<0?left:right, d=x-ex-side*spacing;
-      let u=dx/jaw,v=y;
+      // Les pommettes et le menton changent sans déplacer les yeux ou les dents.
+      let u=dx/(1+(jaw-1)*unit((Math.abs(dx)-22)/66)),v=y;
       if(dy>-76&&dy<47){
         const zone=falloff(d/61);
         u-=side*spacing*zone*falloff(dy/73);
@@ -99,6 +113,7 @@ function face(a,g,img,rest){
         if(soft||calm)v+=k*(Math.min(1,dx*dx/2025)*18-3);
         if(surprise)v+=k*Math.min(11,dx*dx*.012);
       }
+      if(u+cx<=l||u+cx>=r-1)continue;
       const xx=Math.max(0,Math.min(W-1.01,u+cx-l)),yy=Math.max(0,Math.min(H-1.01,v-t+pad));
       const X=xx|0,Y=yy|0,fx=xx-X,fy=yy-Y;
       const p=4*(X+Y*W),out=4*(i+j*W);
@@ -150,6 +165,10 @@ function face(a,g,img,rest){
           R=mix(R,color[0]*f,amt);G=mix(G,color[1]*f,amt);B=mix(B,color[2]*f,amt);
         }
         if(a.style==='carte'){R=R*.96+9;G=G*.86+lum*.14;B=B*.81+lum*.18}
+        if(a.style==='enfant'){
+          const blush=falloff((Math.abs(u)-89)/48)*falloff((iy-49)/36);
+          R=R*.92+21+26*blush;G=G*.92+17-13*blush;B=B*.91+15;
+        }
       }
       dst[out]=R;dst[out+1]=G;dst[out+2]=B;
     }
@@ -159,6 +178,14 @@ function face(a,g,img,rest){
 }
 // Coordonnées de coupe et de pose. L'origine locale est le milieu du visage.
 // Le menton est à +200, le sommet du crâne à -200.
+const cuts={
+ 'Dégradé bouclé':[0,0,512,425,-198,-286,405,325],
+ 'Banane':[512,0,512,425,-199,-277,398,311],
+ 'Raie au milieu':[1024,0,512,425,-211,-286,422,355],
+ 'Afro':[0,461,516,563,-249,-323,498,551],
+ 'Carré à frange':[516,461,504,563,-238,-331,469,568],
+ 'Boucles longues':[1024,461,512,563,-240,-288,480,733]
+};
 const locks={
  'Très courts':[0,0,384,445,-165,-340,330,389],
  'En brosse':[388,0,377,445,-169,-340,338,389],
@@ -193,12 +220,13 @@ const beards={
 };
 function pigment(img,spec,a,kind){
   const [x,y,w,h]=spec;
-  const key=[kind,x,y,a.style,a.haircolor].join(':');
+  const key=[kind,x,y,a.style,a.haircolor,kind==='hats'?a.hatTint:a.highlights].join(':');
   if(parts.has(key))return parts.get(key);
   const c=canvas(w,h),ctx=c.getContext('2d'),im=crop(img,x,y,w,h),D=im.data;
   const color=dye[a.haircolor]||dye.brun;
   const line=a.style==='trait',pencil=a.style==='crayon',comic=a.style==='bd';
   const base=(line||comic)?D.slice():null;
+  const shade=({Miel:[240,183,99],Argent:[212,212,214],Cuivre:[218,106,58]})[a.highlights];
   for(let i=0;i<D.length;i+=4){
     if(!D[i+3])continue;
     const L=.28*D[i]+.6*D[i+1]+.12*D[i+2];
@@ -210,10 +238,14 @@ function pigment(img,spec,a,kind){
       continue;
     }
     for(let k=0;k<3;k++){
-      const m=pencil?gray(color):color[k];
+      const highlight=kind==='long'||kind==='short'||kind==='coupes'?unit((L-84)/86):0;
+      const m=pencil?gray(color):shade?mix(color[k],shade[k],highlight*.91):color[k];
       const v=comic?Math.round(L/53)*53:L;
       let val=v<101?m*(.15+.85*v/101):mix(m,254,(v-101)/154);
-      if(kind==='hats')val=pencil?L:D[i+k];
+      if(kind==='hats'){
+        const tint=a.hatTint;
+        val=pencil?L:tint?mix(D[i+k],parseInt(tint.slice(1+2*k,3+2*k),16)*L/149+Math.max(0,L-182)*.48,.84):D[i+k];
+      }
       if(pencil)val=val*.84+36;
       if(comic&&Math.min(base[i+11],base[i-5],base[i+8*w+3],base[i-8*w+3])<90)val*=.36;
       if(a.style==='enfant')val+=13+7*Math.sin(i*12.98);
@@ -267,10 +299,10 @@ async function compose(a){
   const g=geometry(a), baby=a.age==='bebe', hair=a.hairstyle;
   const tuft=baby&&['Très courts','Courts'].includes(hair);
   const beard=a.sex!=='f'&&['adulte','senior','ado'].includes(a.age)?a.beard:'Non';
-  const fringe=a.fringe==='Oui'&&!['Chauve','Dégarni','En brosse','Dreadlocks'].includes(hair);
+  const fringe=a.fringe==='Oui'&&!['Chauve','Dégarni','En brosse','Dreadlocks','Carré à frange','Banane','Dégradé bouclé'].includes(hair);
   const hat=hats[a.accessory];
-  const cut=hair==='Natte'?locks.Chignon:locks[hair];
-  const type=longCuts.has(hair)||hair==='Natte'?'long':'short';
+  const cut=cuts[hair]||(hair==='Natte'?locks.Chignon:locks[hair]);
+  const type=cuts[hair]?'coupes':longCuts.has(hair)||hair==='Natte'?'long':'short';
   const [head,wig,extra,cap,rest]=await Promise.all([
     load(['original','aquarelle'].includes(a.style)?'water':a.style),
     cut&&!tuft?load(type):null, (tuft||fringe||hair==='Natte'||beards[beard])?load('extras'):null,
@@ -300,13 +332,16 @@ async function compose(a){
     const fuzz=dye[a.haircolor]||dye.brun, mono=['trait','crayon'].includes(a.style);
     const side=beard==='Favoris', short=beard==='Trois jours';
     // Limiter la repousse à la joue et au menton en suivant la mâchoire.
-    for(let i=0;i<9600;i++){
-      const x=Math.sin(23.41*i)*132,y=(i*17.17)%201,xx=x*x;
-      if(side?Math.abs(x)<109+y*.06||y>85:y<(short?136:169)-xx*.0061)continue;
+    let seed=9103;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    for(let i=0;i<13500;i++){
+      const x=(random()-.5)*257,y=random()*201,xx=x*x;
+      const edge=side?Math.abs(x)-103-y*.06:y-(short?130:163)+xx*.0061;
+      if(edge<0||side&&y>85)continue;
       if(!side&&y<g.mouth+27&&Math.abs(x)<73)continue;
       ctx.strokeStyle=mono?'#252525':'rgb('+fuzz.map(v=>Math.round(v*(.41+.38*Math.sin(i)))).join(',')+')';
-      ctx.globalAlpha=(short?.4:.66)+.24*Math.sin(27*i);ctx.lineWidth=short?1.25:1.85;
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-x*.012+Math.sin(i),y+(short?3:7));ctx.stroke();
+      ctx.globalAlpha=(short?.11:.34)*(.6+random()*1.8)*unit(edge/21);ctx.lineWidth=short?1.16:1.85;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-x*.012+random()*2-1,y+(short?1+random()*2.2:7));ctx.stroke();
     }
     ctx.restore();
   }
@@ -340,7 +375,14 @@ async function compose(a){
     ctx.save();
     if(hat&&a.accessory!=='Nœud')ctx.clip(new Path2D('M-325 -147H325V700H-325Z'));
     if(hair==='Natte')piece(extra,[1025,444,177,442,90,25,125,430]);
-    piece(wig,cut,type);
+    const volume=({Plaqués:-.076,Volumineux:.14}[a.volume]||0);
+    if(a.parting==='Inversé')ctx.scale(-1,1);
+    // Garder les racines fixes et ajuster la masse au-dessus des tempes.
+    const [x,y,w,h]=cut.slice(4);
+    const thick=1+volume*.46;
+    const rise=Math.min(355+y,Math.max(-28,-(y+105)*volume));
+    ctx.drawImage(pigment(wig,cut,a,type),x*thick,y-rise,w*thick,h+rise);
+
     ctx.restore();
   }
   if(fringe)piece(extra,[450,460,440,380,-152,-226,304,237]);
@@ -364,12 +406,13 @@ const objects=[[40,2,357,416],[444,45,370,370],[850,89,372,233],[12,478,391,305]
 const rompers=[[44,0,570,618,138],[642,0,571,618,138],[41,622,550,632,138],[590,622,660,632,157]];
 const materials=new Map(),closet=new Map(),jobs=new Map();
 function material(img,id,rect,a,color){
- const [x,y,w,h]=rect,key=[id,x,y,color,a.skin,a.style].join(':');
+ const [x,y,w,h]=rect,key=[id,x,y,color,a.skin,a.style,a.pattern].join(':');
  if(materials.has(key))return materials.get(key);
  const c=canvas(w,h),ctx=c.getContext('2d'),im=crop(img,x,y,w,h),D=im.data;
  const skin=tones[a.skin]||tones.s2,base=[245,202,165],rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
  const line=a.style==='trait',bd=a.style==='bd',pencil=a.style==='crayon',old=a.style==='carte',story=a.style==='enfant';
- const src=line||bd?D.slice():null;
+ const src=a.style==='aquarelle'||a.style==='original'?null:D.slice(), printable=/^[fmk][12]$/.test(id)||id==='baby'||id==='dresses'||id==='junior';
+ const print=printable?a.pattern:'Uni';
  const full=id==='dresses'||id==='junior',goods=id==='goods',shoe=id==='shoes';
  const mid=full&&x===653?168:goods?127:shoe?102:135;
  for(let n=0,i=0;n<w*h;n++,i+=4){
@@ -381,20 +424,48 @@ function material(img,id,rect,a,color){
      edge=Math.min(src[i-5],src[i+11],src[i-t+3],src[i+t+3])<117?1:
        unit((Math.abs(src[i+9]-src[i-7])+Math.abs(src[i-t+1]-src[i+t+1])-44)/76)*unit((219-L)/88);
    }
-   if(line){D[i]=D[i+1]=D[i+2]=255-230*Math.max(edge,.87*unit((77-L)/42));continue}
+
    const u=Math.abs(px/w-.5),v=py/h;
    const body=id==='baby'?v<.094&&u<.129||v>.435&&v<.65&&u<.31:id==='legs'?v>.29:full?v<.165&&u<.31||v<.56&&u>.20||v>.62:v<.176&&u<.22||v>.24&&u>.228;
    const warm=!goods&&!shoe&&body?unit((R-G-5)/18)*unit((R-B-12)/23):0;
    const blue=unit((B-R+1)/22)*unit((B-G+5)/12),light=unit(L/mid),shine=unit((L-mid)/(255-mid));
+   let motif=0;
+   if(blue>.2&&print&&print!=='Uni'){
+     const cell=w/(full?10:12),xx=px/cell,yy=(py+.035*(L-130))/cell+Math.sin(xx*1.6)*.055;
+     const dx=xx-Math.round(xx),dy=yy-Math.round(yy);
+     if(print==='Pois')motif=unit((.023-dx*dx-dy*dy)*135);
+     if(print==='Rayures')motif=unit((.14-Math.abs(dy))*16);
+     if(print==='Carreaux')motif=(Math.abs(dx)<.15?.55:0)+(Math.abs(dy)<.15?.45:0);
+     if(print==='Fleuri'){
+       const petals=.19+.07*Math.cos(5*Math.atan2(dy,dx));
+       motif=unit((petals-Math.sqrt(dx*dx+dy*dy))*28);
+     }
+     motif*=blue;
+   }
+   const grain=((Math.imul(n^n>>>7,1597334677)>>>24)/255-.5);
+   if(line){
+     D[i]=D[i+1]=D[i+2]=255-234*Math.max(edge,.88*unit((76-L)/43),motif*.66);continue;
+   }
    for(let j=0;j<3;j++){
      let z=mix(D[i+j],rgb[j]*light+(255-rgb[j])*shine,blue);
      z=mix(z,skin[j]*(D[i+j]/base[j])+Math.max(0,L-206)*.23,warm);
-     if(bd)z=mix(Math.round(z/31)*31,23,edge*.85);
-     if(old)z=mix(z,L,.17)+(j===0?10:j===1?4:-7);
-     if(story)z=z*.93+15+(((n*3571 ^ (n*233)>>2)&31)-15)*.59;
+     if(motif)z=mix(z,(rgb[1]>161?54:253)*(.52+.48*light),motif*.79);
+     if(bd){
+       const cel=unit((L-88)/16)*.32+unit((L-146)/17)*.23+.6;
+       z=mix(blue>.5&&!motif?rgb[j]*cel:Math.round(z/42)*42,20,unit(edge*1.35));
+     }
+     if(!old&&!bd&&!pencil&&!story)z+=grain*9;
+     if(old){
+       const hatch=((px+py*2)%12<2?1:0)*unit((146-L)/83);
+       z=mix(mix(z,L,.19)+(j===0?14:j===1?5:-9)+grain*20-hatch*25,[78,47,24][j],edge*.46);
+     }
+     if(story){
+       const pencilStroke=(((px*2+py)%13)<4?-10:6)+grain*42;
+       z=mix(z*.96+18+pencilStroke+(z-L)*.26,65,edge*.69);
+     }
      D[i+j]=z;
    }
-   if(pencil)D[i]=D[i+1]=D[i+2]=23+.86*(D[i]*.27+D[i+1]*.61+D[i+2]*.12);
+   if(pencil)D[i]=D[i+1]=D[i+2]=mix(75+.69*(D[i]*.27+D[i+1]*.61+D[i+2]*.12)+grain*30-((px+py)%9<2?19:0),47,edge*.68);
  }
  ctx.putImageData(im,0,0);
  if(id==='junior'&&y===9){
@@ -403,6 +474,28 @@ function material(img,id,rect,a,color){
  }
  return remember(materials,key,c,26);
 }
+// Une transformation continue de la silhouette habillée conserve les coutures,
+// les raccords aux poignets et les positions relatives des accessoires.
+function shapeBody(source,a){
+  if(a.age==='bebe')return source;
+  const sporty=a.build==='Athlétique', rounded=a.build==='Ronde', strong=a.build==='Forte';
+  const shoulders=({Fines:-.11,Larges:.135}[a.shoulders]||0)+(sporty?.13:0);
+  const waist=({Marquée:-.13,Droite:.065}[a.waist]||0)+(rounded?.15:strong?.08:sporty?-.065:0);
+  const hips=({Étroites:-.095,Larges:.13}[a.hips]||0)+(rounded?.1:0);
+  const shift=({Longues:-6,Courtes:6}[a.legs]||0);
+  if(!shoulders&&!waist&&!hips&&!shift&&!strong)return source;
+  const {width:w,height:h}=source,out=canvas(w,h),ctx=out.getContext('2d');
+  ctx.imageSmoothingQuality='high';
+  for(let y=0;y<h;y++){
+    const t=y/5;
+    const gain=1+shoulders*falloff((t-15)/29)+waist*falloff((t-45)/29)+hips*falloff((t-70)/32)
+      -(rounded||strong?.085:0)*unit((t-89)/44);
+    const from=y-5*shift*falloff((t-61)/66);
+    ctx.drawImage(source,0,Math.max(0,from),w,1,w*(1-gain)/2,y,w*gain,1);
+  }
+  return out;
+}
+
 async function wardrobe(a){
  const baby=a.age==='bebe',child=a.age==='enfant',all=a.full>=0;
  const base=(child?'k':a.sex==='m'?'m':'f')+(a.shirt<8?'1':'2');
@@ -433,11 +526,16 @@ async function wardrobe(a){
    const bridal=all&&a.full===2&&!child,hem=all?0:51;
    const cloth=tile(all?suit:'legs',rect,all?a.top:a.bottom);
    const legs=()=>ctx.drawImage(cloth,left,hem,w,(bridal?158:151)-hem);
-   if(!bridal)legs();
+   if(!bridal){
+     // Les tiges des bottes recouvrent le bas de jambe, même sur un cargo.
+     if(a.foot===2){
+       ctx.save();ctx.beginPath();ctx.rect(-54,0,108,child?131:134);ctx.clip();legs();ctx.restore();
+     }else legs();
+   }
    const [l,r,l2,r2,t,sh,sw,high,center]=feet[a.foot];
    for(let j=0;j<2;j++){
      const sx=j?l2:l,end=j?r2:r,at=rect[j+5],height=high*(child?1.12:1);
-     const width=sw*(child?1.15:1),pos=at-width*(j?1-center:center);
+     const width=sw*(child?1.15:1)*(a.foot===2&&!all&&[0,1,2,6].includes(a.pants)?1.11:1),pos=at-width*(j?1-center:center);
      if(a.foot!==2){
        ctx.fillStyle=mono?(a.style==='trait'?'#fff':'#c6c6c6'):'rgb('+(tones[a.skin]||tones.s2).join(',')+')';
        ctx.beginPath();ctx.ellipse(at,150,child?3.75:2.86,3.8,0,0,Math.PI*2);ctx.fill();
@@ -459,10 +557,10 @@ async function wardrobe(a){
    }
    const hand=all?(child?27:23):22;
    if(a.jewel==='Montre'){
-     ctx.save();ctx.translate(hand,all?65:66);
+     ctx.save();ctx.translate(hand,all?65:66);ctx.rotate(-.07);
      line('M-3.1 0Q0 .9 3.1 0',2.45,accent);
-     ctx.beginPath();ctx.arc(1,.12,1.96,0,7);ctx.fillStyle='#fffae5';ctx.fill();
-     ctx.strokeStyle=metal;ctx.lineWidth=.52;ctx.stroke();line('M.8 -1v1l1 .7',.32,'#383532');ctx.restore();
+     ctx.beginPath();ctx.arc(.16,.12,1.85,0,7);ctx.fillStyle='#fffae5';ctx.fill();
+     ctx.strokeStyle=metal;ctx.lineWidth=.52;ctx.stroke();line('M.16 -1v1l1 .7',.32,'#383532');ctx.restore();
    }
    switch(a.prop){
      case 3:line('M12 7Q3 27 -21 54',1.64,accent);add(3,-21,52,22,17,.10);break;
@@ -476,92 +574,92 @@ async function wardrobe(a){
  if(a.scarf===1)add(0,0,baby?6:1,baby?69:26,baby?76:36);
  if(a.scarf===2)add(1,baby?8:3,baby?6:3,baby?58:21,baby?55:20);
  if(a.scarf===3)add(2,0,baby?12:9,baby?32:11,baby?21:6.5);
- return new Promise((ok,fail)=>c.toBlob(blob=>{
+ const finished=shapeBody(c,a);
+ return new Promise((ok,fail)=>finished.toBlob(blob=>{
    if(!blob)return fail(Error('Tenue vide'));
    const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob);
  },'image/webp',.94));
 }
-function dress(node){
- const key=node.dataset.suit;
- if(!key||node.dataset.dressed)return;
- const img=node.querySelector(':scope > image[data-body]');
- if(!img)return;
- const apply=url=>{
-   if(!node.isConnected)return;
-   img.onload=()=>{
-     node.setAttribute('data-dressed','true');
-     if(node.dataset.painted)node.querySelector(':scope > [data-outline]')?.remove();
-   };
-   img.setAttribute('href',url);
- };
- if(closet.has(key)){apply(closet.get(key));return}
- if(!jobs.has(key))jobs.set(key,wardrobe(JSON.parse(key)).then(url=>remember(closet,key,url,32)).finally(()=>jobs.delete(key)));
- jobs.get(key).then(apply).catch(e=>console.warn('Tenue de secours',e));
+// Une seule transaction visuelle par personnage. Le visage et le corps
+// partagent le même cycle de chargement, même si l'un est déjà en cache.
+const queue=[],active=new WeakSet();
+let busy=0;
+function cached(map,inflight,key,build,limit){
+  if(map.has(key))return Promise.resolve(map.get(key));
+  if(!inflight.has(key)){
+    const task=build(JSON.parse(key)).then(url=>remember(map,key,url,limit)).finally(()=>inflight.delete(key));
+    inflight.set(key,task);
+  }
+  return inflight.get(key);
 }
-
-
-// Une seule composition par apparence. Les vignettes non visibles attendent
-// l'ouverture du panneau pour ne pas saturer le téléphone.
-const queue=[];
-let scheduled=false;
-function run(){
-  scheduled=false;
-  while(queue.length){
-    const job=queue.shift();
-    if(job.nodes.some(n=>n.isConnected)){
-      resolveJob(job);break;
+function attach(image,url){
+  return new Promise((ok,fail)=>{
+    if(!image)return fail(Error('Calque manquant'));
+    const timer=setTimeout(()=>end(false),12000);
+    function end(valid){
+      clearTimeout(timer);
+      image.onload=image.onerror=null;
+      valid?ok():fail(Error('Décodage de l’illustration'));
     }
-    pending.delete(job.key);
-  }
-  if(queue.length)schedule();
+    image.onload=()=>end(true);
+    image.onerror=()=>end(false);
+    image.setAttribute('href',url);
+  });
 }
-function schedule(){
-  if(!scheduled){scheduled=true;requestAnimationFrame(run)}
-}
-function mount(node,url){
-  if(!node.isConnected)return;
-  const image=node.querySelector(':scope > image[data-head]');
-  if(!image)return;
-  image.onerror=()=>node.removeAttribute('data-waiting');
-  image.onload=()=>{
-    node.removeAttribute('data-waiting');
-    if(!node.isConnected)return;
-    for(const element of node.querySelectorAll('[data-vector]'))if(element.closest('[data-atelier]')===node)element.remove();
-    node.setAttribute('data-painted','true');
-    if(node.dataset.dressed)node.querySelector(':scope > [data-outline]')?.remove();
-  };
-  image.setAttribute('href',url);
-}
-async function resolveJob({nodes,key}){
+async function render(node){
+  const {atelier,suit}=node.dataset;
+  const head=node.querySelector(':scope > image[data-head]');
+  const body=node.querySelector(':scope > image[data-body]');
   try{
-    const blob=await compose(JSON.parse(key));
-    const url=await new Promise((ok,fail)=>{
-      const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob);
-    });
-    remember(rendered,key,url,40);
-    nodes.forEach(n=>mount(n,url));
-  }catch(e){
-    nodes.forEach(n=>n.removeAttribute('data-waiting'));
-    console.warn('Portrait de secours',e);
+    const [portrait,outfit]=await Promise.all([
+      cached(rendered,pending,atelier,async a=>asURL(await compose(a)),35),
+      suit?cached(closet,jobs,suit,wardrobe,27):null
+    ]);
+    if(!node.isConnected)return;
+    await Promise.all([attach(head,portrait),outfit&&attach(body,outfit)]);
+    if(!node.isConnected)return;
+    if(outfit){
+      node.dataset.dressed='true';
+      node.querySelector(':scope > [data-outline]')?.remove();
+    }else{
+      for(const el of node.querySelectorAll('[data-vector]'))if(el.closest('[data-atelier]')===node)el.remove();
+    }
+    node.dataset.painted='true';
+    delete node.dataset.failed;
+  }catch(error){
+    head?.removeAttribute('href'); body?.removeAttribute('href');
+    node.dataset.failed='true';
+    console.warn('Aperçu simplifié',error);
+  }finally{
+    delete node.dataset.waiting;
+    active.delete(node);
   }
-  finally{pending.delete(key)}
+}
+function asURL(blob){
+  return new Promise((ok,fail)=>{
+    const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob);
+  });
+}
+function drain(){
+  while(queue.length&&busy<4){
+    const node=queue.shift();
+    if(!node.isConnected){active.delete(node);continue}
+    busy++;
+    render(node).finally(()=>{busy--;requestAnimationFrame(drain)});
+  }
 }
 function draw(node){
-  dress(node);
-  if(node.hasAttribute('data-painted'))return;
-  const key=node.getAttribute('data-atelier');
-  if(node.closest('[data-portrait-style]'))node.setAttribute('data-waiting','');
-  if(rendered.has(key)){mount(node,rendered.get(key));return}
-  if(pending.has(key)){
-    const nodes=pending.get(key).nodes;
-    if(!nodes.includes(node))nodes.push(node);
-    return;
-  }
-  const job={key,nodes:[node]};
-  pending.set(key,job);
-  if(node.closest('#lookImage,.look-strip,.pbig'))queue.unshift(job);else queue.push(job);
-  schedule();
+  if(active.has(node)||node.dataset.painted)return;
+  active.add(node);
+  node.setAttribute('data-waiting','');
+  if(node.closest('#lookImage,.look-strip,.pbig'))queue.unshift(node);else queue.push(node);
+  if(busy<4)drain();
 }
+document.addEventListener('click',e=>{
+  if(e.target.closest('#retryArt'))document.querySelectorAll('#lookImage [data-failed]').forEach(draw);
+});
+window.addEventListener('online',()=>document.querySelectorAll('[data-failed]').forEach(draw));
+
 const lazy=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
     lazy.unobserve(entry.target);
@@ -572,7 +670,7 @@ function scan(root){
   if(root.nodeType!==1)return;
   if(root.hasAttribute('data-atelier'))draw(root);
   for(const el of root.querySelectorAll('[data-atelier]')){
-    if(el.closest('.vchip,.tpl')&&(!rendered.has(el.dataset.atelier)||el.dataset.suit&&!closet.has(el.dataset.suit))){
+    if(el.closest('.vchip,.tpl')){
       el.setAttribute('data-waiting','');
       lazy.observe(el);
     }

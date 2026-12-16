@@ -217,3 +217,22 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
  #lookDialog.fitting .chip{font-size:.64rem;min-height:32px}
  #lookDialog.fitting #wardrobe{grid-template-columns:minmax(0,1fr) 30px minmax(0,1.3fr) 30px}
 }
+
+/* Atelier : ne jamais superposer un calque provisoire à l’illustration. */
+[data-suit]:not([data-painted]) > image{visibility:hidden}
+[data-suit][data-waiting]{opacity:0}
+#retryArt{display:none}
+#lookDialog:has(#lookImage [data-failed]:not([data-waiting])) #retryArt{display:block;font-size:.81rem;margin:auto}
+#undoLook{background:#edf5f2;color:#075e5a;border:0;border-radius:20px;white-space:nowrap;min-height:32px;padding:4px 10px;margin-left:auto;font-size:.8rem;cursor:pointer}
+#lookDialog .studio-head h2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#lookDialog.fitting #lookImage{position:relative}
+#lookDialog.fitting #lookImage>svg{cursor:zoom-in}
+#lookDialog.fitting #lookImage>svg[data-zoom="1"]{cursor:zoom-out}
+#lookDialog.fitting #lookImage::after{content:"＋";position:absolute;bottom:8px;right:8px;display:grid;place-items:center;width:30px;height:30px;background:#fff;border:1px solid #d6e2dc;color:#126766;border-radius:50%;pointer-events:none}
+#lookDialog.fitting #lookImage:has([data-zoom="1"])::after{content:"−"}
+#lookDialog.fitting #lookImage:has([data-waiting])::before{content:"Dessin en cours…";position:absolute;left:0;right:0;top:48%;font-size:.85rem;color:#38716b;pointer-events:none}
+#lookDialog #wardrobe{grid-template-columns:minmax(0,1.08fr) 34px minmax(0,1.42fr) 34px}
+#lookDialog #wardrobe[hidden]{display:none}
+#lookDialog #wardrobe select{padding-inline:3px;font-size:clamp(.72rem,3.55vw,.9rem)}
+#lookDialog #dressColors[hidden]{display:none}
+@media(max-width:375px){#lookDialog #wardrobe{grid-template-columns:minmax(0,1fr) 30px minmax(0,1.25fr) 30px;gap:3px}}
