@@ -5,7 +5,7 @@ const path = process.argv[2] || require('node:path').join(__dirname, '../index.h
 const js = fs.readFileSync(path,'utf8').split('<script>')[1].split('</script>')[0];
 new Function(js);
 const api = new Function(js.split('const expandedSections')[0] +
-  'return {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa,personBody};')();
+  'return {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa,personBody,choicesFor,selectCollection,STYLIST,BABY_STYLES,outfitFamily,collections,currentSet};')();
 const {PQ,DRAW,CATS,S,newPerson,portraitDrawing,optionDrawing,personDesc,pa} = api;
 const questions = PQ.filter(q=>q.options || q.palette || q.colors);
 const values = q=>q.options || q.colors || Object.keys(q.palette);
@@ -93,4 +93,33 @@ for(const id of ['waist','hips','legs','shoulders','pattern','build','volume','p
     return JSON.stringify([layers(svg),outfitOf(svg)]);
   });
   assert.equal(new Set(keys).size,opts.length,id);
+}
+const {choicesFor,selectCollection,STYLIST,BABY_STYLES,outfitFamily,collections,currentSet}=api;
+for(const [id,count] of [['hairstyle',37],['topkind',32],['outfit',14],['shoes',8],['romper',4]]){
+  const q=PQ.find(q=>q.id===id);
+  const a=newPerson({sex:'Féminin'}),b=newPerson({sex:'Masculin'}),p=newPerson();
+  const f=choicesFor(a,q),m=choicesFor(b,q);
+  assert.equal(choicesFor(p,q).length,count);
+  assert.deepEqual(new Set(f.concat(m)),new Set(q.options));
+  collections.set(p,'u');
+  assert.deepEqual(new Set(choicesFor(p,q)),new Set(f.filter(o=>m.includes(o))));
+  collections.set(b,'n');
+  assert.equal(choicesFor(b,q).length,count);
+}
+assert.equal(STYLIST.length,31);
+assert.equal(BABY_STYLES.length,8);
+for(const looks of [STYLIST,BABY_STYLES]){
+  assert.equal(new Set(looks.map(x=>x.label)).size,looks.length);
+  for(const look of looks){
+    const p=newPerson(look.a);
+    assert.equal(currentSet(looks,pa(p)),look.label);
+    for(const [key,val] of Object.entries(look.a)){
+      const q=PQ.find(field=>field.id===key);
+      assert.ok(values(q).includes(val),key+' '+val);
+    }
+    for(const group of ['f','m','u','n']){
+      const visible=selectCollection(looks,group,outfitFamily).includes(look);
+      assert.equal(visible,group==='n'||group===outfitFamily(look)||outfitFamily(look)==='u');
+    }
+  }
 }

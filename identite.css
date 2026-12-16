@@ -236,3 +236,16 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
 #lookDialog #wardrobe select{padding-inline:3px;font-size:clamp(.72rem,3.55vw,.9rem)}
 #lookDialog #dressColors[hidden]{display:none}
 @media(max-width:375px){#lookDialog #wardrobe{grid-template-columns:minmax(0,1fr) 30px minmax(0,1.25fr) 30px;gap:3px}}
+
+.catalog-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#edf5f2;border-radius:12px;padding:3px;margin:6px 0}
+.catalog-filter button{font:inherit;font-weight:600;font-size:clamp(.69rem,3.2vw,.86rem);min-width:0;padding:5px 1px;min-height:34px;border:0;border-radius:9px;background:transparent;color:#275853;cursor:pointer}
+.catalog-filter button[aria-pressed=true]{color:white;background:#006864;box-shadow:0 1px 3px #153c3520}
+.catalog-filter button:focus-visible{outline:2px solid #095951;outline-offset:1px}
+#wardrobe .catalog-filter{grid-column:1/-1;margin:0}
+#lookDialog.fitting:has(#lookCollection:not([hidden])) #lookImage{height:clamp(110px,calc(95dvh - 353px),590px)}
+.complete-label{display:block;color:#154845;margin:9px 0;font-weight:600}
+.complete-label select{display:block;width:100%;margin-top:5px;font-weight:400}
+@media(max-height:500px) and (orientation:landscape){
+ #lookDialog.fitting:has(#lookCollection:not([hidden])) #lookImage{height:calc(94dvh - 24px)}
+ #lookDialog .catalog-filter button{min-height:27px}
+}
