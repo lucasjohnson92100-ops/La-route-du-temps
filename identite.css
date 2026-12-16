@@ -269,10 +269,15 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
 .fp-sample svg{height:95%;width:44%;border-radius:14px}
 #fromPhoto .fp-consent{display:flex;align-items:flex-start;font-size:.92rem;line-height:1.35;font-weight:500;gap:10px;padding:11px 8px;margin:12px 0;background:#f2f8f6;border-radius:12px}
 #fpYes{width:21px;height:21px;flex:none;accent-color:#066863;margin:0}
-#fromPhoto .fp-upload{position:relative;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden;margin:6px 0}
-.fp-upload:has(:disabled){opacity:.5}
-.fp-upload:focus-within{outline:3px solid #319494;outline-offset:2px}
-#fpFile{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#fromPhoto .fp-upload{display:block;width:100%;touch-action:manipulation}
+#fromPhoto #fpConsentHint{color:#933829;font-size:.88rem;font-weight:600}
+#fromPhoto #fpConsentHint:empty{display:none}
+#fromPhoto .fp-consent:has([aria-invalid=true]){box-shadow:inset 0 0 0 2px #b2533d}
+#fpFallback{margin:8px 0;padding:10px;background:#eff7f5;border-radius:12px}
+#fpFallback label,#fromPhoto #fpFallback p{display:block;font-size:.88rem;margin:0;line-height:1.35}
+#fpFile{display:block;cursor:pointer;width:100%;min-height:44px;padding:4px;margin:6px 0;font-size:.88rem;background:#fff;border:1px solid #99bdb5;border-radius:10px}
+#fpFile::file-selector-button{cursor:pointer;min-height:36px;border:0;border-radius:7px;background:#006565;color:white;padding:5px 10px}
+#fromPhoto:has(#fpFallback:not([hidden])) .fp-sample{display:none}
 #fpGuide{font-weight:600;text-align:center;min-height:2.7em}
 #fpStage{height:clamp(114px,calc(93dvh - 213px),540px);background:#eff4f1}
 #fpCanvas{display:block;width:auto;height:auto;max-height:100%;max-width:100%;touch-action:none;cursor:crosshair;outline-offset:-3px}

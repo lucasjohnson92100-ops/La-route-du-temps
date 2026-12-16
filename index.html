@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=photo19">
+<link rel="stylesheet" href="identite.css?v=photo20">
 </head>
 <body>
 <header class="top"><a class="logo" href="#"><img src="assets/logo.png" width="42" height="42" alt=""><span>La Route du Temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
@@ -514,7 +514,13 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
     <div class="fp-sample" aria-hidden="true"></div>
     <p>Choisissez un portrait de face, bien éclairé, avec les yeux et la bouche visibles.</p>
     <label class="fp-consent"><input type="checkbox" id="fpYes"> La personne a 18 ans ou plus. C’est moi ou j’ai son accord pour utiliser cette photo.</label>
-    <label class="fp-upload btn" for="fpFile">Choisir une photo<input type="file" id="fpFile" accept="image/jpeg,image/png,image/webp" disabled></label>
+    <p id="fpConsentHint" role="alert"></p>
+    <button class="fp-upload btn" id="fpChoose" type="button">Choisir une photo</button>
+    <div id="fpFallback" hidden>
+      <label for="fpFile">Si la galerie ne s’ouvre pas, essayez ici</label>
+      <input type="file" id="fpFile" accept="image/*" disabled>
+      <p>Vous pouvez aussi coller une image copiée ou ouvrir cette page dans Safari ou Chrome depuis le menu de l’application.</p>
+    </div>
     <p class="fp-muted">JPEG, PNG ou WebP · 12 Mo maximum</p>
     <p class="fp-muted">Traitement sur cet appareil. La photo et le visage dessiné restent hors du brouillon et de la commande. Exportez le dessin avant de quitter ou de recharger la page.</p>
   </div>
@@ -2581,6 +2587,7 @@ function importPhoto(person){
   const file=$('#fpFile'),yes=$('#fpYes'),canvas=$('#fpCanvas'),ctx=canvas.getContext('2d');
   const message=$('#fpMessage'),guide=$('#fpGuide'),use=$('#fpUse'),preview=$('#fpPreview');
   const style=$('#fpStyle'),hair=$('#fpHair'),color=$('#fpColor'),skin=$('#fpSkin');
+  const choose=$('#fpChoose'),fallback=$('#fpFallback'),hint=$('#fpConsentHint');
   const source=document.createElement('canvas');
   let points=[],cursor=null,view='head',ticket=0,ref=null,closed=false,phase='';
   const warn=text=>{message.textContent=text};
@@ -2595,6 +2602,8 @@ function importPhoto(person){
   }
   function reset(){
     ticket++;forget();file.value='';file.disabled=!yes.checked;
+    choose.disabled=false;fallback.hidden=true;
+    hint.textContent='';yes.removeAttribute('aria-invalid');
     points=[];cursor=null;source.width=canvas.width=1;source.height=canvas.height=1;
     show('start');
   }
@@ -2606,11 +2615,33 @@ function importPhoto(person){
     dlg.querySelectorAll('button,select,input,canvas').forEach(el=>{
       el.onclick=el.onchange=el.onkeydown=el.onpointerdown=null;
     });
+    dlg.onpaste=file.oncancel=null;
     dlg.onclose=null;
   };
   dlg.querySelector('[data-discard]').onclick=()=>dlg.close();
   yes.checked=false;
-  yes.onchange=()=>{file.disabled=!yes.checked;if(!yes.checked)reset()};
+  yes.onchange=reset;
+  function agreed(){
+    if(yes.checked)return true;
+    yes.setAttribute('aria-invalid','true');
+    hint.textContent='Cochez d’abord la case ci-dessus pour confirmer votre accord.';
+    yes.focus();
+    return false;
+  }
+  choose.onclick=()=>{
+    if(!agreed())return;
+    warn('');
+    // Conserver le geste utilisateur et laisser le champ natif accessible dans les navigateurs intégrés.
+    fallback.hidden=false;
+    file.disabled=false;
+    try{
+      if(typeof file.showPicker==='function')file.showPicker();
+      else file.click();
+    }catch{
+      try{file.click()}catch{file.focus()}
+    }
+  };
+  file.oncancel=()=>{if(phase==='start')choose.focus()};
   function guidePoints(){
     ctx.drawImage(source,0,0);
     const scale=source.width/Math.max(1,canvas.getBoundingClientRect().width);
@@ -2672,11 +2703,22 @@ function importPhoto(person){
   };
   file.onchange=async()=>{
     const f=file.files[0];file.value='';
-    if(!f||!yes.checked)return;
+    if(f)await readPhoto(f);
+  };
+  dlg.onpaste=event=>{
+    if(phase!=='start'||choose.disabled)return;
+    const image=Array.from(event.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
+    if(!image)return;
+    event.preventDefault();
+    readPhoto(image);
+  };
+  async function readPhoto(f){
+    if(phase!=='start'||closed||choose.disabled||!agreed())return;
+    fallback.hidden=true;
     if(!['image/jpeg','image/webp','image/png'].includes(f.type))return warn('Choisissez un fichier JPEG, PNG ou WebP.');
     if(f.size>12*1024*1024)return warn('La photo dépasse 12 Mo. Choisissez un fichier plus léger.');
     const n=++ticket;
-    file.disabled=true;warn('Ouverture du portrait…');
+    choose.disabled=file.disabled=true;warn('Ouverture du portrait…');
     const read=new FileReader();
     try{
       const image=new Image();
@@ -2693,8 +2735,8 @@ function importPhoto(person){
       source.getContext('2d').drawImage(image,0,0,source.width,source.height);
       show('align');guidePoints();
     }catch{if(n===ticket)warn('Photo illisible ou trop petite. Essayez un autre portrait.')}
-    finally{if(n===ticket)file.disabled=!yes.checked}
-  };
+    finally{if(n===ticket){choose.disabled=false;file.disabled=!yes.checked}}
+  }
   $('#fpUndo').onclick=()=>{points.pop();warn('');guidePoints()};
   $('#fpBack').onclick=reset;
   $('#fpReframe').onclick=()=>{forget();points=[];show('align');guidePoints()};
