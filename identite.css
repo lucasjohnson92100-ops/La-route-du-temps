@@ -273,11 +273,6 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
 #fromPhoto #fpConsentHint{color:#933829;font-size:.88rem;font-weight:600}
 #fromPhoto #fpConsentHint:empty{display:none}
 #fromPhoto .fp-consent:has([aria-invalid=true]){box-shadow:inset 0 0 0 2px #b2533d}
-#fpFallback{margin:8px 0;padding:10px;background:#eff7f5;border-radius:12px}
-#fpFallback label,#fromPhoto #fpFallback p{display:block;font-size:.88rem;margin:0;line-height:1.35}
-#fpFile{display:block;cursor:pointer;width:100%;min-height:44px;padding:4px;margin:6px 0;font-size:.88rem;background:#fff;border:1px solid #99bdb5;border-radius:10px}
-#fpFile::file-selector-button{cursor:pointer;min-height:36px;border:0;border-radius:7px;background:#006565;color:white;padding:5px 10px}
-#fromPhoto:has(#fpFallback:not([hidden])) .fp-sample{display:none}
 #fpGuide{font-weight:600;text-align:center;min-height:2.7em}
 #fpStage{height:clamp(114px,calc(93dvh - 213px),540px);background:#eff4f1}
 #fpCanvas{display:block;width:auto;height:auto;max-height:100%;max-width:100%;touch-action:none;cursor:crosshair;outline-offset:-3px}
@@ -307,3 +302,18 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
 #lookExport{background:#e5f5ee;color:#075e5a;border:0;border-radius:20px;white-space:nowrap;min-height:34px;padding:4px 10px;font-size:.81rem;cursor:pointer}
 #lookDialog #lookExport[hidden]{display:none}
 #addPhotoPerson{margin:4px 8px 8px 0}
+#fromPhoto .fp-sample{height:clamp(72px,calc(93dvh - 535px),152px)}
+#fromPhoto:has(:is(#fpManual,#fpURL):not([hidden])) .fp-sample{display:none}
+#fromPhoto .fp-methods button{line-height:1.15;padding:6px 4px;min-width:0;font-size:clamp(.8rem,3.8vw,.9rem)}
+#fromPhoto .fp-browser,#fromPhoto #fpManual{border-radius:14px;background:#eff7f5;padding:11px 12px;margin:10px 0 0;line-height:1.3;font-size:.9rem}
+#fromPhoto .fp-browser p,#fpDropHelp,#fromPhoto #fpHelp{font-size:.875rem;line-height:1.35;margin:4px 0}
+#fromPhoto .fp-browser #fpCopy{flex:0 1 auto;padding:5px 12px;min-height:40px;background:white;border-color:#94c0b9}
+#fromPhoto #fpNew{font-size:.87rem;display:inline-flex;align-items:center;color:#006661}
+#fromPhoto #fpURL,#fpDrop{display:block;width:100%;margin-top:7px;min-height:44px;background:white;font-size:1rem;color:#124c47;padding:10px;border:1px solid #8cbcb4;border-radius:10px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#fpDrop:empty::before{content:'Coller ici';color:#53716f;pointer-events:none}
+#fromPhoto #fpHelp{color:#95392d}
+#fromPhoto :is(#fpHelp,#fpCopyInfo):empty{display:none}
+#fpVideo{display:block;width:100%;height:min(550px,calc(90dvh - 190px));object-fit:contain;transform:scaleX(-1);background:#143c3c;border-radius:16px}
+@media(max-height:630px){#fromPhoto .fp-sample{display:none}#fromPhoto .fp-consent{padding:7px;margin:6px 0}}
+#fromPhoto:has(:is(#fpManual,#fpURL):not([hidden])) [data-fp="start"]>p:first-of-type{display:none}
+#fromPhoto:has(#fpManual:not([hidden])) .fp-browser strong{display:none}

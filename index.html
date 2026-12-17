@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=photo20">
+<link rel="stylesheet" href="identite.css?v=photo21">
 </head>
 <body>
 <header class="top"><a class="logo" href="#"><img src="assets/logo.png" width="42" height="42" alt=""><span>La Route du Temps</span></a><span class="topr"><a class="navlink" href="precommande.html">Précommande</a><a class="btn small hdrcta" href="#creer">Créer mon affiche</a></span></header>
@@ -512,17 +512,40 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   <header><h2 id="fpTitle">Créer depuis une photo</h2><button class="x" type="button" aria-label="Fermer" data-discard>×</button></header>
   <div data-fp="start">
     <div class="fp-sample" aria-hidden="true"></div>
-    <p>Choisissez un portrait de face, bien éclairé, avec les yeux et la bouche visibles.</p>
+    <p>Utilisez un portrait de face, les yeux et la bouche bien visibles.</p>
     <label class="fp-consent"><input type="checkbox" id="fpYes"> La personne a 18 ans ou plus. C’est moi ou j’ai son accord pour utiliser cette photo.</label>
     <p id="fpConsentHint" role="alert"></p>
     <button class="fp-upload btn" id="fpChoose" type="button">Choisir une photo</button>
-    <div id="fpFallback" hidden>
-      <label for="fpFile">Si la galerie ne s’ouvre pas, essayez ici</label>
-      <input type="file" id="fpFile" accept="image/*" disabled>
-      <p>Vous pouvez aussi coller une image copiée ou ouvrir cette page dans Safari ou Chrome depuis le menu de l’application.</p>
+    <div class="fp-actions fp-methods">
+      <button class="btn ghost" type="button" id="fpPaste">Coller une photo</button>
+      <button class="btn ghost" type="button" id="fpSnap">Prendre une photo</button>
+    </div>
+    <div id="fpManual" hidden>
+      <div id="fpDropHelp">Copiez la photo, puis faites un appui long ici et choisissez « Coller ».</div>
+      <div id="fpDrop" contenteditable="true" role="textbox" aria-describedby="fpDropHelp" aria-label="Coller une image copiée" spellcheck="false" autocorrect="off" tabindex="0"></div>
+    </div>
+    <input type="file" id="fpFile" accept="image/*" disabled hidden>
+    <p id="fpHelp" role="status"></p>
+    <div class="fp-browser">
+      <strong>Galerie bloquée dans ChatGPT ?</strong>
+      <p>Copiez le lien et collez-le dans Chrome ou Safari.</p>
+      <div class="fp-actions">
+        <a id="fpNew" class="link" target="_blank" rel="noopener noreferrer">Ouvrir le lien ↗</a>
+        <button id="fpCopy" class="btn ghost" type="button">Copier le lien</button>
+      </div>
+      <input type="text" id="fpURL" aria-label="Adresse à copier dans le navigateur" readonly hidden>
+      <p id="fpCopyInfo" role="status"></p>
     </div>
     <p class="fp-muted">JPEG, PNG ou WebP · 12 Mo maximum</p>
-    <p class="fp-muted">Traitement sur cet appareil. La photo et le visage dessiné restent hors du brouillon et de la commande. Exportez le dessin avant de quitter ou de recharger la page.</p>
+    <p class="fp-muted">La photo reste sur l’appareil, hors du brouillon et de la commande. Exportez le dessin avant de quitter la page.</p>
+  </div>
+  <div data-fp="camera" hidden>
+    <p id="fpCameraHelp" role="status">Autorisez la caméra pour prendre une photo.</p>
+    <video id="fpVideo" playsinline muted autoplay aria-label="Aperçu de la caméra"></video>
+    <div class="fp-actions">
+      <button class="btn ghost" id="fpStop" type="button">Retour</button>
+      <button class="btn" id="fpCapture" type="button" disabled>Capturer</button>
+    </div>
   </div>
   <div data-fp="align" hidden>
     <p id="fpGuide" aria-live="polite"></p>
@@ -2587,10 +2610,94 @@ function importPhoto(person){
   const file=$('#fpFile'),yes=$('#fpYes'),canvas=$('#fpCanvas'),ctx=canvas.getContext('2d');
   const message=$('#fpMessage'),guide=$('#fpGuide'),use=$('#fpUse'),preview=$('#fpPreview');
   const style=$('#fpStyle'),hair=$('#fpHair'),color=$('#fpColor'),skin=$('#fpSkin');
-  const choose=$('#fpChoose'),fallback=$('#fpFallback'),hint=$('#fpConsentHint');
+  const choose=$('#fpChoose'),hint=$('#fpConsentHint');
   const source=document.createElement('canvas');
   let points=[],cursor=null,view='head',ticket=0,ref=null,closed=false,phase='';
-  const warn=text=>{message.textContent=text};
+  const warn=text=>{
+    message.textContent=phase==='start'?'':text;
+    help.textContent=phase==='start'?text:'';
+  };
+  const paste=$('#fpPaste'),manual=$('#fpManual'),drop=$('#fpDrop'),help=$('#fpHelp');
+  const copy=$('#fpCopy'),address=$('#fpURL'),info=$('#fpCopyInfo'),external=$('#fpNew');
+  const snap=$('#fpSnap'),video=$('#fpVideo'),capture=$('#fpCapture'),camHint=$('#fpCameraHelp');
+  // Seule l'adresse du formulaire est copiée, jamais les paramètres de connexion ou le projet.
+  const link=new URL(location.pathname,location.origin);
+  link.search='?v=21';link.hash='photo';
+  address.value=external.href=link.href;
+  function showAddress(){
+    manual.hidden=true;help.textContent='';address.hidden=false;
+    info.textContent='Appui long sur l’adresse, puis « Copier ». Le brouillon reste dans cette application.';
+  }
+  address.onclick=()=>address.select();
+  copy.onclick=async()=>{
+    showAddress();
+    try{
+      await navigator.clipboard.writeText(address.value);
+      if(!closed&&phase==='start'&&!address.hidden)info.textContent='Lien copié sans le brouillon.';
+    }catch{
+      if(!closed&&phase==='start'&&!address.hidden){address.focus();address.select()}
+    }
+  };
+  external.onclick=showAddress;
+  let stream=null,camTimer;
+  function stopVideo(){
+    clearTimeout(camTimer);
+    stream?.getTracks().forEach(track=>track.stop());
+    stream=null;
+    video.srcObject=null;capture.disabled=true;
+  }
+  function exitCamera(message){
+    if(phase!=='camera')return;
+    ticket++;stopVideo();show('start');
+    help.textContent=message;
+  }
+  function hideCamera(){
+    if(document.hidden&&phase==='camera')exitCamera('La caméra a été arrêtée.');
+  }
+  document.addEventListener('visibilitychange',hideCamera);
+  $('#fpStop').onclick=()=>exitCamera('');
+  snap.onclick=async()=>{
+    if(!agreed()||choose.disabled)return;
+    const unavailable='Caméra indisponible ici. Collez une photo ou copiez le lien pour ouvrir la galerie dans votre navigateur.';
+    if(!navigator.mediaDevices?.getUserMedia){help.textContent=unavailable;return}
+    const n=++ticket;
+    show('camera');
+    camHint.textContent='Autorisez la caméra pour prendre une photo.';
+    camTimer=setTimeout(()=>{if(n===ticket)exitCamera(unavailable)},20000);
+    try{
+      const live=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:1280}},audio:false});
+      if(closed||!dlg.open||n!==ticket||document.hidden){
+        live.getTracks().forEach(track=>track.stop());
+        return;
+      }
+      stream=live;video.muted=true;video.srcObject=live;
+      await video.play();
+      if(n!==ticket||!dlg.open||closed)return;
+      clearTimeout(camTimer);
+      camHint.textContent='Placez votre visage au centre puis touchez « Capturer ».';
+      capture.disabled=false;
+      live.getVideoTracks()[0].onended=()=>{if(n===ticket)exitCamera(unavailable)};
+    }catch{if(n===ticket)exitCamera(unavailable)}
+  };
+  capture.onclick=()=>{
+    if(!stream||!yes.checked||phase!=='camera')return;
+    try{
+      framePhoto(video,video.videoWidth,video.videoHeight,true);
+      ticket++;stopVideo();
+    }catch{exitCamera('Prise de vue impossible. Réessayez ou collez une photo.')}
+  };
+  function framePhoto(image,width,height,mirror=false){
+    if(!width||!height||Math.min(width,height)<100)throw Error();
+    const ratio=Math.min(1,1600/Math.max(width,height));
+    canvas.width=source.width=Math.round(width*ratio);
+    canvas.height=source.height=Math.round(height*ratio);
+    const brush=source.getContext('2d');
+    if(mirror)brush.setTransform(-1,0,0,1,source.width,0);
+    brush.drawImage(image,0,0,source.width,source.height);
+    drop.blur();drop.textContent='';
+    show('align');guidePoints();
+  }
+
   function show(name){
     phase=name;
     dlg.querySelectorAll('[data-fp]').forEach(el=>el.hidden=el.dataset.fp!==name);
@@ -2602,7 +2709,9 @@ function importPhoto(person){
   }
   function reset(){
     ticket++;forget();file.value='';file.disabled=!yes.checked;
-    choose.disabled=false;fallback.hidden=true;
+    choose.disabled=false;manual.hidden=address.hidden=true;
+    drop.textContent=info.textContent='';
+    paste.disabled=snap.disabled=false;
     hint.textContent='';yes.removeAttribute('aria-invalid');
     points=[];cursor=null;source.width=canvas.width=1;source.height=canvas.height=1;
     show('start');
@@ -2615,7 +2724,10 @@ function importPhoto(person){
     dlg.querySelectorAll('button,select,input,canvas').forEach(el=>{
       el.onclick=el.onchange=el.onkeydown=el.onpointerdown=null;
     });
-    dlg.onpaste=file.oncancel=null;
+    stopVideo();
+    document.removeEventListener('visibilitychange',hideCamera);
+    dlg.onpaste=file.oncancel=drop.oninput=drop.ondrop=external.onclick=null;
+    drop.textContent='';
     dlg.onclose=null;
   };
   dlg.querySelector('[data-discard]').onclick=()=>dlg.close();
@@ -2631,14 +2743,14 @@ function importPhoto(person){
   choose.onclick=()=>{
     if(!agreed())return;
     warn('');
-    // Conserver le geste utilisateur et laisser le champ natif accessible dans les navigateurs intégrés.
-    fallback.hidden=false;
+    ticket++;offerPaste();
+    help.textContent='Galerie bloquée ? Utilisez le collage ou le lien.';
     file.disabled=false;
     try{
       if(typeof file.showPicker==='function')file.showPicker();
       else file.click();
     }catch{
-      try{file.click()}catch{file.focus()}
+      try{file.click()}catch{drop.focus()}
     }
   };
   file.oncancel=()=>{if(phase==='start')choose.focus()};
@@ -2705,37 +2817,65 @@ function importPhoto(person){
     const f=file.files[0];file.value='';
     if(f)await readPhoto(f);
   };
+  const acceptedPhoto=type=>/^image\/(jpeg|png|webp)$/i.test(type);
+  function offerPaste(){
+    manual.hidden=false;address.hidden=true;info.textContent='';
+    help.textContent='';
+  }
+  // Aucun accès au presse-papiers tant que la personne n'appuie pas sur « Coller ».
+  paste.onclick=async()=>{
+    if(!agreed()||choose.disabled)return;
+    const n=++ticket;
+    offerPaste();
+    try{
+      if(!navigator.clipboard?.read){drop.focus();return}
+      const items=await navigator.clipboard.read();
+      if(n!==ticket||closed||!dlg.open)return;
+      const item=items.find(i=>i.types.some(acceptedPhoto));
+      if(!item){help.textContent='Aucune image copiée.';return}
+      const blob=await item.getType(item.types.find(acceptedPhoto));
+      if(n===ticket&&dlg.open&&!closed)await readPhoto(blob);
+    }catch{
+      if(n===ticket&&dlg.open&&!closed)drop.focus();
+    }
+  };
+  drop.oninput=()=>{drop.textContent=''};
+  drop.ondrop=event=>{
+    event.preventDefault();
+    const image=event.dataTransfer?.files?.[0];
+    if(image)readPhoto(image);
+  };
   dlg.onpaste=event=>{
     if(phase!=='start'||choose.disabled)return;
-    const image=Array.from(event.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
-    if(!image)return;
     event.preventDefault();
-    readPhoto(image);
+    if(!agreed())return;
+    const data=event.clipboardData;
+    const image=Array.from(data?.files||[]).find(f=>f.type.startsWith('image/'))||
+      Array.from(data?.items||[]).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();
+    if(image)return readPhoto(image);
+    help.textContent='L’application n’a pas transmis d’image. Copiez le lien ci-dessous dans votre navigateur.';
   };
   async function readPhoto(f){
     if(phase!=='start'||closed||choose.disabled||!agreed())return;
-    fallback.hidden=true;
-    if(!['image/jpeg','image/webp','image/png'].includes(f.type))return warn('Choisissez un fichier JPEG, PNG ou WebP.');
+    manual.hidden=true;
+    if(!acceptedPhoto(f.type))return warn('Format non reconnu. Utilisez un JPEG, un PNG, un WebP ou une capture d’écran.');
     if(f.size>12*1024*1024)return warn('La photo dépasse 12 Mo. Choisissez un fichier plus léger.');
     const n=++ticket;
-    choose.disabled=file.disabled=true;warn('Ouverture du portrait…');
+    paste.disabled=snap.disabled=choose.disabled=file.disabled=true;warn('Ouverture du portrait…');
     const read=new FileReader();
     try{
       const image=new Image();
-      image.src=await new Promise((ok,fail)=>{
+      const src=await new Promise((ok,fail)=>{
         read.onload=()=>ok(read.result);read.onerror=fail;read.readAsDataURL(f);
       });
       if(n!==ticket||closed||!dlg.open)return;
-      await image.decode();
+      image.src=src;
+      if(typeof image.decode==='function')await image.decode();
+      else if(!image.complete)await new Promise((ok,fail)=>{image.onload=ok;image.onerror=fail});
       if(n!==ticket||closed||!dlg.open)return;
-      if(Math.min(image.naturalWidth,image.naturalHeight)<100)throw Error();
-      const ratio=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
-      canvas.width=source.width=Math.round(image.naturalWidth*ratio);
-      canvas.height=source.height=Math.round(image.naturalHeight*ratio);
-      source.getContext('2d').drawImage(image,0,0,source.width,source.height);
-      show('align');guidePoints();
+      framePhoto(image,image.naturalWidth,image.naturalHeight);
     }catch{if(n===ticket)warn('Photo illisible ou trop petite. Essayez un autre portrait.')}
-    finally{if(n===ticket){choose.disabled=false;file.disabled=!yes.checked}}
+    finally{if(n===ticket){paste.disabled=snap.disabled=choose.disabled=false;file.disabled=!yes.checked}}
   }
   $('#fpUndo').onclick=()=>{points.pop();warn('');guidePoints()};
   $('#fpBack').onclick=reset;
