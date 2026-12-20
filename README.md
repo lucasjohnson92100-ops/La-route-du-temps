@@ -16,9 +16,11 @@ Capacité selon le format (un souvenir tous les 58 unités de route, 1 cm = 20 u
 
 Personnalisation par souvenir : chaque souvenir peut être détaillé par des questions (communes : qui, où, ambiance, détail à ne pas oublier ; propres au dessin : par exemple nom et pelage de l'animal, destination et transport, parfum du gâteau). Les réponses servent à deux choses : recolorer le dessin dans l'aperçu (`recolor()`), et rédiger un brief + un texte (`brief()`) transmis à l'illustrateur ou au modèle d'images, dont le résultat est relu avant impression. Les questions sont dans `SPECIFIC` et `COMMON` (`index.html`).
 
-Personnages : étape facultative où chaque personne est décrite une seule fois (prénom, lien, sexe, date de naissance ou tranche d'âge, silhouette, teinte de peau, cheveux, lunettes, barbe, tenue, accessoire…). Un personnage vectoriel se dessine en direct (`personBody()` : silhouette selon l'âge et le sexe, bébé assis, ombres à l'aquarelle, coiffures détaillées), puis peut être ajouté à chaque souvenir (3 au maximum), dessiné à l'âge qu'il avait ce jour-là (`catAt()`). La description part dans le brief (`personDesc()`).
+L’étape facultative **Personnages** accepte jusqu’à six adultes avec leur accord et trois personnages par souvenir. Le choix du style reste celui de l’affiche. Les personnages des anciens brouillons restent consultables.
 
-Photos de référence : adultes uniquement, avec case de consentement, 2 photos de 5 Mo au maximum, jamais imprimées. Les photos de personnes de moins de 18 ans sont refusées (`isChild()`) et supprimées si la date de naissance change. Dans la maquette, la photo reste sur l'appareil (aucun envoi). Les textes de politique sont à faire valider (RGPD : consentement, durée de conservation, hébergeur, sous-traitants éventuels). Aucune photo n'est envoyée à un service d'IA.
+Chaque série accepte une à quatre photos de 24 Mo chacune au maximum. Deux vues ou plus aident à conserver la ressemblance. Sur chaque photo, sélectionnez un prénom et repérez les deux yeux puis la bouche. Utilisez **+ Personne** pour repérer les autres visages. Le repérage est manuel. Le site ne cherche pas à identifier les personnes automatiquement.
+
+Les photos entières restent en mémoire le temps du repérage. Les recadrages individuels restent disponibles dans l’onglet jusqu’au rechargement. Vérifiez chaque vue, notamment les personnes voisines qui n’ont pas été repérées. Seuls les dessins validés sont enregistrés avec le brouillon. Le fichier téléchargé contient des données personnelles et doit rester privé.
 
 Toise de croissance (format `toise`, 30 × 100 cm, 59 € indicatifs) : la route monte à droite d'une règle graduée de 50 à 140 cm (à accrocher à 50 cm du sol), jusqu'à 12 souvenirs ; les tailles déjà mesurées (date + cm) sont imprimées sur la règle avec l'âge de l'enfant. Saisie à l'étape Format.
 
@@ -36,15 +38,15 @@ Test local : `python3 -m http.server 8000`, puis http://localhost:8000/ (créate
 
 ## Dossier d’illustration avec ChatGPT
 
-1. Créez une affiche ou reprenez le brouillon. À l’étape Personnages, préparez un croquis local à partir de deux à quatre vues par adulte. La conservation temporaire des photos est facultative.
-2. Choisissez le style final et ouvrez **Préparer le dossier** à l’étape 7. Le lien direct `/#dossier` permet aussi d’ouvrir un ZIP reçu en dehors du brouillon.
-3. Les références photo sont exclues par défaut. Pour les joindre, vérifiez l’accord des personnes concernées et cochez la case avant le téléchargement. Le ZIP contient des données personnelles et doit rester privé.
+1. Vérifiez les visages à l’étape **Personnages** puis validez. Dans **Vos portraits**, préparez le ZIP des références ou la planche JPEG après avoir confirmé les autorisations. Le lien direct `/#photo` donne aussi accès aux portraits.
+2. Joignez le fichier et la consigne à une conversation ChatGPT. Le site prépare les recadrages, les codes et la direction artistique. ChatGPT réalise les dessins. Dans **Importer**, collez un portrait ou choisissez les dessins nommés `P01.png`, `P02.png` et vérifiez les correspondances. Les codes suivent l’ordre des personnages au moment de l’export.
+3. Sélectionnez les personnes dans chaque souvenir. À l’étape 7, préparez le dossier complet de l’affiche. Pour créer les scènes dans ChatGPT à partir des portraits approuvés, les photos sont facultatives et exclues par défaut. Le lien `/#dossier` permet d’ouvrir un dossier complet à part.
 4. Transférez manuellement le ZIP et la consigne dans ChatGPT. Faites valider les portraits `P01`, `P02`, puis utilisez-les pour dessiner les souvenirs `S01`, `S02` dans l’ordre chronologique. Les codes correspondent à cette exportation. Gardez ce dossier si vous modifiez le parcours.
 5. Dans **Dessins**, collez une image ou importez les fichiers PNG, JPEG ou WebP, seuls ou par lot. Vérifiez les correspondances avant validation. Enregistrez le nouveau ZIP dans **Dossier**, puis téléchargez le PNG dans **Affiche**.
 
 Le configurateur ne transmet aucune photo à un service d’IA. Les dessins validés d’un brouillon local sont enregistrés dans IndexedDB sur cet appareil. Un ZIP reçu reste en mémoire uniquement, jusqu’à sa fermeture. Gardez une copie du ZIP de travail à chaque validation. Son import restaure une vue pour illustrer et exporter le tableau, sans modifier le formulaire d’origine.
 
-`archive.js` lit les fichiers ZIP avec ou sans compression Deflate et écrit des archives sans compression. `dossier.js` prépare les consignes, contrôle les données, intègre les dessins et exporte l’image. Pour vérifier ce parcours, exécutez `node outils/test_dossier.cjs`.
+`archive.js` lit les fichiers ZIP avec ou sans compression Deflate et écrit des archives sans compression. `dossier.js` prépare les consignes, contrôle les données, intègre les dessins et exporte l’image. Pour vérifier ce parcours, exécutez `node outils/test_dossier.cjs` et `node outils/test_groupes.cjs`.
 
 ## Page de précommande
 

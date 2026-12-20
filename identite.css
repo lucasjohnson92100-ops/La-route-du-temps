@@ -622,3 +622,46 @@ button[data-ep] img{background:#f8f8f0;border-radius:45%}
 
 @media(min-width:801px){#creer{scroll-margin-top:82px}}
 .medium-select select:focus,.canvas-nav select:focus{outline:none}
+
+/* Série de photos et repérage sur mobile */
+#fromPhoto .fpPick,#fromPhoto .fpLine,#fpTags{display:flex;align-items:center;gap:7px;min-width:0}
+#fromPhoto .fpPick{margin:0 0 7px}
+#fromPhoto #fpTags{flex:1;overflow-x:auto;scrollbar-width:thin;padding-block:2px}
+#fpTags button,#fromPhoto #fpAnother{flex:0 0 auto;padding:7px 10px;font-size:.89rem;min-height:39px;border-radius:20px;white-space:nowrap;cursor:pointer}
+#fpTags button{background:#e8f5f0;color:#095858;border:1px solid #b5d5cd;max-width:145px;text-overflow:ellipsis;overflow:hidden;font-weight:600}
+#fpTags button[aria-pressed=true]{color:white;background:#066464;border-color:#066464}
+#fromPhoto .fpLine label{margin:0;font-size:.91rem}
+#fromPhoto #fpName{flex:1;min-width:0;padding:6px 9px;margin:0;height:41px;border-radius:11px;font-size:16px}
+#fromPhoto #fpRemove{max-width:100px;line-height:1.2}
+#fromPhoto #fpGuide{font-size:.92rem;line-height:1.25;min-height:2.5em;margin:8px 0 2px}
+#fromPhoto #fpStage{height:clamp(115px,calc(93dvh - 337px),510px);background:#eef4f1;border-radius:12px}
+#fromPhoto #fpStage.isZoomed{display:block;overflow:auto;overscroll-behavior:contain}
+#fromPhoto #fpStage.isZoomed #fpCanvas{max-width:none;max-height:none;touch-action:pan-x pan-y}
+#fromPhoto #fpNext,#fromPhoto #fpExisting,#fpStudio{width:100%;margin-top:8px}
+#fromPhoto #fpNext:disabled,#fromPhoto #fpRotate:disabled{opacity:.52}
+#fromPhoto #fpCounts{color:#0a5555;font-weight:550;font-size:.91rem;overflow-wrap:anywhere;white-space:pre-wrap}
+#fromPhoto #fpCounts:empty{display:none}
+#fromPhoto #fpSingle{background:#fff5da;border-radius:10px;padding:8px 10px;color:#614922;font-size:.87rem}
+#fromPhoto #fpPreview{display:block;height:auto;max-height:clamp(140px,93dvh - 335px,484px);overflow:auto;background:#edf6f2;text-align:left;padding:4px 11px 10px}
+#fpPreview section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:5px 0;margin:0}
+#fpPreview strong{font-weight:600;grid-column:1/-1;overflow-wrap:anywhere}
+#fpPreview button{border:0;background:#fff;cursor:pointer;padding:0;border-radius:10px;overflow:hidden}
+#fpPreview canvas{width:100%;display:block}
+#fromPhoto #fpReframe{display:block;margin:7px auto;font-size:.92rem}
+#fromPhoto:has([data-fp=align]:not([hidden])) #fpMessage:not(:empty){position:sticky;bottom:2px;background:#fff5e3;border-radius:9px;color:#793c19;padding:8px 10px;font-size:.91rem}
+#fromPhoto #fpZoom[aria-pressed=true]{background:#e3f2ee}
+.artCard .fpInitial{display:grid;place-items:center;flex:0 0 56px;height:63px;background:#edf7f4;color:#12534e;border-radius:13px;font:1.85rem Georgia,serif}
+#pack.portraitsOnly nav{grid-template-columns:1fr 1fr}
+#pack.portraitsOnly [hidden]{display:none}
+#pack .pkCheck{grid-template-columns:minmax(0,58%) minmax(0,1fr);padding:10px}
+#pack .pkCheck img{max-height:min(34dvh,310px)}
+#pack.portraitsOnly .pkInfo>img{grid-row:1/3}
+@media(max-height:630px){#fromPhoto:has([data-fp=align]:not([hidden])){padding:9px}#fromPhoto #fpStage{height:clamp(120px,93dvh - 304px,360px)}#fromPhoto #fpGuide{margin-top:3px}#fromPhoto #fpName{height:35px}}
+@media(max-width:365px){#fromPhoto [data-fp=align] .fp-actions button{font-size:.8rem;padding:5px}#fromPhoto .fpLine{gap:4px}}
+
+#pack #pkTransfer{display:grid;gap:7px;justify-items:center;border-radius:12px;background:#edf7f3;padding:10px}
+#pack #pkTransfer img{display:block;width:100%;height:auto;max-height:34dvh;object-fit:contain;touch-action:auto;-webkit-touch-callout:default;user-select:auto}
+#pack #pkTransfer a{display:block;text-decoration:underline;padding:8px 0}
+#fromPhoto [data-fp=result] p.fp-muted{display:block;font-size:.88rem}
+#fromPhoto #fpReplaceNotice{color:#7d3920;font-size:.91rem}
+#fromPhoto #fpPreview section{grid-template-columns:repeat(var(--views,4),minmax(0,1fr))}#fpPreview canvas{max-height:135px;object-fit:contain}

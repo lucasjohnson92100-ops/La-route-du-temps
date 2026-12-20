@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=toiles25">
+<link rel="stylesheet" href="identite.css?v=visages26">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -549,14 +549,11 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </dialog>
 
 <dialog id="fromPhoto" aria-labelledby="fpTitle">
-  <header><h2 id="fpTitle">Nouveau portrait</h2><button class="x" type="button" aria-label="Fermer" data-discard>×</button></header>
+  <header><h2 id="fpTitle">Vos photos</h2><button class="x" type="button" aria-label="Fermer" data-discard>×</button></header>
   <div data-fp="start">
-    <div class="duo"><label>Prénom<input id="fpName" maxlength="32" autocomplete="off" placeholder="Camille"></label>
-    <label>Style de l’affiche<select id="fpStyle"></select></label></div>
-    <div class="refIntro"><strong id="fpProgress">2 à 4 photos de la même personne</strong>
-    <p id="fpTips">Commencez par un portrait de face, bien éclairé. Gardez les yeux, la bouche et les cheveux visibles.</p></div>
-    <div id="fpRefs"></div>
-    <label class="fp-consent"><input type="checkbox" id="fpYes"> La personne a 18 ans ou plus. C’est moi ou j’ai son accord pour utiliser ces photos.</label>
+    <div class="refIntro"><strong id="fpProgress"></strong><p id="fpTips"></p></div>
+    <div id="fpRefs"></div><p id="fpCounts"></p>
+    <label class="fp-consent"><input type="checkbox" id="fpYes"> Toutes les personnes que je vais repérer sont majeures et ont donné leur accord.</label>
     <p id="fpConsentHint" role="alert"></p>
     <div id="fpMethods">
       <button class="fp-upload btn" id="fpChoose" type="button">Choisir les photos</button>
@@ -571,7 +568,8 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
       </div>
     </div>
     <p id="fpHelp" role="status"></p>
-    <button class="btn" type="button" id="fpMake" hidden>Valider les photos et dessiner</button>
+    <button class="btn" type="button" id="fpMake" hidden>Vérifier les visages</button>
+    <button class="btn ghost" type="button" id="fpExisting" hidden>Retrouver mes portraits</button>
     <div class="fp-browser">
       <strong>Galerie bloquée dans ChatGPT ?</strong>
       <p>Collez ce lien dans Chrome ou Safari.</p>
@@ -583,7 +581,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
       <p id="fpCopyInfo" role="status"></p>
     </div>
     <p class="fp-muted" id="fpFormats">JPEG, PNG ou WebP · 24 Mo par photo<br>HEIC et AVIF selon le navigateur</p>
-    <p class="fp-muted">Traitement sur cet appareil. À la validation, vous pourrez garder des copies temporaires pour le dossier.</p>
+    <p class="fp-muted">Les photos restent sur cet appareil. Vous décidez quels recadrages partager dans ChatGPT.</p>
   </div>
   <div data-fp="camera" hidden>
     <p id="fpCameraHelp" role="status">Autorisez la caméra pour prendre une photo.</p>
@@ -595,19 +593,22 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
     </div>
   </div>
   <div data-fp="align" hidden>
+    <div class="fpPick"><div id="fpTags" aria-label="Personnes à repérer"></div>
+      <button class="btn ghost" type="button" id="fpAnother">+ Personne</button></div>
+    <div class="fpLine"><label for="fpName">Prénom</label><input id="fpName" maxlength="32" autocomplete="off" placeholder="Camille"><button class="link" id="fpRemove" type="button" hidden>Retirer le repère</button></div>
     <p id="fpGuide" aria-live="polite"></p>
     <div class="fp-stage" id="fpStage"><canvas id="fpCanvas" tabindex="0" role="application" aria-label="Placez les repères sur le visage, avec le doigt ou les flèches et Entrée"></canvas></div>
-    <div class="fp-actions"><button type="button" id="fpBack" class="btn ghost">Autre photo</button><button type="button" id="fpRotate" aria-label="Tourner la photo de 90 degrés" class="btn ghost"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button><button type="button" id="fpUndo" class="btn ghost">Défaire</button></div>
+    <div class="fp-actions"><button type="button" id="fpBack" class="btn ghost">Ignorer</button><button id="fpZoom" class="btn ghost" type="button" aria-pressed="false">Zoom</button><button type="button" id="fpRotate" aria-label="Tourner la photo de 90 degrés" class="btn ghost"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button><button type="button" id="fpUndo" class="btn ghost">Défaire</button></div>
+    <button type="button" class="btn" id="fpNext">Photo suivante</button>
   </div>
-  <div data-fp="drawing" hidden><div class="fp-work" role="status"><span></span><strong>Le portrait se dessine…</strong><small>Les traits et les couleurs sont ajustés à partir des vues choisies.</small></div></div>
   <div data-fp="result" hidden>
+    <p>Un dessin par personne. Touchez une vue pour corriger son cadrage ou son prénom.</p>
     <div id="fpPreview"></div>
-    <div class="fp-actions"><button type="button" class="link" id="fpReframe">Revoir les photos</button><button type="button" class="link" id="fpSave">Télécharger</button></div>
-    <label class="pickStyle">Style de l’affiche<select id="fpFinalStyle"></select></label>
-    <label class="fp-consent"><input type="checkbox" id="fpCopies"> Garder ces photos pour le dossier jusqu’au rechargement de la page.</label>
-    <label class="fp-consent"><input type="checkbox" id="fpRemember" checked> Enregistrer les croquis dans mon brouillon sur cet appareil.</label>
-    <button class="btn" type="button" id="fpUse">Garder ce portrait</button>
-    <p class="fp-muted">Ce croquis est provisoire. Vous pourrez le remplacer par le portrait validé dans « Mon dossier ».</p>
+    <p id="fpReplaceNotice" hidden>Valider de nouvelles photos remplacera le portrait précédent et retirera les scènes illustrées qui l’utilisent.</p>
+    <p id="fpSingle" hidden>Une seule vue pour certains visages. Une deuxième photo aidera à mieux saisir leurs traits.</p>
+    <p class="fp-muted">Vérifiez qu’aucun autre visage n’apparaît dans les recadrages.</p>
+    <button type="button" class="link" id="fpReframe">Revoir ou ajouter des photos</button>
+    <button type="button" class="btn" id="fpUse">Valider les visages</button>
   </div>
   <p id="fpMessage" role="status"></p>
 </dialog>
@@ -671,11 +672,11 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   <div class="pkPane"></div>
   <div role="status" hidden></div>
 </dialog>
-<script src="gravure.js?v=23"></script>
+<script src="reperage.js?v=26"></script>
 <script src="carnet.js?v=24"></script>
 <script src="archive.js?v=24"></script>
 <script src="toiles.js?v=25"></script>
-<script src="dossier.js?v=24"></script>
+<script src="dossier.js?v=26"></script>
 <script src="atelier.js?v=photo19"></script>
 <script src="pages.js?v=23"></script>
 <script>
@@ -1386,6 +1387,7 @@ const hairFr = (st, c) => ({ 'Raie sur le côté': `cheveux courts ${c} avec rai
   Tresses: `cheveux ${c} en tresses`, Dreadlocks: `cheveux ${c} en dreadlocks`, 'En brosse': `cheveux ${c} en brosse`, Ondulés: `cheveux longs ondulés ${c}` }[st] || `cheveux ${st.toLowerCase()} ${c}`);
 const hairEn = (st, c) => ({ Natte: `${c} hair in a single braid over the shoulder`, Couettes: `${c} hair in two pigtails`, 'Queue de cheval': `${c} hair in a ponytail`, Chignon: `${c} hair in a bun` }[st] || `${en(st)} ${c} hair`);
 function personDesc(p, date) {
+  if(p.illustration&&!artURL(p))return {name:p.a.name,fr:'portrait à illustrer',en:'illustrated reference pending'};
   if(artURL(p))return {name:p.a.name,fr:'portrait validé à partir de photos',en:'the approved illustrated portrait'};
   const r = pa(p), cat = catAt(p, date) || 'adulte', name = p.a.name || 'Sans nom', baby = cat === 'bebe', grown = !['bebe', 'enfant'].includes(cat);
   r.hairstyle = hairstyleOf(p, cat);
@@ -1445,9 +1447,9 @@ function headAttributes(r,age,sex,style='carte',photoRef){
   return esc(JSON.stringify(art));
 }
 function personBody(p, cat, pre, ink, paper, o = {}) {
-  if(p.missingArt)return '';
   const likeness=artURL(p,o.style||drawOf(S));
   if(likeness)return `<image href="${likeness}" x="37" y="12" width="166" height="194"/>`;
+  if(p.missingArt||p.illustration)return '';
   cat = cat || 'adulte';
   const r = pa(p), sex = sexOf(p), baby = cat === 'bebe', adult = cat === 'adulte' || cat === 'senior';
   r.hairstyle = hairstyleOf(p, cat);
@@ -2569,7 +2571,7 @@ const PFOOT = 0.86; // haut du personnage = pieds - 0,86 × sa taille
 function monthsAt(p, date) { if (!p.a.birth || !date) return 0; const b = new Date(p.a.birth), d = new Date(date); return (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth(); }
 function groupOf(e, V, avail, people) {
   const ZS = { bebe: 0.6, enfant: 0.8, ado: 0.93, adulte: 1, senior: 0.97 }, pose = ansOf(e).pose || '';
-  let ms = eventPeople(e, people).map((p) => ({ p, cat: catAt(p, e.date) || 'adulte', o: {} }));
+  let ms = eventPeople(e, people).filter(p=>!p.illustration).map((p) => ({ p, cat: catAt(p, e.date) || 'adulte', o: {} }));
   const holder = ms.find((m) => ['adulte', 'senior', 'ado'].includes(m.cat)), baby = ms.find((m) => m.cat === 'bebe');
   if (holder && baby && vigKey(e.icon) !== 'steps' && (pose === 'Dans les bras' || monthsAt(baby.p, e.date) < 12)) { holder.o.carry = baby.p; ms = ms.filter((m) => m !== baby); }
   // taille : un adulte mesure environ 80 % de la hauteur du dessin (il occupe 76 % de sa case de 240) ; groupe serré
@@ -2658,15 +2660,11 @@ async function importPhoto(person){
   }
   const dlg=$('#fromPhoto'),adding=!person;
   if(dlg.open)return;
-  if(adding&&S.people.length>=6){
-    alert('Votre affiche contient déjà six personnages. Ouvrez l’étape Personnages et choisissez un adulte pour modifier sa photo.');
-    return;
-  }
+  if(adding&&S.people.length>=6){return Dossier.openPortraits(S.people,S.people.some(q=>Dossier.count(q)&&!Dossier.drawing(q,drawOf(S)))?'export':'art')}
   const p=person||newPerson();
   if(!canUsePhoto(p))return;
   const file=$('#fpFile'),yes=$('#fpYes'),canvas=$('#fpCanvas'),ctx=canvas.getContext('2d');
   const message=$('#fpMessage'),guide=$('#fpGuide'),use=$('#fpUse'),preview=$('#fpPreview');
-  const style=$('#fpStyle');
   const choose=$('#fpChoose'),hint=$('#fpConsentHint');
   const source=document.createElement('canvas');
   let points=[],cursor=null,ticket=0,closed=false,phase='';
@@ -2784,36 +2782,123 @@ async function importPhoto(person){
     warn('');dlg.scrollTop=0;
   }
   const refs=[],pending=[];
-  let files=null,working,proof='',saving=false;
-  const name=$('#fpName'),finish=$('#fpFinalStyle'),remember=$('#fpRemember'),make=$('#fpMake');
-  const release=v=>{v.image.width=v.image.height=1};
-  const dispose=()=>{refs.splice(0).forEach(release);pending.length=0;$('#fpRefs').replaceChildren()};
-  function forget(){
-    working?.abort();working=null;
-    if(proof)URL.revokeObjectURL(proof);
-    proof='';files=null;preview.replaceChildren();
-  }
+  const leader={name:p.a.name||'',target:p},people=[leader],capacity=6-S.people.length+Number(!adding);
+  const name=$('#fpName'),make=$('#fpMake'),tags=$('#fpTags'),stage=$('#fpStage');
+  let saving=false,active=leader,current=null,editing=null,zoom=false;
+  const count=who=>Reperage.viewsFor(refs,who).length;
+  const members=()=>people.filter(who=>count(who));
+  const clearImage=v=>{v.image.width=v.image.height=1;v.marks.clear()};
+  const dispose=()=>{
+    refs.splice(0).forEach(clearImage);pending.length=0;current=editing=null;
+    people.splice(1);active=leader;leader.name=p.a.name||'';
+    $('#fpRefs').replaceChildren();tags.replaceChildren();$('#fpCounts').replaceChildren();
+  };
+  function forget(){preview.replaceChildren()}
+  function labelOf(who){return who.name.trim()||'Personne '+(people.indexOf(who)+1)}
   function refreshViews(){
-    const n=refs.length;
-    $('#fpProgress').textContent=n?`${n} photo${n>1?'s':''} sur 4 · ${n<2?'une autre vue nécessaire':'prêt à dessiner'}`:'2 à 4 photos de la même personne';
-    $('#fpTips').textContent=n===0?'Choisissez des portraits de face, bien éclairés, les yeux et la bouche visibles.':n===1?'Ajoutez une autre photo de cette personne, avec un éclairage ou un sourire différent.':'Touchez une vue pour choisir le visage et l’expression de départ.';
+    const n=refs.length,ready=members();
+    $('#fpProgress').textContent=n?n+' photo'+(n>1?'s':'')+' sur 4':'Portraits et photos de groupe';
+    $('#fpTips').textContent=n?'Touchez une photo pour ajouter un visage ou corriger les repères.':'Choisissez de préférence 2 à 4 photos. Vous pourrez nommer plusieurs personnes sur une même image.';
     $('#fpRefs').replaceChildren(...refs.map((v,i)=>{
       const box=document.createElement('div'),select=document.createElement('button'),remove=document.createElement('button');
       select.type=remove.type='button';
-      select.setAttribute('aria-pressed',String(i===0));
-      select.setAttribute('aria-label',i?'Prendre la photo '+(i+1)+' comme référence principale':'Photo principale');
+      select.setAttribute('aria-label','Revoir la photo '+(i+1));
       const img=document.createElement('img');img.src=v.thumb;img.alt='';
-      select.append(img,i?'Vue '+(i+1):'Principale');
-      select.onclick=()=>{if(!i||choose.disabled)return;refs.unshift(...refs.splice(i,1));refreshViews()};
+      select.append(img,v.marks.size+' visage'+(v.marks.size>1?'s':''));
+      select.onclick=()=>{
+        if(choose.disabled)return;
+        editing=v;framePhoto(v.image,v.image.width,v.image.height);
+      };
       remove.className='deleteView';remove.textContent='×';remove.setAttribute('aria-label','Retirer la photo '+(i+1));
-      remove.onclick=()=>{if(choose.disabled)return;release(refs.splice(i,1)[0]);reset()};
+      remove.onclick=()=>{if(!choose.disabled){clearImage(refs.splice(i,1)[0]);reset()}};
       box.append(select,remove);return box;
     }));
+    $('#fpCounts').textContent=ready.map(person=>labelOf(person)+' · '+count(person)+' vue'+(count(person)>1?'s':'')).join('   /   ');
     $('#fpMethods').hidden=n>=4;
     $('#fpPickerText').textContent=n?'Ajouter une photo':'Choisir les photos';
     $('#fpFormats').hidden=n>0;
     dlg.classList.toggle('has-refs',n>0);
-    make.hidden=n<2;
+    make.hidden=!ready.length;
+    $('#fpExisting').hidden=!!n||!adding||!S.people.length;
+    $('#fpTitle').textContent=adding?'Vos photos':'Revoir les photos';
+  }
+  function showTags(){
+    tags.replaceChildren(...people.map((who,i)=>{
+      const tag=document.createElement('button');
+      tag.type='button';tag.setAttribute('aria-pressed',String(active===who));
+      tag.textContent=(current.marks.has(who)?'✓ ':'')+labelOf(who);
+      tag.onclick=()=>switchPerson(who);return tag;
+    }));
+    $('#fpAnother').hidden=people.length>=capacity&&!people.some(who=>!who.name.trim()&&!count(who)&&!current.marks.has(who));
+    $('#fpRemove').hidden=!current.marks.has(active);
+    $('#fpRotate').disabled=!!current.marks.size;
+    $('#fpNext').textContent=pending.length?'Photo suivante':'Vérifier la série';
+    $('#fpNext').disabled=!current.marks.size||!!points.length;
+    $('#fpBack').textContent=editing?'Annuler':'Ignorer';
+    $('#fpTitle').textContent='Photo '+(editing?refs.indexOf(editing)+1:refs.length+1)+' sur '+(refs.length+pending.length+(editing?0:1));
+  }
+  function switchPerson(who){
+    active=who;points=[];cursor=null;warn('');
+    name.value=who.name;guidePoints();tags.children[people.indexOf(who)]?.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  function startPhoto(){
+    const mini=Carnet.canvas(80,80);
+    mini.getContext('2d').drawImage(source,0,0,80,80);
+    const fingerprint=mini.toDataURL('image/jpeg',.65);
+    if(!editing&&refs.some(r=>r.fingerprint===fingerprint)){
+      reset();warn('Cette photo fait déjà partie de la série. Touchez sa miniature pour y ajouter une personne.');
+      if(pending.length)setTimeout(()=>{if(!closed)nextImage()},0);
+      return false;
+    }
+    current={fingerprint,marks:new Map(editing?.marks)};
+    active=people.find(who=>!current.marks.has(who)&&who.name.trim())||people[0];
+    name.value=active.name;
+    return true;
+  }
+  function magnify(value){
+    zoom=value;stage.classList.toggle('isZoomed',zoom);
+    $('#fpZoom').setAttribute('aria-pressed',String(zoom));
+    $('#fpZoom').textContent=zoom?'Réduire':'Zoom';
+    canvas.style.width=zoom?Math.max(stage.clientWidth*2.7,canvas.getBoundingClientRect().width*2.7)+'px':'';
+    if(zoom){
+      stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
+      stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2;
+    }
+  }
+  function storePhoto(){
+    if(!current?.marks.size||points.length)return;
+    const unnamed=[...current.marks.keys()].find(person=>!person.name.trim());
+    if(unnamed){switchPerson(unnamed);name.focus();return warn('Indiquez le prénom de cette personne.')}
+    const thumb=Carnet.canvas(160,160),b=thumb.getContext('2d'),size=Math.min(source.width,source.height);
+    b.drawImage(source,(source.width-size)/2,(source.height-size)/2,size,size,0,0,160,160);
+    const image=Carnet.canvas(source.width,source.height);
+    image.getContext('2d').drawImage(source,0,0);
+    const v={...current,image,thumb:thumb.toDataURL('image/jpeg',.86)};
+    if(editing){refs[refs.indexOf(editing)]=v;clearImage(editing)}else refs.push(v);
+    reset();
+    if(pending.length)nextImage();
+    else review();
+  }
+  function review(){
+    if(choose.disabled||!agreed()||!members().length)return;
+    if(!adding&&!count(leader))return warn('Repérez le visage de '+labelOf(leader)+' sur au moins une photo.');
+    if(members().some(who=>!who.name.trim()))return warn('Ouvrez les photos pour compléter chaque prénom.');
+    preview.replaceChildren(...members().map(who=>{
+      const row=document.createElement('section'),title=document.createElement('strong');
+      title.textContent=labelOf(who);row.style.setProperty("--views",Math.max(2,count(who)));row.append(title);
+      for(const v of Reperage.viewsFor(refs,who)){
+        const button=document.createElement('button');button.type='button';
+        button.setAttribute('aria-label','Revoir '+labelOf(who)+' sur la photo '+(refs.indexOf(v)+1));
+        button.append(Reperage.crop(v,who,180));
+        button.onclick=()=>{if(!saving){reset();editing=v;framePhoto(v.image,v.image.width,v.image.height);switchPerson(who)}};
+        row.append(button);
+      }
+      return row;
+    }));
+    $('#fpSingle').hidden=!members().some(person=>count(person)<2);
+    $('#fpReplaceNotice').hidden=adding||(!activePhoto(p)&&!Dossier.drawing(p,drawOf(S))&&!S.events.some(e=>e.people?.includes(p.id)&&Dossier.drawing(e,drawOf(S))));
+    $('#fpTitle').textContent='Vérifiez les visages';
+    show('result');
   }
   function reset(){
     ticket++;clearTimeout(pickTimer);cancelRead?.();cancelRead=null;stopVideo();forget();file.value='';
@@ -2821,14 +2906,14 @@ async function importPhoto(person){
     manual.hidden=address.hidden=true;
     drop.textContent=info.textContent='';
     hint.textContent='';yes.removeAttribute('aria-invalid');
-    points=[];cursor=null;source.width=canvas.width=1;source.height=canvas.height=1;
+    current=editing=null;magnify(false);name.value='';points=[];cursor=null;source.width=canvas.width=1;source.height=canvas.height=1;
     show('start');refreshViews();
   }
   const clean=()=>{
     if(closed)return;
     closed=true;ticket++;clearTimeout(pickTimer);cancelRead?.();forget();dispose();file.value='';yes.checked=false;
     canvas.width=source.width=1;canvas.height=source.height=1;
-    name.value='';
+    name.value='';name.oninput=canvas.onpointerup=canvas.onpointercancel=null;$('#fpCounts').replaceChildren();
     dlg.querySelectorAll('button:not([data-install]),select,input,canvas').forEach(el=>{
       el.onclick=el.onchange=el.onkeydown=el.onpointerdown=null;
     });
@@ -2872,7 +2957,9 @@ async function importPhoto(person){
     }
   };
   function guidePoints(){
-    ctx.drawImage(source,0,0);
+    if(!current&&!startPhoto())return;
+    showTags();
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0);
     const scale=source.width/Math.max(1,canvas.getBoundingClientRect().width);
     const paintPoint=({x,y},c)=>{
       ctx.beginPath();ctx.arc(x,y,7*scale,0,Math.PI*2);
@@ -2880,9 +2967,10 @@ async function importPhoto(person){
       ctx.strokeStyle=c;ctx.lineWidth=2.2*scale;ctx.stroke();
       ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,1.9*scale,0,Math.PI*2);ctx.fill();
     };
+    Reperage.paint(ctx,current,active,scale);
     points.forEach(point=>paintPoint(point,'#006c63'));
     if(cursor)paintPoint(cursor,'#cf5626');
-    guide.textContent='Photo '+(refs.length+1)+' · '+['Touchez le centre d’un œil.','Touchez le centre de l’autre œil.','Touchez le milieu de la bouche.'][points.length];
+    guide.textContent=current.marks.has(active)?(active.name.trim()?'Visage repéré. Ajoutez une personne ou continuez.':'Donnez un prénom à ce visage.'):['Touchez le centre d’un œil.','Touchez le centre de l’autre œil.','Touchez le milieu de la bouche.'][points.length];
     $('#fpUndo').disabled=!points.length;
   }
   async function nextImage(){
@@ -2892,32 +2980,25 @@ async function importPhoto(person){
     if(phase==='start')pending.length=0;
   }
   function point(pt){
-    if(phase!=='align')return;
+    if(phase!=='align'||!current)return;
     warn('');cursor=null;
+    if(current.marks.has(active))return warn('Ce visage est repéré. Ajoutez une personne ou retirez les repères pour recommencer.');
     points.push(pt);
     if(points.length<3)return guidePoints();
     try{
-      const eyes=points.slice(0,2).sort((a,b)=>a.x-b.x);
-      const landmarks=[...eyes,points[2]];
-      const g=Carnet.geometry(landmarks);
-      const mini=Carnet.canvas(80,80),mc=mini.getContext('2d');
-      mc.drawImage(source,0,0,80,80);
-      const fingerprint=mini.toDataURL('image/jpeg',.65);
-      if(refs.some(view=>view.fingerprint===fingerprint)){
-        pending.length=0;reset();warn('Cette photo est déjà utilisée. Choisissez une autre vue.');return;
-      }
-      const thumb=Carnet.canvas(156,156),brush=thumb.getContext('2d');
-      brush.translate(78,70);brush.scale(42/g.d,42/g.d);brush.rotate(-g.theta);
-      brush.drawImage(source,-g.x,-g.y);
-      const image=Carnet.canvas(source.width,source.height);
-      image.getContext('2d').drawImage(source,0,0);
-      refs.push({image,points:landmarks,thumb:thumb.toDataURL('image/jpeg',.86),fingerprint});
-      reset();nextImage();
+      Reperage.mark(current,active,points);
+      points=[];guidePoints();
+      if(!active.name.trim())name.focus();
     }catch(error){points=[];guidePoints();warn(error.message)}
   }
+  let touch=null;
   canvas.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0)return;
-    e.preventDefault();
+    touch=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+  };
+  canvas.onpointercancel=()=>{touch=null};
+  canvas.onpointerup=e=>{
+    const start=touch;touch=null;
+    if(start?.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>10)return;
     const box=canvas.getBoundingClientRect();
     point({x:(e.clientX-box.left)*canvas.width/box.width,y:(e.clientY-box.top)*canvas.height/box.height});
   };
@@ -2982,7 +3063,7 @@ async function importPhoto(person){
   function setBusy(busy){
     paste.disabled=snap.disabled=choose.disabled=busy;
     file.disabled=busy||!yes.checked;
-    $('#fpMake').disabled=busy;
+    $('#fpMake').disabled=busy;$('#fpExisting').disabled=busy;
     help.toggleAttribute('data-busy',busy);
   }
   let cancelRead=null;
@@ -2997,7 +3078,7 @@ async function importPhoto(person){
     if(!acceptedPhoto(type))return warn('Format non reconnu. Utilisez un JPEG, un PNG, un WebP ou une capture d’écran.');
     if(!f.size)return warn('Le fichier est vide. Enregistrez la photo sur le téléphone, puis réessayez.');
     if(f.size>24*1024*1024)return warn('La photo dépasse 24 Mo. Recadrez-la ou utilisez une capture d’écran.');
-    setBusy(true);warn('Ouverture du portrait…');
+    setBusy(true);warn('Ouverture de la photo…');
     const image=new Image();
     let url,timer;
     // Une seule copie redimensionnée reste en mémoire après le décodage.
@@ -3037,76 +3118,59 @@ async function importPhoto(person){
     points=[];cursor=null;warn('');guidePoints();
   };
   $('#fpUndo').onclick=()=>{points.pop();warn('');guidePoints()};
-  $('#fpBack').onclick=()=>{pending.length=0;reset()};
+  $('#fpBack').onclick=()=>{reset();nextImage()};
   $('#fpReframe').onclick=()=>{if(!saving)reset()};
-  function paint(){
-    if(proof)URL.revokeObjectURL(proof);
-    proof=URL.createObjectURL(files[finish.value]);
-    const img=new Image();img.src=proof;img.alt='Portrait de '+name.value.trim()+' · '+DRAW[finish.value].label;
-    preview.replaceChildren(img);style.value=finish.value;
-  }
-  name.value=p.a.name||'';
-  remember.checked=true;$('#fpCopies').checked=false;
-  const captions={trait:'Trait noir',crayon:'Crayon',bd:'BD en couleurs',carte:'Carte ancienne',enfant:'Livre jeunesse',aquarelle:'Aquarelle'};
-  for(const field of [style,finish]){
-    field.replaceChildren(...Object.keys(DRAW).map(k=>new Option(captions[k],k)));
-    field.value=drawOf(S);
-  }
-  finish.onchange=paint;
-  $('#fpSave').onclick=()=>Carnet.download(files,finish.value);
-  make.onclick=async()=>{
-    if(refs.length<2||!agreed()||choose.disabled||phase!=='start')return;
-    if(!name.value.trim()){warn('Ajoutez un prénom pour retrouver cette personne dans vos souvenirs.');name.focus();return}
-    const n=++ticket;
-    working=new AbortController();
-    show('drawing');finish.value=style.value;
-    try{
-      const result=await Carnet.create(refs,style.value,working.signal);
-      if(n!==ticket||closed||!dlg.open)return;
-      files=result;paint();show('result');
-    }catch(error){
-      if(n!==ticket||closed)return;
-      reset();warn(error.message||'Le dessin n’a pas abouti. Essayez avec deux vues.');
+  $('#fpRemove').onclick=()=>{current.marks.delete(active);switchPerson(active)};
+  $('#fpZoom').onclick=()=>{magnify(!zoom);guidePoints()};
+  $('#fpNext').onclick=storePhoto;
+  $('#fpAnother').onclick=()=>{
+    if(current.marks.has(active)&&!active.name.trim()){
+      name.focus();return warn('Donnez un prénom au visage déjà repéré.');
     }
+    let who=people.find(w=>!w.name.trim()&&!count(w)&&!current.marks.has(w));
+    if(!who&&people.length<capacity){who={name:''};people.push(who)}
+    if(who){switchPerson(who);name.focus()}
   };
+  name.oninput=()=>{active.name=name.value;showTags();guidePoints()};
+  name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();name.blur()}};
+  $('#fpExisting').onclick=()=>{dlg.close();Dossier.openPortraits(S.people,S.people.some(q=>Dossier.count(q)&&!Dossier.drawing(q,drawOf(S)))?'export':'art')};
+  make.onclick=review;
   function lock(value){
     saving=value;
-    for(const node of [use,remember,$('#fpCopies'),finish,$('#fpReframe'),dlg.querySelector('[data-discard]')])node.disabled=value;
-    use.textContent=value?'Enregistrement…':'Garder ce portrait';
+    for(const node of [use,$('#fpReframe'),dlg.querySelector('[data-discard]')])node.disabled=value;
+    use.textContent=value?'Recadrage…':'Valider les visages';
   }
   lock(false);
   use.onclick=async()=>{
-    if(saving||!yes.checked||!files||phase!=='result')return;
-    if(adding&&S.people.length>=6)return warn('Six personnes maximum.');
+    if(saving||!yes.checked||phase!=='result'||!members().length)return;
+    if(S.people.length+members().length-Number(!adding)>6)return warn('Six personnes maximum.');
     lock(true);
-    let id;
     try{
-      const copies=$('#fpCopies').checked?await Dossier.photoCopies(refs):null;
-      id=await Carnet.keep(files,refs.length,remember.checked);
-      if(copies)Carnet.get(id).sources=copies;
-      const old=activePhoto(p);
-      if(old&&Carnet.get(old)?.saved)await Carnet.remove(old);
-      else if(old)Carnet.close(old);
-    }catch{
-      if(id)Carnet.remove(id).catch(()=>Carnet.close(id));
-      lock(false);return warn('Enregistrement local impossible. Décochez la case pour garder le dessin pendant cette visite, ou téléchargez-le.');
-    }
-    Dossier.forget(p);
-    if(!adding)Dossier.clearScenes(S,p);
-    if(adding)S.people.push(p);
-    p.photos=[{ref:id}];p.consent=true;p.open=false;
-    delete p.missingArt;
-    p.a={name:name.value.trim(),cat:'Adulte'};
-    portraits.delete(p);S.draw=finish.value;
-    if(Dossier.key(S))await Dossier.save(S).catch(()=>warn('Brouillon incomplet. Téléchargez le dossier pour conserver vos dessins.'));
-    const fromHome=!document.body.classList.contains('editing')&&compactScreen.matches;
-    lock(false);dlg.close();
-    if(!S.occ)S.step=0;
-    renderJourney();update({swap:true});writeDraft();
-    if(fromHome)showCreator();
-    if(S.step!==3)showArt(p);
+      const list=await Reperage.prepare(refs,members());
+      if(closed||!dlg.open)return;
+      const previous=activePhoto(p);
+      if(previous&&Carnet.get(previous)?.saved)await Carnet.remove(previous);
+      else if(previous)Carnet.close(previous);
+      const batch=[];
+      for(const {person,sources} of list){
+        const obj=person.target||newPerson();
+        if(!S.people.includes(obj))S.people.push(obj);
+        else Dossier.clearScenes(S,obj);
+        Dossier.forget(obj);
+        obj.a={name:person.name.trim(),cat:'Adulte'};
+        obj.photos=[];obj.consent=false;obj.open=false;obj.illustration=true;
+        delete obj.missingArt;portraits.delete(obj);
+        Dossier.attach(obj,sources);batch.push(obj);
+      }
+      if(Dossier.key(S))await Dossier.save(S).catch(()=>err('Impossible d’actualiser le brouillon sur cet appareil.'));
+      const fromHome=!document.body.classList.contains('editing')&&compactScreen.matches;
+      if(!S.occ)S.step=0;
+      renderJourney();update({swap:true});writeDraft();
+      if(fromHome)showCreator();
+      dlg.close();Dossier.openPortraits(batch);
+    }catch(error){warn(error.message||'La préparation a échoué. Vérifiez le stockage du navigateur.')}
+    finally{lock(false)}
   };
-  $('#fpTitle').textContent=adding?'Nouveau portrait':'Refaire le portrait';
   reset();dlg.showModal();
 }
 
@@ -3424,19 +3488,24 @@ function showArt(p){
 function peopleStepHTML(){
   const cards=S.people.map((p,i)=>{
     const rec=Carnet.get(activePhoto(p)),name=esc(p.a.name||'Sans prénom');
-    const view=artURL(p)?`<button type="button" class="artThumb" data-show-art aria-label="Agrandir le portrait de ${name}"><img src="${artURL(p)}" alt=""></button>`:'';
+    const final=Dossier.drawing(p,drawOf(S)),views=Dossier.count(p);
+    const status=final?'Portrait validé':views?views+' vue'+(views>1?'s':'')+' · À illustrer':rec?'Ancien croquis':p.illustration?'Dessin à importer':p.missingArt?'Dessin indisponible':'Personnage de l’ancien modèle';
+    const view=artURL(p)?`<button type="button" class="artThumb" data-show-art aria-label="Agrandir le portrait de ${name}"><img src="${artURL(p)}" alt=""></button>`:`<span class="fpInitial" aria-hidden="true">${esc((p.a.name||'?').slice(0,1).toUpperCase())}</span>`;
     return `<article class="artCard" data-artist="${i}">${view}
-      <div><strong>${name}</strong><small>${Dossier.drawing(p,drawOf(S))?'Portrait validé':rec?rec.count+' photos · '+(rec.saved?'Dessin enregistré':'Cette visite'):p.missingArt?'Dessin indisponible sur cet appareil':'Personnage de l’ancien modèle'}</small>
-      ${canUsePhoto(p)?`<button class="link" type="button" data-replace-art>${rec?'Refaire le portrait':'Ajouter des photos'}</button>`:'<small>Photos réservées aux adultes.</small>'}</div>
+      <div><strong>${name}</strong><small>${status}</small>
+      ${canUsePhoto(p)?`<button class="link" type="button" data-replace-art>${rec||views||final?'Changer les photos':'Ajouter des photos'}</button>`:'<small>Photos réservées aux adultes.</small>'}</div>
       <button type="button" class="x" data-delete-art aria-label="Supprimer ${name}">×</button></article>`;
   }).join('');
   return `<h2>Qui apparaît dans votre histoire ?</h2>
-    <p class="hint">${S.people.length?'Choisissez ensuite qui apparaît dans chaque souvenir. Touchez un portrait pour l’agrandir.':'Deux à quatre photos par adulte suffisent pour créer son portrait dans le style de l’affiche.'}</p>
+    <p class="hint">${S.people.length?'Les portraits validés pourront être utilisés dans plusieurs souvenirs.':'Une même série de photos peut servir pour plusieurs personnes. Repérez chaque visage et donnez-lui un prénom.'}</p>
     ${cards}
-    <button class="btn" id="addPhotoPerson" type="button" ${S.people.length>=6?'disabled':''}>${S.people.length?'Ajouter une autre personne':'Créer un portrait à partir de photos'}</button>
+    ${cards?'<button class="btn" type="button" id="fpStudio">Créer ou importer les dessins</button>':''}
+    ${S.people.length<6?`<button class="btn ${cards?'ghost':''}" id="addPhotoPerson" type="button">${cards?'Ajouter des personnes':'Choisir mes photos'}</button>`:''}
     <p class="count">${S.people.length} sur 6 personnes · Facultatif</p>`;
 }
 function wireArtists(j){
+  const studio=j.querySelector('#fpStudio');
+  if(studio)studio.onclick=()=>Dossier.openPortraits(S.people,S.people.some(p=>Dossier.count(p)&&!Dossier.drawing(p,drawOf(S)))?'export':'art');
   j.querySelectorAll('[data-artist]').forEach(card=>{
     const p=S.people[+card.dataset.artist];
     const view=card.querySelector('[data-show-art]'),edit=card.querySelector('[data-replace-art]');
@@ -3485,14 +3554,14 @@ const STEP_NAMES = ['Occasion', 'Pour qui', 'Dates', 'Personnages', 'Format', 'S
 let lastStep = 0;
 // Brouillon : le parcours est gardé dans ce navigateur (sans les photos) pour reprendre là où on s'est arrêté.
 const DRAFT_KEY = 'route-du-temps-brouillon';
-const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); return d && d.s && ((d.s.occ && d.s.step > 0)||d.s.people?.some(p=>p.artKey)) ? d : null; } catch (e) { return null; } };
+const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); return d && d.s && ((d.s.occ && d.s.step > 0)||d.dossier||d.s.people?.some(p=>p.artKey||p.illustration)) ? d : null; } catch (e) { return null; } };
 let draftTimer = 0;
 function saveDraft() {
   clearTimeout(draftTimer);
   draftTimer = setTimeout(writeDraft, 400);
 }
 function writeDraft() {
-  if (reopening||(!S.occ&&!S.people.some(activePhoto))) return;
+  if (reopening||(!S.occ&&!S.people.some(p=>activePhoto(p)||p.illustration))) return;
   const people = S.people.map(p => {
     const portrait = portraits.get(p);
     const id=activePhoto(p);
@@ -3568,7 +3637,7 @@ function stepError() {
 function portraitExample(k) {
   const subject=S.people.find(p=>p.open)||S.people[0];
   if(artURL(subject,k))return `<img src="${artURL(subject,k)}" alt="" width="68" height="68">`;
-  if(subject&&!subject.missingArt)return portraitDrawing(subject,'head',false,k);
+  if(subject&&!subject.missingArt&&!subject.illustration)return portraitDrawing(subject,'head',false,k);
   const i=Object.keys(DRAW).indexOf(k);
   return `<svg width="68" height="68" viewBox="${i%3*512} ${i<3?0:512} 512 512" aria-hidden="true" overflow="hidden"><image href="assets/visages.webp" width="1536" height="1024"/></svg>`;
 }
@@ -3591,7 +3660,7 @@ function renderJourney() {
   } else if (S.step === 2) {
     h += `<h2>Où commence la route, où s'arrête-t-elle ?</h2><p class="lead">La route relie ces deux dates. Vos souvenirs viendront se poser entre les deux.</p><div class="dates"><div><label for="start">${oc.sLab}</label><input id="start" type="date" value="${S.start}"></div><div><label for="end">${oc.eLab}</label><input id="end" type="date" value="${S.end}"></div></div>`;
   } else if (S.step === 3) {
-    h += fold(S, 'dessin', 'Style · ' + DRAW[drawOf(S)].label, stylePicker()) + peopleStepHTML();
+    h += peopleStepHTML();
   } else if (S.step === 4) {
     h += `<h2>Quelle taille d'affiche ?</h2><p class="hint">Plus l'affiche est grande, plus elle peut raconter de moments sans devenir illisible.</p>
       <div class="fmt">${Object.entries(FORMATS).filter(([, f]) => !f.toise).map(([k, f]) => `<label><input type="radio" name="fmt" value="${k}" ${S.format === k ? 'checked' : ''}><span><b>${f.label}</b><br><small>jusqu'à ${maxEvents({ format: k })} souvenirs · ${f.price} €</small></span></label>`).join('')}</div>
