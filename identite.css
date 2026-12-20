@@ -308,7 +308,6 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
 #fromPhoto .fp-browser,#fromPhoto #fpManual{border-radius:14px;background:#eff7f5;padding:11px 12px;margin:10px 0 0;line-height:1.3;font-size:.9rem}
 #fromPhoto .fp-browser p,#fpDropHelp,#fromPhoto #fpHelp{font-size:.875rem;line-height:1.35;margin:4px 0}
 #fromPhoto .fp-browser #fpCopy{flex:0 1 auto;padding:5px 12px;min-height:40px;background:white;border-color:#94c0b9}
-#fromPhoto #fpNew{font-size:.87rem;display:inline-flex;align-items:center;color:#006661}
 #fromPhoto #fpURL,#fpDrop{display:block;width:100%;margin-top:7px;min-height:44px;background:white;font-size:1rem;color:#124c47;padding:10px;border:1px solid #8cbcb4;border-radius:10px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #fpDrop:empty::before{content:'Coller ici';color:#53716f;pointer-events:none}
 #fromPhoto #fpHelp{color:#95392d}
@@ -317,3 +316,150 @@ svg[data-portrait-style]:has([data-waiting]){background:radial-gradient(ellipse 
 @media(max-height:630px){#fromPhoto .fp-sample{display:none}#fromPhoto .fp-consent{padding:7px;margin:6px 0}}
 #fromPhoto:has(:is(#fpManual,#fpURL):not([hidden])) [data-fp="start"]>p:first-of-type{display:none}
 #fromPhoto:has(#fpManual:not([hidden])) .fp-browser strong{display:none}
+/* Installation et raccourci de l’atelier */
+.top .install-cta{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:7px 12px;border:1px solid #b5d8d1;background:#edf8f4;border-radius:13px;font:600 .88rem system-ui;color:#065956;cursor:pointer}
+.top .install-cta:hover{background:#d9f1ea}
+#installDialog{width:min(94vw,432px);max-width:96vw;max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:clamp(14px,4vw,24px);border:1px solid #d6e8e3;border-radius:22px;background:#fff;color:#143d3b;overflow:auto;overscroll-behavior:contain}
+#installDialog::backdrop{background:#082c317a}
+#installDialog header{display:flex;align-items:center;gap:10px}
+#installDialog header div{flex:1}
+#installDialog h2{margin:0;font:normal 1.43rem/1.2 var(--serif)}
+#installDialog p,#installDialog ol{font-size:.95rem;line-height:1.4;margin:12px 0}
+#installDialog small{display:block;color:#426761;font-size:.84rem;line-height:1.35}
+#installDialog .btn{width:100%;margin-top:10px;min-height:44px;font-size:.93rem;padding:8px 10px}
+#installBrowser{background:#eef8f4;padding:12px;border-radius:15px}
+#installBrowser p{font-size:.89rem;margin:4px 0}
+#installURL{width:100%;background:#fff;font-size:16px;padding:8px;margin:6px 0;user-select:text;-webkit-user-select:text}
+#systems{display:flex;gap:3px;background:#ecf5f2;padding:4px;border-radius:14px;margin:14px 0 0}
+#systems button{flex:1;font-size:.86rem;color:#134745;min-height:40px;padding:4px 0;border-radius:11px;background:none;border:0;cursor:pointer}
+#systems [aria-pressed=true]{color:white;background:#006565}
+#installDialog ol{padding:0;list-style:none;counter-reset:step}
+#installDialog li{counter-increment:step;position:relative;padding-left:34px;margin:11px 0}
+#installDialog li::before{content:counter(step);position:absolute;left:0;top:0;width:25px;height:25px;line-height:25px;border-radius:50%;text-align:center;font-size:.85rem;font-weight:600;background:#e0f3ed;color:#006565}
+#installDialog :focus-visible,.install-cta:focus-visible{outline:2px solid #008983;outline-offset:2px}
+#fpRotate,#fpUndo,#fpBack,#fpSwitch,#fpStop,#fpCapture{padding-inline:6px;line-height:1.15;display:flex;align-items:center;justify-content:center}
+#fromPhoto #fpRotate,#fromPhoto #fpSwitch{flex:0 0 46px;min-height:44px;padding:5px}
+#fromPhoto #fpInstall{color:#006565;font-size:.87rem;font-weight:600}
+#fromPhoto #fpHelp{font-size:.88rem}
+#fromPhoto #fpHelp[data-busy]{color:#05655e}
+#fromPhoto #fpStage{height:clamp(114px,calc(92dvh - 220px),515px)}
+#fromPhoto #fpCanvas{width:auto;max-height:100%;max-width:100%}
+#fromPhoto #fpVideo[data-rear]{transform:none}
+#fromPhoto #fpStartMsg{font-size:.86rem;color:#345c59}
+.is-installed #fromPhoto .fp-browser{display:none}
+@media(max-width:800px){
+  body>.top{flex-wrap:nowrap;gap:6px;padding-inline:12px}
+  .top .topr{flex-wrap:nowrap;gap:8px}
+  .top .install-cta{min-height:40px;padding:6px 9px;font-size:.83rem;gap:4px}
+  body>.top .logo{gap:6px}
+  .top .logo span{font-size:clamp(1rem,4.7vw,1.3rem)}
+}
+@media(max-width:409px){
+  .top .logo span{max-width:78px;line-height:1.04;font-size:1.04rem}
+  .top .install-cta{padding-inline:7px}
+}
+@media(max-width:348px){
+  .top .install-cta svg{display:none}
+  .top .logo img{width:27px;height:27px}
+  .top .topr{gap:5px}
+  body>.top{padding-inline:8px}
+  .top .navlink{font-size:.78rem}
+}
+@media(display-mode:standalone){
+  body>.top{padding-top:calc(5px + env(safe-area-inset-top))}
+  body.editing #journey{padding-top:calc(8px + env(safe-area-inset-top))}
+  #fromPhoto,#lookDialog,#fpExport{max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  #fromPhoto #fpStage{height:clamp(114px,calc(91dvh - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),515px)}
+  #fromPhoto #fpPreview{height:clamp(108px,calc(94dvh - 341px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),410px)}
+}
+@media(max-height:700px){
+  #installDialog ol,#installDialog p{margin:8px 0;font-size:.9rem}
+  #installDialog h2{font-size:1.27rem}
+  #installDialog li{margin:8px 0}
+  #installDialog .btn{margin-top:6px}
+  #installBrowser{padding:8px 10px}
+}
+#fromPhoto #fpPicker{position:relative;text-align:center;line-height:26px;font-weight:600;overflow:hidden}
+#fromPhoto #fpPicker:focus-within{outline:2px solid #006565;outline-offset:3px}
+#fromPhoto #fpFile{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:pointer;z-index:1}
+#fromPhoto #fpPicker:has(:disabled){opacity:.6}
+#installBrowser summary{cursor:pointer;font-weight:600;min-height:26px;line-height:26px}
+#installDialog #installBrowser p{margin:4px 0}
+#installDialog #installNotice:not(:empty){margin-top:5px}
+#installDialog .x{min-width:36px;min-height:36px;border-radius:12px}
+#installDialog .x:focus-visible{outline-offset:0;outline-color:#95b9b2}
+@media(max-height:710px) {
+  #fromPhoto .fp-consent{margin:7px 0;padding:7px 8px}
+  #fromPhoto .fp-browser,#fromPhoto #fpManual{padding:9px 10px;margin-top:8px}
+  #fromPhoto .fp-muted{margin-top:5px}
+  #fromPhoto:has(#fpManual:not([hidden])) .fp-browser p:first-of-type{display:none}
+  #installDialog #systems{margin-top:8px}
+}
+@media(max-height:590px) {
+  #installDialog>p:first-of-type{display:none}
+  #installDialog ol{margin:6px 0}
+  #installDialog li{margin:6px 0}
+}
+
+/* Atelier de portraits */
+#fromPhoto .duo{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.3fr);gap:10px}
+#fromPhoto .duo label,#fromPhoto .pickStyle{display:grid;gap:4px;min-width:0;margin:0;font-size:.9rem}
+#fromPhoto .duo input,#fromPhoto .duo select,#fromPhoto .pickStyle select{min-width:0;padding:7px 10px;height:44px;background:white;border-color:#accdc7;font-size:1rem}
+#fromPhoto .pickStyle{grid-template-columns:auto minmax(0,1fr);align-items:center;margin-top:8px;gap:12px}
+#fromPhoto .refIntro{margin:14px 0 8px}
+#fromPhoto #fpTips{margin:3px 0;color:#3e605f;font-size:.92rem}
+#fromPhoto #fpRefs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#fromPhoto #fpRefs:empty{display:none}
+#fpRefs>div{position:relative;padding-top:5px}
+#fpRefs button{font:500 .81rem/1.6 system-ui;border:1px solid #c8dfd8;border-radius:12px;background:white;color:#1b534e;width:100%;padding:2px;cursor:pointer}
+#fpRefs button[aria-pressed=true]{background:#006565;color:#fff;border-color:#006565}
+#fpRefs button img{width:100%;display:block;aspect-ratio:1;border-radius:10px}
+#fpRefs button.deleteView{position:absolute;top:-3px;right:-4px;line-height:1;font-size:1.3rem;width:29px;height:29px;padding:0;border-radius:50%;box-shadow:0 2px 6px #00242021}
+#fpRefs button.deleteView::after{content:'';position:absolute;inset:-5px}
+#fromPhoto #fpRemember{flex:none;accent-color:#006565;width:20px;height:20px;margin:0}
+#fromPhoto :is(#fpMake,#fpUse){width:100%;min-height:47px;font-size:1rem}
+#fromPhoto #fpMake{margin-top:11px}
+#fromPhoto:has(#fpMake:not([hidden])) #fpPicker{background:white;border:1px solid #98c5bb;color:#005551;box-shadow:none}
+#fromPhoto.has-refs .fp-browser:not(:has(#fpURL:not([hidden]))) p:first-of-type,#fromPhoto.has-refs .fp-browser:not(:has(#fpURL:not([hidden]))) strong{display:none}
+#fromPhoto.has-refs .fp-browser{background:transparent;padding:0;margin:4px 0}
+#fromPhoto .fp-work{display:grid;gap:12px;text-align:center;padding:80px 20px}
+.fp-work span{margin:auto;border-radius:50%;border:4px solid #b9dfd9;border-top-color:#065f5c;width:40px;height:40px;animation:drawWait 1s linear infinite}
+@keyframes drawWait{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fp-work span{animation:none}}
+#fromPhoto #fpPreview,#artView .artImage{height:clamp(128px,calc(93dvh - 346px),465px);display:grid;place-items:center;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse,#fffefb,#f5f5ec)}
+#fpPreview img,#artView .artImage img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+#artView{width:min(94vw,450px);max-width:96vw;max-height:96dvh;padding:16px;border:1px solid #ccdfda;border-radius:22px;color:#143d3b;background:white;text-align:center}
+#artView::backdrop{background:#082c317a}
+#artView header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}
+#artView h2{margin:0;overflow-wrap:anywhere}
+#artView p{font-size:.94rem;line-height:1.4;margin:12px 0}
+#artView .artImage{height:clamp(164px,calc(94dvh - 245px),490px)}
+#artView .btn{width:100%}
+.artCard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);padding:10px;border-radius:17px;background:#fff;margin-bottom:10px}
+.artCard>div{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.artCard small{display:block;font-size:.85rem;color:#436763;margin-top:4px}
+.artCard .link{font-size:.9rem;min-height:38px;text-align:left}
+.artCard .artThumb{width:clamp(66px,22vw,99px);border:0;background:#f7f8f2;border-radius:12px;padding:0;cursor:zoom-in}
+.artThumb img{width:100%;display:block;aspect-ratio:6/7}
+.artCard .x{min-width:35px;min-height:40px}
+#journey #addPhotoPerson{width:100%;font-size:1rem;min-height:48px}
+button[data-ep]{display:inline-flex;align-items:center;gap:8px}
+button[data-ep] img{background:#f8f8f0;border-radius:45%}
+.memoryScene{text-align:center}
+.memoryScene svg{display:block;max-width:100%;margin:auto}
+@media(max-height:700px){
+  #fromPhoto .refIntro{margin:8px 0}
+  #fromPhoto.has-refs #fpTips{font-size:.86rem}
+  #fromPhoto .fp-browser{padding:7px 10px}
+  #fromPhoto #fpRefs{grid-template-columns:repeat(4,minmax(0,72px))}
+}
+@media(max-width:360px){#fpRefs button{font-size:.74rem}}
+
+#journey .memoryScene{display:grid;grid-template-columns:1fr;gap:2px;justify-items:center;margin:8px 0;padding:8px;background:#fcfcf8;border-radius:16px}
+#journey .memoryScene h4,#journey .memoryScene p{margin:0}
+#journey .memoryScene svg{width:clamp(120px,28dvh,230px);height:auto;aspect-ratio:1}
+#journey .memoryScene p{font-size:.875rem}
+#journey .memoryScene h4{font-size:1rem}
+#journey button[data-ep]{padding:4px 10px}
+#journey button[data-ep] img{width:37px;height:43px}
+@media(max-height:700px){#journey .memoryScene svg{width:clamp(116px,24dvh,168px)}}

@@ -146,7 +146,7 @@ for(const style of Object.keys(DRAW)){
   }
 }
 const draftCode=js.slice(js.indexOf('function writeDraft()'),js.indexOf("window.addEventListener('pagehide'"));
-let draft;
+let draft;global.reopening=null;global.activePhoto=p=>p?.consent&&p?.photos?.[0]?.ref;
 new Function('S','portraits','localStorage','DRAFT_KEY',draftCode+';writeDraft();')(
   {occ:'couple',events:[],people:[imported]},new WeakMap(),{setItem:(_,s)=>draft=s},'test'
 );

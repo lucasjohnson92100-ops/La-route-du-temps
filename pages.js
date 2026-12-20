@@ -39,7 +39,7 @@ function layoutPages(target) {
   const height = box.clientHeight;
   if (height < 30) return;
   const top = content.getBoundingClientRect().top;
-  const ranges = Array.from(content.querySelectorAll('button,input,textarea,select,summary,label,h2,h3,p,.q,.ev,.pcard,.recap,.hw,.disc,.tcard,.tpls,.chips,img')).map(node => {
+  const ranges = Array.from(content.querySelectorAll('button,input,textarea,select,summary,label,h2,h3,p,.q,.ev,.pcard,.artCard,.memoryScene,.recap,.hw,.disc,.tcard,.tpls,.chips,img')).map(node => {
     const rect = node.getBoundingClientRect();
     return {start: Math.floor(rect.top - top), end: Math.ceil(rect.bottom - top)};
   }).filter(r => r.end > r.start && r.end - r.start < height - 4);
