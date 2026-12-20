@@ -37,7 +37,7 @@ assert.ok(!html.includes('id="addPerson"'));
 assert.match(html,/id="fpFile"[^>]+multiple/);
 const slice=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
 const store={url:(id,k)=>'blob:'+id+'-'+k,get:id=>id&&{saved:true}};
-const code=js.split('const expandedSections')[0]+
+const code=read('toiles.js')+js.split('const expandedSections')[0]+
   slice('function memoryArt(', 'const STEPS =')+
   slice('const specialScenes = {', 'function aiHTML(');
 const api=new Function('Carnet',code+';return {S,newPerson,poster,memoryArt,personDesc}') (store);

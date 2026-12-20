@@ -174,7 +174,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--acc)}footer p{margin:.2em
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=mobile22">
+<link rel="stylesheet" href="identite.css?v=toiles25">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -216,16 +216,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--acc)}footer p{margin:.2em
   </div>
 </section>
 
-<section class="wrap" aria-labelledby="t-models">
-  <div class="sec-h pr-rev"><h2 id="t-models">Un décor pour chaque histoire</h2><p class="small">Le modèle suit l'occasion, et vous pouvez en changer.</p></div>
-  <div class="models">
-    <div class="model pr-rev"><div class="mimg" aria-hidden="true"><img src="assets/routes/modele-naissance.jpg" alt="" loading="lazy" width="480" height="977"></div><b>Nuit étoilée</b><small>Naissance · étoiles, nuages et lune</small></div>
-    <div class="model pr-rev"><div class="mimg" aria-hidden="true"><img src="assets/routes/modele-couple.jpg" alt="" loading="lazy" width="480" height="977"></div><b>Deux chemins</b><small>Couple · deux routes qui se rejoignent</small></div>
-    <div class="model pr-rev"><div class="mimg" aria-hidden="true"><img src="assets/routes/modele-anniversaire.jpg" alt="" loading="lazy" width="480" height="977"></div><b>Les années</b><small>Anniversaire · bornes des âges et ballons</small></div>
-    <div class="model pr-rev"><div class="mimg" aria-hidden="true"><img src="assets/routes/modele-mariage.jpg" alt="" loading="lazy" width="480" height="977"></div><b>Vers le grand jour</b><small>Mariage · colombes, fleurs et arche</small></div>
-    <div class="model pr-rev"><div class="mimg" aria-hidden="true"><img src="assets/routes/modele-autre.jpg" alt="" loading="lazy" width="480" height="977"></div><b>Carte au trésor</b><small>Autre · montagnes, mer et croix finale</small></div>
-  </div>
-</section>
+<section class="tplshow" id="modeles" aria-labelledby="tplshowT"></section>
 
 <section class="wrap" aria-labelledby="t-steps">
   <div class="sec-h pr-rev"><h2 id="t-steps">Comment ça marche</h2></div>
@@ -405,6 +396,8 @@ form.addEventListener('submit', async (ev) => {
   }, () => { box.innerHTML = '<h2>Résultats de la précommande</h2><p class="small">Les résultats ne peuvent pas être chargés pour le moment.</p>'; });
 })();
 </script>
+<script src="toiles.js?v=25"></script>
+<script>Toiles.mount(document.getElementById('modeles'));</script>
 <script src="pages.js"></script>
 <script>
 function reservationLayout() {
@@ -412,7 +405,7 @@ function reservationLayout() {
   if (compactScreen.matches && !box) {
     document.body.classList.add('reservation');
     createPages([document.querySelector('main'), document.querySelector('footer')]);
-    if (location.hash === '#reserver') layoutPages(document.querySelector('#reserver'));
+    if (['#reserver','#modeles'].includes(location.hash)) layoutPages(document.querySelector(location.hash));
   } else if (!compactScreen.matches && box) {
     box.disconnect();
     box.nextElementSibling.remove();

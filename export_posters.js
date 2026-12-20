@@ -1,5 +1,5 @@
 // Exporte des affiches d'exemple en SVG autonomes (assets/), à partir du moteur de dessin d'index.html.
-// Usage : NODE_PATH=$(npm root -g) node export_posters.js [--routes]   (Chromium via Playwright)
+// Usage : NODE_PATH=$(npm root -g) node export_posters.js [--routes] [--style=aquarelle]   (Chromium via Playwright)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = __dirname;
@@ -11,7 +11,11 @@ const server = http.createServer((req, res) => fs.readFile(path.join(root, decod
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     await page.goto(`http://localhost:${server.address().port}/`, { waitUntil: 'domcontentloaded' });
     if (routes) {
-      const illustrated = await page.evaluate(() => Object.fromEntries(Object.keys(TPL).map((k) => [k, routePoster(illustratedExample(k))])));
+      const draw = process.argv.find(arg => arg.startsWith('--style='))?.slice(8) || 'aquarelle';
+      const illustrated = await page.evaluate(style => {
+        if (!Toiles.drawings.includes(style)) throw Error('Style inconnu');
+        return Object.fromEntries(Toiles.keys.map(key => [key, Toiles.example(key, style)]));
+      }, draw);
       const folder = path.join(root, 'assets', 'routes');
       for (const [key, svg] of Object.entries(illustrated)) {
         await page.evaluate(async (markup) => {

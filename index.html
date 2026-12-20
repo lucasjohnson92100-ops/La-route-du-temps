@@ -25,8 +25,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 .5
 .hero h1 em{color:var(--acc)}
 .hero p{color:var(--muted);font-size:1.08rem}
 .art{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;box-shadow:0 14px 34px rgba(9,65,73,.18)}
-.art svg,.poster svg{display:block;width:100%;height:auto}
-.hero .art svg{max-height:620px;width:auto;max-width:100%;margin:0 auto}
+.art>svg,.poster>svg{display:block;width:100%;height:auto}
+.hero .art>svg{max-height:620px;width:auto;max-width:100%;margin:0 auto}
 .btn{display:inline-block;background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:11px 24px;font:600 1rem inherit;cursor:pointer;text-decoration:none}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -123,7 +123,7 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
 .intro .m-ttl{animation:m-up .8s .1s both}
 .m-ev.pop{animation:m-pop .55s cubic-bezier(.2,1.3,.4,1) both}
 .m-walk{opacity:0;animation:m-fade .5s 2.3s forwards}
-.m-swap svg{animation:m-fade .45s ease both}
+.m-swap>svg{animation:m-fade .45s ease both}
 /* changement d'étape */
 .go-next>*{animation:m-slideL .45s cubic-bezier(.2,.8,.3,1) calc(var(--k,0)*45ms) both}
 .go-prev>*{animation:m-slideR .45s cubic-bezier(.2,.8,.3,1) calc(var(--k,0)*45ms) both}
@@ -153,7 +153,7 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
 .meter i{transition:width .6s cubic-bezier(.2,.8,.3,1)}
 .meter.full i{background:linear-gradient(90deg,var(--ok),#d8a85c);animation:m-glow 1.6s ease-out 1}
 input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(0,104,104,.12)}
-.poster.tall{background:transparent;box-shadow:none}.poster.tall svg{height:min(82vh,1100px);width:auto;max-width:100%;margin:0 auto;box-shadow:0 12px 30px rgba(9,65,73,.2)}
+.poster.tall{background:transparent;box-shadow:none}.poster.tall>svg{height:min(82vh,1100px);width:auto;max-width:100%;margin:0 auto;box-shadow:0 12px 30px rgba(9,65,73,.2)}
 .toisecard{width:100%}
 .mh{font:1.15rem var(--serif);margin:18px 0 2px}
 .mrow{display:grid;grid-template-columns:1fr 130px 30px;gap:6px;align-items:center;margin:8px 0}
@@ -164,7 +164,7 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(0,1
 @media(max-width:900px){.tgrid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(170px,40%);overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}.tcard{scroll-snap-align:start}}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
 .tcard:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(9,65,73,.16)}
-.tcard .tv svg,.tpl .tv svg{display:block;width:100%;height:auto;border-radius:4px}
+.tcard .tv svg,.tpl .tv>svg{display:block;width:100%;height:auto;border-radius:4px}
 .tcard .tv{margin-bottom:6px}
 .tcard b{font:1.08rem var(--serif);font-weight:400}.tcard small{color:var(--muted);font-size:.84rem}.tcard .go{color:var(--acc);font-size:.85rem;margin-top:4px}
 .tcard:hover .arr{transform:translateX(4px)}.tcard .arr{display:inline-block;transition:transform .2s}
@@ -220,7 +220,7 @@ dialog .confetti{position:absolute}
   .ev{grid-template-columns:46px 1fr 30px}.ev .ei{grid-row:1/4}.ev [data-k=date]{grid-column:2;grid-row:1}.ev .x{grid-column:3;grid-row:1}.ev [data-k=icon]{grid-column:2/4;grid-row:2}.ev [data-k=title]{grid-column:2/4;grid-row:3}
   .more{margin-left:52px}
 }
-#pv{max-width:460px;padding:14px}#pv .pvbox svg{display:block;width:100%;height:auto;max-height:70vh}#pv .pvbox{background:#fff;border-radius:6px;overflow:auto;max-height:72vh}#pv .stats{margin:10px 0 0}#pv .stats span[aria-hidden]{display:none}
+#pv{max-width:460px;padding:14px}#pv .pvbox>svg{display:block;width:100%;height:auto;max-height:70vh}#pv .pvbox{background:#fff;border-radius:6px;overflow:auto;max-height:72vh}#pv .stats{margin:10px 0 0}#pv .stats span[aria-hidden]{display:none}
 /* route illustrée : dévoilement du berceau vers le gâteau, médaillons qui s'ouvrent, décor qui flotte */
 @keyframes r-wipe{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes r-float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-9px) rotate(1.2deg)}}
@@ -269,7 +269,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   .hero,.app{grid-template-columns:minmax(0,1fr)}
   .hero{padding:24px 18px;gap:22px;text-align:center}
   .hero .art{order:0;width: min(72%,280px);margin:auto}
-  .hero .art svg{max-height:48svh}
+  .hero .art>svg{max-height:48svh}
   .hero .ctas,.hero .trust{justify-content:center}
   .hero .ctas{display:flex;flex-direction:column;align-items:center;gap:12px}
   .hero .cta{justify-content:center;width:min(100%,360px)}
@@ -343,7 +343,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   .hero{padding:14px 16px;gap:12px}
   .hero p{margin:8px 0;font-size:.95rem;line-height:1.4}
   .hero .art{width:100%;max-width:180px;padding:5px}
-  .hero .art svg{max-height:28svh}
+  .hero .art>svg{max-height:28svh}
   .hero .trust,.roadline,.app .side,.panel .err:empty,.panel .nav:not(:has(button:not([hidden]))){display:none}
   .discover{margin:0 12px 12px}
   .discover>summary,.fold>summary{cursor:pointer;color:var(--acc);padding:11px 0;font-weight:600;line-height:1.35}
@@ -393,7 +393,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   .panel .count{margin:4px 0}
   .panel .chips{gap:5px}
   .panel .chip{padding:5px 9px}
-  .panel .tpls:not(.draws) .tv svg{max-height:94px}
+  .panel .tpls:not(.draws) .tv>svg{max-height:94px}
   .panel .tpls:not(.draws){grid-template-columns:repeat(3,minmax(0,1fr))}
   .panel .tpls:not(.draws) .tpl{align-items:center}
 }
@@ -406,7 +406,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   body>.hero{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 14px}
   .hero>div:first-child{flex:none}
   .hero .art{flex:1;min-height:0;max-height:40dvh;display:flex;justify-content:center;align-items:center}
-  .hero .art svg{height:100%;max-height:100%;max-width:100%}
+  .hero .art>svg{height:100%;max-height:100%;max-width:100%}
   .hero .ctas{gap:6px;margin-bottom:0}
   body>.discover{flex:none;margin:0 12px;padding-bottom:env(safe-area-inset-bottom)}
   body.browsing>.discover{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=dossier24">
+<link rel="stylesheet" href="identite.css?v=toiles25">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -500,11 +500,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
   <div class="hw reveal"><span class="hwi"><img src="assets/ia/07-premier-anniversaire.png" alt="" width="512" height="512"></span><b>3. Recevez</b><p>Une affiche illustrée, prête à encadrer.</p></div>
 </section>
 
-<section class="tplshow" aria-labelledby="tplshowT">
-  <h2 id="tplshowT">Un modèle pour chaque histoire</h2>
-  <p class="hint">Chaque type d'événement a son décor : choisissez-en un pour démarrer, vous pourrez en changer à la fin.</p>
-  <div class="tgrid" id="tgrid"></div>
-</section>
+<section class="tplshow" id="modeles" aria-labelledby="tplshowT"></section>
 
 <main id="creer" class="app">
   <div class="panel" id="journey" aria-live="polite"></div>
@@ -678,6 +674,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 <script src="gravure.js?v=23"></script>
 <script src="carnet.js?v=24"></script>
 <script src="archive.js?v=24"></script>
+<script src="toiles.js?v=25"></script>
 <script src="dossier.js?v=24"></script>
 <script src="atelier.js?v=photo19"></script>
 <script src="pages.js?v=23"></script>
@@ -2189,7 +2186,7 @@ let personSeq = 0;
 const newPerson = (a = {}) => ({ id: 'p' + ++personSeq, a, photos: [], consent: false, open: true });
 
 const blank = () => ({ people: [], measures: [], dir: 'up', step: 0, occ: '', tpl: '', names: '', title: '', titleEdited: false, start: '', end: '', events: [], theme: 'parchemin', draw: 'carte', format: '30x40', frame: false });
-let S = blank();
+let S = { ...blank(), draw: 'aquarelle' };
 
 const SAMPLE = () => {
   const lea = newPerson({ name: 'Léa', link: 'Notre fille', sex: 'Féminin', birth: '2025-03-12', build: 'Moyenne', skin: 's2', hairstyle: 'Courts', haircolor: 'brun', top: 'rose' });
@@ -2399,7 +2396,7 @@ function tplEnds(c, a, b) {
   return r;
 }
 
-// Exemples de la galerie « Un modèle pour chaque histoire ».
+// Exemples vectoriels pour les exports classiques et la toise.
 const EX = {
   couple: { names: 'Camille & Tom', title: 'Camille & Tom, notre chemin', start: '2018-06-02', end: '2026-06-02', ev: [['2019-08-10', 'Premier voyage', 'ship'], ['2021-01-15', 'Emménagement', 'house'], ['2022-05-01', 'Moka arrive', 'puppy'], ['2025-02-14', 'Fiançailles', 'heart']] },
   anniversaire: { names: 'Paul', title: 'Les 50 ans de Paul', start: '1976-05-04', end: '2026-05-04', ev: [['1982-09-01', "Entrée à l'école", 'school'], ['1998-07-01', 'Diplôme', 'cap'], ['2003-06-14', 'Mariage', 'chapel'], ['2006-03-02', 'Naissance de Jade', 'cradle'], ['2015-08-01', 'Tour du monde', 'ship']] },
@@ -2408,8 +2405,6 @@ const EX = {
 };
 const example = (k) => (k === 'naissance' ? { ...SAMPLE(), theme: TPL.naissance.theme }
   : { ...blank(), occ: k, tpl: k, theme: TPL[k].theme, names: EX[k].names, title: EX[k].title, start: EX[k].start, end: EX[k].end, events: EX[k].ev.map(([date, title, icon]) => ({ date, title, icon, a: {} })) });
-
-const illustratedExample = (k) => k === 'naissance' ? SAMPLE_IA() : { ...example(k), format: 'route' };
 
 let posterId = 0, evSeq = 0;
 const PF = 44; // taille d'un personnage sur l'affiche (2,2 cm de boîte)
@@ -2444,14 +2439,25 @@ CLASSIC_ROUTE.sparks = [[205, 332, 7], [60, 235, 6], [706, 172, 7], [345, 395, 5
 // Emplacements de bas en haut. Les zones de texte restent disponibles sous les médaillons.
 const routeSlots = (n, slots) => n <= 1 ? slots.slice(0, n) : Array.from({ length: n }, (_, i) => slots[Math.round(i * (slots.length - 1) / (n - 1))]);
 function routePoster(s, o = {}) {
-  const route = o.classic ? CLASSIC_ROUTE : {
-    w: FORMATS.route.w, h: FORMATS.route.h, D: 152,
-    img: `assets/routes/${drawOf(s) === 'crayon' ? '' : drawOf(s) + '/'}${tplOf(s)}.webp`,
-  };
+  if (o.classic) return classicPoster(s,o);
+  const style=drawOf(s),oc=OCC[s.occ]||OCC.autre;
+  const events=shownEvents(s).map(e=>{
+    e.id ||= 'e'+ ++evSeq;
+    let scene=memoryArt(e,s);
+    if(!scene&&e===o.lake)scene=lakeScene(o.cast,style).replace('<svg ','<svg width="240" height="240" ');
+    const img=scene?'':currentVignette(e,s)||Toiles.picture(specialScene(e)?.[1]||vigKey(e.icon),style);
+    return {scene,img,date:e.date,title:e.title,pop:o.pop?.has(e.id)};
+  });
+  return Toiles.compose({style,k:tplOf(s),events,title:s.title.trim()||oc.title.replace('{n}',s.names.trim()||'…'),
+    start:s.start,end:s.end,origin:oc.start,intro:o.intro});
+}
+
+// L’animation de la page d’accueil emploie la composition originale de Léa.
+function classicPoster(s,o) {
+  const route=CLASSIC_ROUTE;
   const id = 'p' + posterId++, ink = '#3d3d40', soft = '#6e6e72', paper = '#fbfaf3', oc = OCC[s.occ] || OCC.autre, R = route.D / 2;
   const evs = shownEvents(s), title = s.title.trim() || oc.title.replace('{n}', s.names.trim() || '…');
-  const at = o.classic ? routeSlots(evs.length, route.slots)
-    : evs.map((_, i) => [i % 2 ? 152 : 616, 1180 - Math.round(i * 695 / Math.max(1, evs.length - 1))]);
+  const at=routeSlots(evs.length,route.slots);
   const ts = Math.max(26, Math.min(46, (route.w - 130) / (title.length * 0.5)));
   evs.forEach((e) => (e.id ||= 'e' + ++evSeq));
   const wipe = (y) => (0.35 + 2.5 * (1 - y / route.h)).toFixed(2) + 's'; // la route se dévoile du berceau vers le gâteau : chaque élément apparaît quand elle passe
@@ -2466,26 +2472,10 @@ function routePoster(s, o = {}) {
   if (s.start && s.end) g += `<text class="m-ttl" x="${route.w / 2}" y="120" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="24" fill="${soft}">du ${esc(fmt(s.start))} au ${esc(fmt(s.end))}</text>`;
   const cx0 = route.w / 2;
   g += `<g stroke="${soft}" stroke-width="1.2" fill="none"><path d="M${cx0 - 150} 150H${cx0 - 14}M${cx0 + 14} 150H${cx0 + 150}"/><path d="M${cx0} 141L${cx0 + 3} 147L${cx0 + 9} 150L${cx0 + 3} 153L${cx0} 159L${cx0 - 3} 153L${cx0 - 9} 150L${cx0 - 3} 147Z"/></g>`;
-  const images = evs.map((e) => currentVignette(e, s));
-  if (images.some((img) => !img)) g += `<defs><filter id="${id}-graphite"><feColorMatrix type="saturate" values="0"/></filter></defs>`;
-  evs.forEach((e, i) => {
-    const [cx, cy] = o.lake && evs.length===1 ? [565,845] : at[i], rid = `${id}-r${i}`, halo = `stroke="${paper}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`;
-    g += `<g class="rv${o.pop && o.pop.has(e.id) ? ' pop' : ''}" style="--d:${wipe(cy)}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${paper}"/>`;
-    const illustration=memoryArt(e,s);
-    if(illustration)g+=framedMemory(illustration,cx-R,cy-R,R*2);
-    else if (e===o.lake) {
-      const scene=lakeScene(o.cast,drawOf(s)).replace('<svg ',`<svg x="${cx-R}" y="${cy-R}" width="${R*2}" height="${R*2}" `);
-      g+=`<clipPath id="${rid}-lake"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><g clip-path="url(#${rid}-lake)">${scene}</g>`;
-    } else if (images[i]) g += `<image href="${esc(images[i])}" x="${cx - R}" y="${cy - R}" width="${route.D}" height="${route.D}" style="mix-blend-mode:multiply"/>`;
-    else {
-      const drawing = tint(VIG[vigKey(e.icon)].body, rid + '-', ink, paper, recolor(e));
-      const cast = groupOf(e, R * 1.18, R * 1.5, s.people);
-      const vignetteSize = R * (cast.length ? 1.08 : 1.56);
-      const figures = cast.map((m, j) => `<svg x="${cx + m.dx - m.w / 2}" y="${cy + R * 0.62 - PFOOT * m.w}" width="${m.w}" height="${m.w}" viewBox="0 0 240 240">${personBody(m.p, m.cat, rid + '-person' + j + '-', ink, paper, {...m.o,style:drawOf(s)})}</svg>`).join('');
-      g += `<circle cx="${cx}" cy="${cy}" r="${R - 3}" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="2 4"/>
-        <symbol id="${rid}" viewBox="0 0 240 240">${drawing}</symbol>
-        <g filter="url(#${id}-graphite)"><use href="#${rid}" opacity="${cast.length ? '.55' : '.8'}" x="${cx - vignetteSize / 2}" y="${cy - R * 0.78}" width="${vignetteSize}" height="${vignetteSize}"/></g>${figures}`;
-    }
+  evs.forEach((e,i)=>{
+    const [cx,cy]=at[i],halo=`stroke="${paper}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"`;
+    g+=`<g class="rv" style="--d:${wipe(cy)}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${paper}"/>
+      <image href="${esc(e.img)}" x="${cx-R}" y="${cy-R}" width="${route.D}" height="${route.D}" style="mix-blend-mode:multiply"/>`;
     g += `<text x="${cx}" y="${cy + R + 14}" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="17" fill="${soft}" ${halo}>${esc(fmt(e.date))}</text>`;
     wrap(e.title.trim(), 17).forEach((ln, k) => { g += `<text x="${cx}" y="${cy + R + 38 + k * 24}" text-anchor="middle" font-family="${SERIF}" font-size="23" fill="${ink}" ${halo}>${esc(ln)}</text>`; });
     g += '</g>';
@@ -3178,7 +3168,7 @@ function lakeScene(people,style) {
 }
 function studioRoute(people,style) {
   const name=people.map(p=>p.a.name?.trim()).filter(Boolean).join(' et ');
-  const events=shownEvents(S).map(e=>({...e}));
+  const events=shownEvents(S);
   const sample={date:S.end||todayStr(),title:'Au bord du lac',icon:'ship',a:{},people:[]};
   const state={...S,format:'route',occ:S.occ||'autre',tpl:S.tpl||'autre',draw:style,
     title:S.title.trim() || (name?'Les souvenirs de '+name:'Nos souvenirs'),
@@ -3586,6 +3576,7 @@ function stylePicker() {
   return `<div class="tpls draws">${Object.entries(DRAW).map(([k, d]) => `<button type="button" class="tpl" data-draw="${k}" aria-pressed="${drawOf(S) === k}"><span class="tv">${S.step===3 ? portraitExample(k) : `<img src="assets/evenements/${k}/sourire.webp" alt="" width="68" height="68">`}</span><b>${d.label}</b></button>`).join('')}</div>`;
 }
 function renderJourney() {
+  modelGallery.setStyle(drawOf(S));
   const oc = OCC[S.occ];
   S.maxStep = Math.max(S.maxStep || 0, S.step);
   saveDraft();
@@ -3593,7 +3584,7 @@ function renderJourney() {
     <div class="stepper">${STEP_NAMES.map((nm, i) => `<div class="stw${i === S.step ? ' cur' : ''}"><button type="button" class="sd${i < S.step ? ' done' : ''}${i === S.step ? ' cur' : ''}" data-goto="${i}" title="${nm}" aria-label="Étape ${i + 1} : ${nm}" ${i <= S.maxStep && i !== S.step ? '' : 'disabled'}>${i < S.step ? '✓' : i + 1}</button><span class="sl">${nm}</span></div>`).join('')}</div>
     <p class="step"><b>${STEP_NAMES[S.step]}</b> · étape ${S.step + 1} sur ${STEPS}${S.step < STEPS - 1 ? ` · encore ${STEPS - 1 - S.step}` : ' · la dernière'}</p>`;
   if (S.step === 0) {
-    h += `${resumeHTML()}<button type="button" data-pack class="packLink link">Ouvrir un dossier</button><h2>Quelle occasion fêtez-vous ?</h2><p class="lead">Un clic, et l'affiche s'adapte tout de suite : décor, titre, souvenirs suggérés.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
+    h += `${resumeHTML()}<button type="button" data-pack class="packLink link">Ouvrir un dossier</button><h2>Quelle occasion fêtez-vous ?</h2>${Toiles.dropdown(drawOf(S))}<div class="occs occ-choices">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}"><img width="48" height="60" alt="" src="${Toiles.background(k,drawOf(S))}"><span>${o.label}</span></button>`).join('')}</div>`;
   } else if (S.step === 1) {
     h += `<h2>Pour qui est cette affiche ?</h2><p class="lead">Les prénoms et le titre s'écrivent en haut de l'affiche, vous les verrez dans l’aperçu.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
       <label for="title">Titre de l'affiche</label><input id="title" value="${esc(S.title || oc.title.replace('{n}', S.names.trim() || '…'))}" maxlength="48"><p class="hint">Proposé automatiquement, vous pouvez le modifier.</p>`;
@@ -3621,9 +3612,9 @@ function renderJourney() {
   } else {
     const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), RT = !!FORMATS[S.format].route, n = shownEvents(S).length, np = S.people.length;
     const sec = (num, t, body) => compactScreen.matches ? fold(S, 'style-' + num, t, body) : `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
-    h += `<h2>Le style de votre affiche</h2><button type="button" data-pack class="packLink link">Préparer le dossier et importer les dessins →</button><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
+    h += `<h2>Le style de votre affiche</h2><button type="button" data-pack class="packLink link">Préparer le dossier et importer les dessins →</button><p class="lead">Le style s’applique au décor, aux croquis et aux souvenirs. Les dessins importés restent associés à leur style.</p>`
       + sec(1, 'Style de dessin', stylePicker())
-      + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
+      + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
       + (RT ? '' : sec(3, 'Sens de la route', `${FORMATS[S.format].toise ? '<p class="hint">La toise monte toujours, comme une règle.</p>' : `<div class="chips"><button type="button" class="chip" data-dir="up" aria-pressed="${S.dir !== 'down'}">↑ Elle monte : départ en bas</button><button type="button" class="chip" data-dir="down" aria-pressed="${S.dir === 'down'}">↓ Elle descend : départ en haut</button></div><p class="hint">Dans les deux cas, le premier souvenir est posé au départ de la route.</p>`}`)
       ) + sec(RT ? 3 : 4, RT ? 'Finition' : 'Couleurs et finition', `${RT ? '' : dk === 'trait' ? '<p class="hint">En trait noir et blanc, l\'affiche reste en noir sur blanc : les couleurs ne s\'appliquent pas.</p>' : `<div class="chips">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="chip" data-theme="${k}" aria-pressed="${S.theme === k}">${t.label}</button>`).join('')}</div>`}
         <label class="fmt" style="margin-top:12px;display:flex"><span style="display:flex;gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400"><input type="checkbox" id="frame" ${S.frame ? 'checked' : ''} style="width:auto">Ajouter un cadre (+ ${FRAME_PRICE} €)</span></label>`)
@@ -3793,10 +3784,12 @@ function currentVignette(e, s = S) {
   const personal = personalVignette(e, s);
   const scene = specialScene(e);
   if (e.people?.length && eventPeople(e,s.people).length) return personal;
-  if (!scene && (e.people?.length || Object.values(e.a || {}).some(Boolean) || e.els?.length)) return personal;
+  if(!FORMATS[s.format].route&&!scene&&(Object.values(e.a||{}).some(Boolean)||e.els?.length))return personal;
   return personal || `assets/evenements/${drawOf(s)}/${scene?.[1] || vigKey(e.icon)}.webp`;
 }
 function personalVignette(e, s = S) {
+  if(e.img?.startsWith('assets/ia/')&&drawOf(s)!=='crayon')return '';
+  if(e.img?.startsWith('assets/evenements/')&&!e.img.startsWith('assets/evenements/'+drawOf(s)+'/'))return '';
   const key = vignetteKeys.get(e);
   return e.img && (!key || key === JSON.stringify(vignetteSpec(e, s))) ? e.img : '';
 }
@@ -3863,7 +3856,7 @@ function update(o = {}) {
   const pop = o.intro ? new Set() : new Set(keys.filter((k) => !shownKeys.has(k)));
   shownKeys = new Set(keys);
   const box = $('#poster'), demo = !S.occ;
-  box.innerHTML = demo ? routePoster(DEMO, { intro: o.intro }) : poster(S, { intro: o.intro, pop });
+  box.innerHTML = demo ? Toiles.example('naissance',drawOf(S)) : poster(S, { intro: o.intro, pop });
   box.classList.toggle('demo', demo);
   box.classList.toggle('tall', demo || !!(FORMATS[S.format].toise || FORMATS[S.format].route));
   if (o.swap) { box.classList.remove('m-swap'); void box.offsetWidth; box.classList.add('m-swap'); }
@@ -3922,7 +3915,7 @@ function syncCompactLayout() {
     details.className = 'discover';
     details.innerHTML = '<summary>Explorer les modèles</summary>';
     gallery.before(details);
-    const sections = [gallery, $('.how'), $('.tplshow')];
+    const sections = [$('.tplshow'),gallery,$('.how')];
     details.append(...sections);
     createPages(sections);
     details.ontoggle = () => {
@@ -3956,7 +3949,13 @@ syncCompactLayout();
 if (location.hash === '#creer') showCreator();
 function wire() {
   const j = $('#journey');
-  j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) { S.format = 'route'; if(!S.people.some(activePhoto))S.draw = 'crayon'; } S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
+  const firstStyle=j.querySelector('[data-medium-select]');
+  if(firstStyle)firstStyle.onchange=()=>{
+    S.draw=firstStyle.value;
+    renderJourney();update({swap:true});
+    j.querySelector('[data-medium-select]')?.focus({preventScroll:true});
+  };
+  j.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = () => { S.occ = b.dataset.occ; S.tpl = S.occ; if (!S.maxStep) S.format = 'route'; S.theme = TPL[S.occ].theme; if (!S.titleEdited) S.title = ''; S.step = 1; renderJourney(); update({ intro: true }); }));
   j.querySelectorAll('[data-tpl]').forEach((b) => (b.onclick = () => { S.tpl = b.dataset.tpl; S.theme = TPL[S.tpl].theme; renderJourney(); update({ intro: true }); }));
   const on = (sel, ev, fn) => { const el = j.querySelector(sel); if (el) el['on' + ev] = fn; };
   on('#names', 'input', (e) => { S.names = e.target.value; if (!S.titleEdited) $('#title').value = OCC[S.occ].title.replace('{n}', S.names.trim() || '…'); update(); });
@@ -4157,15 +4156,26 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(pr
   });
 }
 
-$('#tgrid').innerHTML = Object.entries(TPL).map(([k, t]) => `<button type="button" class="tcard" data-start="${k}"><span class="tv rt">${routePoster(illustratedExample(k))}</span><b>${t.label}</b><small>${OCC[k].label} · ${t.desc}</small><span class="go">Commencer avec ce modèle →</span></button>`).join('');
-$('#tgrid').onclick = (ev) => {
-  const b = ev.target.closest('[data-start]');
-  if (!b) return;
-  const k = b.dataset.start;
-  S.people.forEach(clearPhotos); S = { ...blank(), occ: k, tpl: k, theme: TPL[k].theme, step: 1, format: 'route' };
-  lastStep = 0; renderJourney(); update({ intro: true });
-  if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' });
-};
+function startCanvas(k,style){
+  const previous=!S.occ&&!S.people.length&&readDraft();
+  if(previous&&!confirm('Créer une nouvelle affiche avec ce modèle ? Le brouillon précédent sera remplacé.'))return;
+  if(S.occ&&S.occ!==k&&S.events.length&&!confirm('Changer d’occasion et commencer une nouvelle liste de souvenirs ? Vos portraits seront conservés.'))return;
+  if(S.occ&&S.occ!==k){
+    const people=S.people;
+    S.events.forEach(e=>Dossier.forget(e));
+    Object.assign(S,blank(),{people});
+    if(Dossier.key(S))Dossier.save(S).catch(()=>err('Enregistrement des portraits indisponible sur cet appareil.'));
+  }
+  Object.assign(S,{occ:k,tpl:k,draw:style,theme:TPL[k].theme,step:1,format:'route'});
+  lastStep=0;renderJourney();update({intro:true});
+  if(compactScreen.matches)showCreator();else $('#creer').scrollIntoView({behavior:'smooth'});
+}
+const modelGallery=Toiles.mount($('#modeles'),{
+  style:drawOf(S),onStart:startCanvas,
+  onStyle(style){
+    if(S.step===0&&!S.occ){S.draw=style;renderJourney();update({swap:true})}
+  }
+});
 for(const id of ['#pvbox','#lookImage']){
   const panel=$(id);
   panel.closest('dialog').addEventListener('close',()=>{
@@ -4184,8 +4194,8 @@ $('#sampleIA').onclick = () => {
 };
 if ($('#sample')) $('#sample').onclick = () => { S.people.forEach(clearPhotos); S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 function heroPlay() {
-  const left = routePoster({ ...illustratedExample('couple'), draw: 'aquarelle' });
-  const right = routePoster({ ...illustratedExample('anniversaire'), draw: 'enfant' });
+  const left = Toiles.example('couple','aquarelle');
+  const right = Toiles.example('anniversaire','enfant');
   const center = routePoster(SAMPLE_IA(), { classic: true, anim: true });
   $('#heroArt').innerHTML = left + right + center;
 }
@@ -4202,9 +4212,24 @@ document.documentElement.classList.add('js');
   } else items.forEach((el) => el.classList.add('in'));
 }
 $('#replay').onclick = () => { if (compactScreen.matches) $('.discover').open = false; scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(heroPlay, 450); };
-const DEMO = SAMPLE_IA();
 renderJourney();
 update({ intro: true });
+function openModels(){
+  if(location.hash!=='#modeles')return;
+  if(compactScreen.matches){
+    showCreator(false);$('.discover').open=true;screenPage=0;queueLayout();
+  }else requestAnimationFrame(()=>$('#modeles').scrollIntoView({block:'start'}));
+}
+window.addEventListener('hashchange',openModels);
+openModels();
+{
+  const args=new URLSearchParams(location.search);
+  const k=args.get('modele'),style=args.get('dessin');
+  if(Toiles.keys.includes(k)&&Toiles.drawings.includes(style)){
+    history.replaceState(null,'',location.pathname+'#creer');
+    startCanvas(k,style);
+  }
+}
 
 // Démonstration isolée du brouillon et des personnes de l'affiche.
 const portraitGallery = [

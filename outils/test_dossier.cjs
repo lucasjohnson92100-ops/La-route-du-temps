@@ -4,7 +4,7 @@ const root=process.argv[2]||path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const js=read('index.html').split('<script>')[1].split('</script>')[0];
 const slice=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
-const code=js.split('const expandedSections')[0]+
+const code=read('toiles.js')+js.split('const expandedSections')[0]+
   slice('function memoryArt(', 'const STEPS =')+
   slice('const specialScenes = {', 'function aiHTML(');
 const jpeg=new Blob(['identifying bytes'],{type:'image/jpeg'});
