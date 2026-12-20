@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=portraits23">
+<link rel="stylesheet" href="identite.css?v=dossier24">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -587,7 +587,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
       <p id="fpCopyInfo" role="status"></p>
     </div>
     <p class="fp-muted" id="fpFormats">JPEG, PNG ou WebP · 24 Mo par photo<br>HEIC et AVIF selon le navigateur</p>
-    <p class="fp-muted">Traitement sur cet appareil. Les photos sont effacées à la fermeture.</p>
+    <p class="fp-muted">Traitement sur cet appareil. À la validation, vous pourrez garder des copies temporaires pour le dossier.</p>
   </div>
   <div data-fp="camera" hidden>
     <p id="fpCameraHelp" role="status">Autorisez la caméra pour prendre une photo.</p>
@@ -608,9 +608,10 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
     <div id="fpPreview"></div>
     <div class="fp-actions"><button type="button" class="link" id="fpReframe">Revoir les photos</button><button type="button" class="link" id="fpSave">Télécharger</button></div>
     <label class="pickStyle">Style de l’affiche<select id="fpFinalStyle"></select></label>
-    <label class="fp-consent"><input type="checkbox" id="fpRemember" checked> Retrouver les dessins dans mon brouillon sur ce navigateur.</label>
+    <label class="fp-consent"><input type="checkbox" id="fpCopies"> Garder ces photos pour le dossier jusqu’au rechargement de la page.</label>
+    <label class="fp-consent"><input type="checkbox" id="fpRemember" checked> Enregistrer les croquis dans mon brouillon sur cet appareil.</label>
     <button class="btn" type="button" id="fpUse">Garder ce portrait</button>
-    <p class="fp-muted">Le dessin sera repris dans les souvenirs où vous choisissez cette personne.</p>
+    <p class="fp-muted">Ce croquis est provisoire. Vous pourrez le remplacer par le portrait validé dans « Mon dossier ».</p>
   </div>
   <p id="fpMessage" role="status"></p>
 </dialog>
@@ -664,8 +665,20 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 
 <footer><svg class="fdoodle" viewBox="0 0 200 24" aria-hidden="true"><path pathLength="1" d="M2 14C30 2 50 24 80 12S130 2 160 14 190 16 198 10"/></svg><p>La route du temps · maquette non contractuelle, prix indicatifs</p><p><a href="precommande.html">Précommande</a> · <a href="#creer">Créer mon affiche</a></p></footer>
 
+<dialog id="pack" aria-labelledby="pkTitle">
+  <div class="pkHeader"><img src="assets/logo.png" alt=""><h2 id="pkTitle">Mon dossier</h2><button type="button" aria-label="Fermer le dossier" data-do="close">×</button></div>
+  <nav aria-label="Création des illustrations">
+    <button type="button" data-tab="export">Dossier</button>
+    <button type="button" data-tab="art">Dessins</button>
+    <button type="button" data-tab="poster">Affiche</button>
+  </nav>
+  <div class="pkPane"></div>
+  <div role="status" hidden></div>
+</dialog>
 <script src="gravure.js?v=23"></script>
-<script src="carnet.js?v=23"></script>
+<script src="carnet.js?v=24"></script>
+<script src="archive.js?v=24"></script>
+<script src="dossier.js?v=24"></script>
 <script src="atelier.js?v=photo19"></script>
 <script src="pages.js?v=23"></script>
 <script>
@@ -2594,6 +2607,8 @@ function groupOf(e, V, avail, people) {
 }
 
 function artURL(p,k=drawOf(S)){
+  const final=typeof Dossier!=='undefined'&&Dossier.url(p,k);
+  if(final)return final;
   const id=activePhoto(p);
   return id&&typeof Carnet!=='undefined'?Carnet.url(id,k):'';
 }
@@ -3041,7 +3056,7 @@ async function importPhoto(person){
     preview.replaceChildren(img);style.value=finish.value;
   }
   name.value=p.a.name||'';
-  remember.checked=true;
+  remember.checked=true;$('#fpCopies').checked=false;
   const captions={trait:'Trait noir',crayon:'Crayon',bd:'BD en couleurs',carte:'Carte ancienne',enfant:'Livre jeunesse',aquarelle:'Aquarelle'};
   for(const field of [style,finish]){
     field.replaceChildren(...Object.keys(DRAW).map(k=>new Option(captions[k],k)));
@@ -3066,7 +3081,7 @@ async function importPhoto(person){
   };
   function lock(value){
     saving=value;
-    for(const node of [use,remember,finish,$('#fpReframe'),dlg.querySelector('[data-discard]')])node.disabled=value;
+    for(const node of [use,remember,$('#fpCopies'),finish,$('#fpReframe'),dlg.querySelector('[data-discard]')])node.disabled=value;
     use.textContent=value?'Enregistrement…':'Garder ce portrait';
   }
   lock(false);
@@ -3076,7 +3091,9 @@ async function importPhoto(person){
     lock(true);
     let id;
     try{
+      const copies=$('#fpCopies').checked?await Dossier.photoCopies(refs):null;
       id=await Carnet.keep(files,refs.length,remember.checked);
+      if(copies)Carnet.get(id).sources=copies;
       const old=activePhoto(p);
       if(old&&Carnet.get(old)?.saved)await Carnet.remove(old);
       else if(old)Carnet.close(old);
@@ -3084,11 +3101,14 @@ async function importPhoto(person){
       if(id)Carnet.remove(id).catch(()=>Carnet.close(id));
       lock(false);return warn('Enregistrement local impossible. Décochez la case pour garder le dessin pendant cette visite, ou téléchargez-le.');
     }
+    Dossier.forget(p);
+    if(!adding)Dossier.clearScenes(S,p);
     if(adding)S.people.push(p);
     p.photos=[{ref:id}];p.consent=true;p.open=false;
     delete p.missingArt;
     p.a={name:name.value.trim(),cat:'Adulte'};
     portraits.delete(p);S.draw=finish.value;
+    if(Dossier.key(S))await Dossier.save(S).catch(()=>warn('Brouillon incomplet. Téléchargez le dossier pour conserver vos dessins.'));
     const fromHome=!document.body.classList.contains('editing')&&compactScreen.matches;
     lock(false);dlg.close();
     if(!S.occ)S.step=0;
@@ -3401,11 +3421,12 @@ function randomLook(p) {
 
 function showArt(p){
   const dlg=$('#artView'),rec=Carnet.get(activePhoto(p)),k=drawOf(S);
-  if(!rec)return;
+  const final=Dossier.drawing(p,k);
+  if(!rec&&!final)return;
   $('#artTitle').textContent=p.a.name;
-  dlg.querySelector('.artImage').innerHTML=`<img src="${rec.urls[k]}" alt="Portrait de ${esc(p.a.name)}">`;
-  dlg.querySelector('p').textContent=DRAW[k].label+' · '+rec.count+' photos. '+(rec.saved?'Dessin enregistré dans ce navigateur.':'Dessin disponible pour cette visite.')+' Choisissez '+p.a.name+' dans les détails de chaque souvenir.';
-  dlg.querySelector('.btn').onclick=()=>Carnet.download(rec.files,k);
+  dlg.querySelector('.artImage').innerHTML=`<img src="${artURL(p,k)}" alt="Portrait de ${esc(p.a.name)}">`;
+  dlg.querySelector('p').textContent=final?'Portrait validé · '+DRAW[k].label:DRAW[k].label+' · '+rec.count+' photos. '+(rec.saved?'Dessin enregistré dans ce navigateur.':'Dessin disponible pour cette visite.')+' Choisissez '+p.a.name+' dans les détails de chaque souvenir.';
+  dlg.querySelector('.btn').onclick=()=>Carnet.download(final?{[k]:final.blob}:rec.files,k);
   dlg.querySelector('.x').onclick=()=>dlg.close();
   dlg.onclose=()=>{dlg.querySelector('.artImage').replaceChildren();dlg.querySelector('.btn').onclick=null};
   dlg.showModal();
@@ -3413,9 +3434,9 @@ function showArt(p){
 function peopleStepHTML(){
   const cards=S.people.map((p,i)=>{
     const rec=Carnet.get(activePhoto(p)),name=esc(p.a.name||'Sans prénom');
-    const view=rec?`<button type="button" class="artThumb" data-show-art aria-label="Agrandir le portrait de ${name}"><img src="${artURL(p)}" alt=""></button>`:'';
+    const view=artURL(p)?`<button type="button" class="artThumb" data-show-art aria-label="Agrandir le portrait de ${name}"><img src="${artURL(p)}" alt=""></button>`:'';
     return `<article class="artCard" data-artist="${i}">${view}
-      <div><strong>${name}</strong><small>${rec?rec.count+' photos · '+(rec.saved?'Dessin enregistré':'Cette visite'):p.missingArt?'Dessin indisponible sur cet appareil':'Personnage de l’ancien modèle'}</small>
+      <div><strong>${name}</strong><small>${Dossier.drawing(p,drawOf(S))?'Portrait validé':rec?rec.count+' photos · '+(rec.saved?'Dessin enregistré':'Cette visite'):p.missingArt?'Dessin indisponible sur cet appareil':'Personnage de l’ancien modèle'}</small>
       ${canUsePhoto(p)?`<button class="link" type="button" data-replace-art>${rec?'Refaire le portrait':'Ajouter des photos'}</button>`:'<small>Photos réservées aux adultes.</small>'}</div>
       <button type="button" class="x" data-delete-art aria-label="Supprimer ${name}">×</button></article>`;
   }).join('');
@@ -3437,8 +3458,10 @@ function wireArtists(j){
         const id=activePhoto(p);
         if(Carnet.get(id)?.saved)await Carnet.remove(id);
         clearPhotos(p);
+        Dossier.forget(p);Dossier.clearScenes(S,p);
         S.people=S.people.filter(q=>q!==p);
         S.events.forEach(e=>{e.people=(e.people||[]).filter(key=>key!==p.id)});
+        if(Dossier.key(S))await Dossier.save(S);
         renderJourney();update();writeDraft();
       }catch{err('Suppression impossible. Vérifiez le stockage du navigateur.')}
     };
@@ -3447,6 +3470,8 @@ function wireArtists(j){
 // Chaque souvenir utilise directement le dessin approuvé, aux mêmes proportions.
 // Le décor est l’illustration de l’événement dans le style de l’affiche.
 function memoryArt(e,s){
+  const final=typeof Dossier!=='undefined'&&Dossier.url(e,drawOf(s));
+  if(final)return `<image href="${final}" width="240" height="240" preserveAspectRatio="xMidYMid meet"/>`;
   const style=drawOf(s),cast=eventPeople(e,s.people).filter(p=>artURL(p,style));
   if(!cast.length)return '';
   const count=cast.length,slot=[0,147,118,92][count],gap=[0,0,96,74][count];
@@ -3485,7 +3510,7 @@ function writeDraft() {
     return { ...p, artKey, missingArt:id&&!artKey?true:p.missingArt, photos: [], consent: false, portrait: portrait?.img ? { key: portrait.key, img: portrait.img } : undefined };
   });
   const events = S.events.map(({ genBusy, genErr, ...e }, i) => ({ ...e, imageKey: vignetteKeys.get(S.events[i]) }));
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), s: { ...S, illustratedStyles: true, people, events } })); }
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), dossier:typeof Dossier!=='undefined'?Dossier.key(S):undefined, s: { ...S, illustratedStyles: true, people, events } })); }
   catch { err('Le navigateur ne peut pas enregistrer ce brouillon. Gardez cette page ouverte.'); }
 }
 window.addEventListener('pagehide', writeDraft);
@@ -3507,6 +3532,7 @@ function restoreProject(d){
       }
       if(p.portrait){portraits.set(p,p.portrait);delete p.portrait}
     }
+    if(typeof Dossier!=='undefined')await Dossier.restore(restored,d.dossier).catch(()=>{missing=true});
     if(S!==initial||initial.occ)return;
     S=restored;
     if(!d.s.illustratedStyles&&S.format==='route')S.draw='crayon';
@@ -3522,6 +3548,7 @@ async function clearDraft(){
   const d=readDraft();
   try{
     for(const p of d?.s.people||[])if(p.artKey)await Carnet.remove(p.artKey);
+    if(typeof Dossier!=='undefined')await Dossier.remove(d?.dossier);
     localStorage.removeItem(DRAFT_KEY);renderJourney();
   }catch{err('Impossible d’effacer les dessins. Vérifiez le stockage du navigateur.')}
 }
@@ -3566,7 +3593,7 @@ function renderJourney() {
     <div class="stepper">${STEP_NAMES.map((nm, i) => `<div class="stw${i === S.step ? ' cur' : ''}"><button type="button" class="sd${i < S.step ? ' done' : ''}${i === S.step ? ' cur' : ''}" data-goto="${i}" title="${nm}" aria-label="Étape ${i + 1} : ${nm}" ${i <= S.maxStep && i !== S.step ? '' : 'disabled'}>${i < S.step ? '✓' : i + 1}</button><span class="sl">${nm}</span></div>`).join('')}</div>
     <p class="step"><b>${STEP_NAMES[S.step]}</b> · étape ${S.step + 1} sur ${STEPS}${S.step < STEPS - 1 ? ` · encore ${STEPS - 1 - S.step}` : ' · la dernière'}</p>`;
   if (S.step === 0) {
-    h += `${resumeHTML()}<h2>Quelle occasion fêtez-vous ?</h2><p class="lead">Un clic, et l'affiche s'adapte tout de suite : décor, titre, souvenirs suggérés.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
+    h += `${resumeHTML()}<button type="button" data-pack class="packLink link">Ouvrir un dossier</button><h2>Quelle occasion fêtez-vous ?</h2><p class="lead">Un clic, et l'affiche s'adapte tout de suite : décor, titre, souvenirs suggérés.</p><div class="occs">${Object.entries(OCC).map(([k, o]) => `<button type="button" class="occ" data-occ="${k}" aria-pressed="${S.occ === k}">${iconSvg(o.ic)}<span>${o.label}</span></button>`).join('')}</div>`;
   } else if (S.step === 1) {
     h += `<h2>Pour qui est cette affiche ?</h2><p class="lead">Les prénoms et le titre s'écrivent en haut de l'affiche, vous les verrez dans l’aperçu.</p><label for="names">${oc.who}</label><input id="names" value="${esc(S.names)}" maxlength="40" placeholder="${S.occ === 'couple' || S.occ === 'mariage' ? 'Camille & Tom' : 'Léa'}">
       <label for="title">Titre de l'affiche</label><input id="title" value="${esc(S.title || oc.title.replace('{n}', S.names.trim() || '…'))}" maxlength="48"><p class="hint">Proposé automatiquement, vous pouvez le modifier.</p>`;
@@ -3594,7 +3621,7 @@ function renderJourney() {
   } else {
     const price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0), dk = drawOf(S), RT = !!FORMATS[S.format].route, n = shownEvents(S).length, np = S.people.length;
     const sec = (num, t, body) => compactScreen.matches ? fold(S, 'style-' + num, t, body) : `<section class="fsec"><h3><span class="sn">${num}</span>${t}</h3>${body}</section>`;
-    h += `<h2>Le style de votre affiche</h2><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
+    h += `<h2>Le style de votre affiche</h2><button type="button" data-pack class="packLink link">Préparer le dossier et importer les dessins →</button><p class="lead">Dernière étape : choisissez le look. À chaque choix, l'aperçu se met à jour.</p>`
       + sec(1, 'Style de dessin', stylePicker())
       + sec(2, 'Modèle de décor', `<div class="tpls">${Object.entries(TPL).map(([k, t]) => `<button type="button" class="tpl" data-tpl="${k}" aria-pressed="${tplOf(S) === k}"><span class="tv">${poster({ ...S, tpl: k, theme: t.theme, events: [] })}</span><b>${t.label}</b></button>`).join('')}</div><p class="hint">${TPL[tplOf(S)].desc[0].toUpperCase() + TPL[tplOf(S)].desc.slice(1)}.</p>`)
       + (RT ? '' : sec(3, 'Sens de la route', `${FORMATS[S.format].toise ? '<p class="hint">La toise monte toujours, comme une règle.</p>' : `<div class="chips"><button type="button" class="chip" data-dir="up" aria-pressed="${S.dir !== 'down'}">↑ Elle monte : départ en bas</button><button type="button" class="chip" data-dir="down" aria-pressed="${S.dir === 'down'}">↓ Elle descend : départ en haut</button></div><p class="hint">Dans les deux cas, le premier souvenir est posé au départ de la route.</p>`}`)
@@ -3774,15 +3801,9 @@ function personalVignette(e, s = S) {
   return e.img && (!key || key === JSON.stringify(vignetteSpec(e, s))) ? e.img : '';
 }
 function aiHTML(e) {
-  const scene=memoryArt(e,S);
-  if(scene)return `<div class="gen memoryScene"><h4>Dessin de ce souvenir</h4>${framedMemory(scene,0,0,240)}<p class="hint">${esc(eventPeople(e).filter(p=>artURL(p)).map(p=>p.a.name).join(' · '))} · ${DRAW[drawOf(S)].label}</p></div>`;
-  const img = personalVignette(e);
-  const busy = !!e.genBusy, tail = `<p class="hint">La scène se dessine après vos précisions, à partir des personnages et du décor choisis. Comptez 10 à 20 secondes. ${GEN_MAX - genCount} essais restants sur cette visite.</p>`;
-  return `<div class="gen"><h4>Dessin de ce souvenir</h4>
-    ${img ? `<div class="genimg"><img src="${esc(img)}" alt="Dessin généré pour ce souvenir"></div>` : e.img ? '<p class="hint">Le souvenir a changé. Vous pouvez générer son nouveau dessin.</p>' : ''}
-    ${e.genErr ? `<p class="warn" role="alert">${esc(e.genErr)}</p>` : ''}
-    <div class="row"><button type="button" class="btn small" data-gen ${busy || genCount >= GEN_MAX ? 'disabled' : ''}>${busy ? 'Dessin en cours…' : e.img ? 'Redessiner' : 'Dessiner ce souvenir'}</button>
-    ${e.img ? '<button type="button" class="btn ghost small" data-unimg>Revenir à la vignette</button>' : ''}</div>${tail}</div>`;
+  const scene=memoryArt(e,S),final=Dossier.drawing(e,drawOf(S));
+  return `<div class="gen memoryScene"><h4>${final?'Scène validée':'Aperçu du souvenir'}</h4>
+    ${scene?framedMemory(scene,0,0,240):''}<p class="hint">${final?esc(DRAW[drawOf(S)].label):'Ces précisions guideront le dessin. À la dernière étape, ouvrez le dossier pour récupérer les consignes et importer la scène illustrée.'}</p></div>`;
 }
 
 function detailHTML(e) {
@@ -3969,7 +3990,7 @@ function wire() {
         if (t && !t.value) t.focus();
       }
     };
-    row.querySelector('[data-del]').onclick = () => { S.events.splice(+w.dataset.i, 1); renderEvents(); wire(); update(); };
+    row.querySelector('[data-del]').onclick = () => { Dossier.forget(S.events[+w.dataset.i]); S.events.splice(+w.dataset.i, 1); if(Dossier.key(S))Dossier.save(S).catch(()=>err('Stockage local indisponible.')); renderEvents(); wire(); update(); };
     w.querySelector('[data-more]').onclick = () => { const opening = !e.open;
       if (compactScreen.matches) S.events.forEach(item => item.open = false);
       e.open = opening;

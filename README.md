@@ -34,6 +34,18 @@ Les textes et les dates sont écrits par le code, jamais par une IA d'images.
 
 Test local : `python3 -m http.server 8000`, puis http://localhost:8000/ (créateur) et http://localhost:8000/precommande.html.
 
+## Dossier d’illustration avec ChatGPT
+
+1. Créez une affiche ou reprenez le brouillon. À l’étape Personnages, préparez un croquis local à partir de deux à quatre vues par adulte. La conservation temporaire des photos est facultative.
+2. Choisissez le style final et ouvrez **Préparer le dossier** à l’étape 7. Le lien direct `/#dossier` permet aussi d’ouvrir un ZIP reçu en dehors du brouillon.
+3. Les références photo sont exclues par défaut. Pour les joindre, vérifiez l’accord des personnes concernées et cochez la case avant le téléchargement. Le ZIP contient des données personnelles et doit rester privé.
+4. Transférez manuellement le ZIP et la consigne dans ChatGPT. Faites valider les portraits `P01`, `P02`, puis utilisez-les pour dessiner les souvenirs `S01`, `S02` dans l’ordre chronologique. Les codes correspondent à cette exportation. Gardez ce dossier si vous modifiez le parcours.
+5. Dans **Dessins**, collez une image ou importez les fichiers PNG, JPEG ou WebP, seuls ou par lot. Vérifiez les correspondances avant validation. Enregistrez le nouveau ZIP dans **Dossier**, puis téléchargez le PNG dans **Affiche**.
+
+Le configurateur ne transmet aucune photo à un service d’IA. Les dessins validés d’un brouillon local sont enregistrés dans IndexedDB sur cet appareil. Un ZIP reçu reste en mémoire uniquement, jusqu’à sa fermeture. Gardez une copie du ZIP de travail à chaque validation. Son import restaure une vue pour illustrer et exporter le tableau, sans modifier le formulaire d’origine.
+
+`archive.js` lit les fichiers ZIP avec ou sans compression Deflate et écrit des archives sans compression. `dossier.js` prépare les consignes, contrôle les données, intègre les dessins et exporte l’image. Pour vérifier ce parcours, exécutez `node outils/test_dossier.cjs`.
+
 ## Page de précommande
 
 `precommande.html` : page pour tester la demande et le prix avant le lancement (produits et prix envisagés, galerie des modèles, formulaire : e-mail, occasion, produits, prix jugé juste pour un 30 × 40, échéance, consentement).
@@ -71,7 +83,7 @@ Constat : une seule génération de l'affiche entière ne tient pas le nombre de
 
 Un souvenir peut porter un dessin fourni (`e.img`, chemin ou adresse d'une image) : il remplace la vignette vectorielle et les personnages du site, et se pose en mode « produit » sur le papier (`mix-blend-mode: multiply`). Préparer les images avec `outils/preparer_vignettes.py` (recadrage du cercle, extérieur transparent, niveaux de gris, papier ramené au blanc). L'exemple `SAMPLE_IA()` (bouton « Voir un exemple dessiné par IA » sur l'accueil) assemble les 7 vignettes de `assets/ia/` ; rendu final : `exemples/premiere-annee-lea-affiche-crayon-ia.png`.
 
-## Bouton « Dessiner ce souvenir » (génération directe depuis le site)
+## Ancien parcours « Dessiner ce souvenir » (désactivé dans le configurateur)
 
 Dans l'étape « Souvenirs », chaque souvenir déplié a un bloc **Dessin de ce souvenir** : le bouton envoie la scène (en anglais, tirée du brief : personnages, détails, éléments du décor ; jamais de photo, de nom, de titre ni de date) à `POST /api/dessiner`, puis le navigateur nettoie l'image (papier → blanc, bords fondus, gris seuls pour les styles sans couleur) et la pose sur la route. « Revenir à la vignette » remet le dessin vectoriel.
 
@@ -109,7 +121,7 @@ Les fonds ont été générés à partir de la référence graphite du projet. L
 
 Voir [l’audit et le reste à faire](AUDIT.md) pour le passage en ligne et la commercialisation.
 
-## Aperçu des personnages pendant la saisie
+## Ancien aperçu des personnages pendant la saisie
 
 Dans l’étape Personnages, le champ « Décrivez son apparence » interprète localement les traits courants en français, notamment l’âge, les cheveux, le visage, les lunettes et les vêtements. Le dessin vectoriel se met à jour à chaque saisie. Les réglages manuels ont priorité sur les traits déduits. Sur l’affiche, le même avatar est dessiné à l’âge du souvenir lorsqu’il y est associé. Une image de souvenir générée repasse à cet aperçu si son brief change.
 

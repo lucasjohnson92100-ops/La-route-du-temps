@@ -1,4 +1,4 @@
-// Une référence locale pointe vers les dessins terminés. Les photos ne quittent jamais le dialogue.
+// Une référence locale pointe vers les dessins terminés. Seuls les dessins sont inscrits dans la base du navigateur.
 const Carnet=(()=>{
   const W=600,H=700,entries=new Map(),types=['crayon','trait','aquarelle','carte','bd','enfant'];
   function canvas(w,h){
@@ -113,5 +113,5 @@ const Carnet=(()=>{
     a.href=URL.createObjectURL(files[style]);a.download='portrait-'+style+(files[style].type==='image/webp'?'.webp':'.png');
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }
-  return {create,geometry,canvas,keep,restore,remove,close,url,download,get:id=>entries.get(id)};
+  return {db,create,geometry,canvas,keep,restore,remove,close,url,download,get:id=>entries.get(id)};
 })();
