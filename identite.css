@@ -665,3 +665,68 @@ button[data-ep] img{background:#f8f8f0;border-radius:45%}
 #fromPhoto [data-fp=result] p.fp-muted{display:block;font-size:.88rem}
 #fromPhoto #fpReplaceNotice{color:#7d3920;font-size:.91rem}
 #fromPhoto #fpPreview section{grid-template-columns:repeat(var(--views,4),minmax(0,1fr))}#fpPreview canvas{max-height:135px;object-fit:contain}
+
+/* Une affiche, trois souvenirs à feuilleter et son décor vierge. */
+.discs.lou{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lou .disc img{aspect-ratio:1;object-fit:cover}
+.rtart>.storyPlate{display:block;width:100%;height:auto}
+.prod .vis>.storyPlate{height:94%;width:100%;min-height:0}
+.prod .vis:has(.storyPlate){grid-template-rows:minmax(0,1fr)}
+.medium-list img,.medium-select img{object-fit:cover;object-position:center 65%}
+.story-link{font:550 .9rem/1.2 system-ui,sans-serif;cursor:pointer;background:transparent;border:0;text-underline-offset:4px;text-decoration:underline;color:#035f61;min-height:42px}
+.story-link:hover{color:#093e43}
+.canvas-caption{padding-bottom:0}
+.canvas-zoom[open]{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:'print head' 'print modes' 'print controls' 'print create';background:white}
+.plate-options{grid-area:modes;display:grid;grid-template-columns:1fr 1.35fr 1.1fr;background:#ecf5f3;gap:3px;padding:3px;border-radius:12px}
+.plate-options button{cursor:pointer;min-height:40px;padding:4px 2px;font:600 .9rem/1.08 system-ui,sans-serif;border:0;border-radius:10px;background:transparent;color:#09484a;letter-spacing:-.02em}
+.plate-options [aria-pressed=true]{background:white;box-shadow:0 1px 5px #0e3c3a25;color:#006563}
+.blank-plate{display:block;height:100%;width:100%;object-fit:contain}
+.canvas-large{align-items:center;min-width:0}
+.canvas-settings{gap:14px}
+.story-info{font-size:.98rem;line-height:1.43;text-align:left}
+.story-info p{margin:0 0 .75em}
+.story-info p+p{font-size:.88rem;color:#486967}
+.page-illustration{width:100%;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto;background:var(--paper);color:var(--ink);text-align:left}
+.page-scene{min-height:0;overflow:hidden}
+.page-scene img{width:100%;height:100%;display:block;object-fit:cover}
+.page-copy{padding:18px 22px 10px}
+.page-copy time{font:550 .82rem/1.15 system-ui,sans-serif;letter-spacing:.04em}
+.page-copy h3{margin:4px 0 7px;font:normal 1.72rem/1.12 var(--serif);color:inherit}
+.page-copy p{margin:0;line-height:1.45;font-size:1.04rem;color:inherit}
+.read-nav{display:flex;align-items:center;justify-content:space-between;font-size:.92rem;padding:3px 16px 12px}
+.read-nav .turn-canvas{width:44px}
+@media(max-height:660px),(max-width:800px){.story-info{display:none}}
+@media(max-height:560px){.canvas-zoom[open]{gap:7px}.canvas-settings{gap:5px}}
+@media(max-width:800px),(max-height:500px) and (max-width:1000px){
+  .canvas-card.selected{display:grid;grid-template-columns:1fr 1.23fr;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+  .canvas-card .canvas-view{grid-column:1/-1}
+  .canvas-card .canvas-create,.story-link{font-size:.87rem}
+  .canvas-zoom[open]{grid-template-areas:'head' 'modes' 'print' 'controls' 'create';grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:6px}
+  .canvas-zoom .canvas-settings{gap:5px}
+  .canvas-zoom .canvas-heading h2{font-size:1.3rem}
+  .plate-options button{font-size:.85rem;min-height:36px}
+  .page-copy{padding:9px 13px 6px}
+  .page-copy h3{font-size:1.36rem;margin:3px 0}
+  .page-copy p{font-size:.95rem;line-height:1.28}
+  .read-nav{padding:1px 10px 6px}
+  .read-nav .turn-canvas{min-height:39px}
+}
+@media(max-height:635px) and (max-width:800px){
+  .canvas-zoom[open]{padding:6px;gap:4px}
+  .canvas-zoom .canvas-close{min-height:34px;width:34px}
+  .canvas-zoom .canvas-nav label,.canvas-zoom select,.canvas-zoom .medium-select,.canvas-zoom .turn-canvas,.canvas-zoom .canvas-create{min-height:36px;height:36px;padding-block:0}
+  .canvas-zoom .canvas-settings img{width:28px;height:28px}
+  .page-copy{padding:4px 10px}
+  .page-copy time{font-size:.75rem}
+  .page-copy h3{font-size:1.18rem}
+  .page-copy p{font-size:.86rem}
+}
+@media(max-height:500px) and (min-width:535px){
+  .canvas-zoom[open]{grid-template-columns:46% minmax(0,1fr);grid-template-areas:'print head' 'print modes' 'print controls' 'print create';grid-template-rows:auto auto 1fr auto}
+  .story-info{display:none}
+  .canvas-card.selected{display:flex;gap:2px}
+  .canvas-card .canvas-create,.story-link{min-height:32px;padding:3px}
+}
+@media(max-height:520px) and (max-width:534px),(max-height:318px){
+  .canvas-zoom[open]{overflow-y:auto;grid-template-rows:auto auto minmax(235px,1fr) auto auto}
+}

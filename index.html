@@ -185,7 +185,7 @@ input:focus,select:focus{transition:box-shadow .2s;box-shadow:0 0 0 4px rgba(0,1
 .tilt:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.28),transparent 55%);opacity:0;transition:opacity .35s}
 .tilt.on:after{opacity:1}
 .art{cursor:pointer}
-.poster.demo:before{content:"Exemple";position:absolute;top:10px;left:10px;z-index:2;background:var(--acc);color:var(--card);font:600 .75rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+
 .stats{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:12px 0 0;font:1rem var(--serif);color:var(--ink)}
 .stats span{display:inline-block}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
@@ -459,7 +459,7 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=visages26">
+<link rel="stylesheet" href="identite.css?v=recits27">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -477,19 +477,18 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
     <p class="ctas"><a class="btn cta" href="#creer">Créer mon affiche <span class="arr">→</span></a><button class="link" id="photoHome" type="button">Créer un portrait avec mes photos</button></p>
     <ul class="trust"><li>Environ 5 minutes</li><li>Rien n'est payé maintenant</li><li>Modifiable avant validation</li></ul>
   </div>
-  <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Ouvrir l’affiche de Léa"></div>
+  <div class="art tilt" id="heroArt" role="button" tabindex="0" aria-label="Ouvrir l’affiche de Lou"></div>
 </section>
 
 <div class="roadline" aria-hidden="true"><svg viewBox="0 0 600 40" preserveAspectRatio="none"><path pathLength="1" d="M0 20C60 4 100 36 160 20S260 4 320 20 440 36 500 20 580 8 600 18"/></svg></div>
 <section class="sketch" id="exemple" aria-label="Des souvenirs dessinés au crayon">
   <h2 class="reveal">Chaque souvenir devient un dessin</h2>
-  <button class="link" id="sampleIA" type="button">Voir l’affiche de Léa</button>
-  <p class="lead reveal">Un trait de crayon très fin, fait à la main, comme dans un carnet de croquis. Vos réponses guident chaque scène, et aucune photo n'est envoyée.</p>
-  <div class="discs">
-    <figure class="disc reveal" style="--i:0;--rot:-3deg"><img src="assets/ia/01-premier-sourire.png" alt="Une maman berce son nouveau-né près du berceau" loading="lazy" width="512" height="512"><figcaption>Premier sourire</figcaption></figure>
-    <figure class="disc reveal" style="--i:1;--rot:2.5deg"><img src="assets/ia/03-bain-de-mer.png" alt="Un papa tient son bébé dans l'eau, au bord de la mer" loading="lazy" width="512" height="512"><figcaption>Premier bain de mer</figcaption></figure>
-    <figure class="disc reveal" style="--i:2;--rot:-2deg"><img src="assets/ia/05-moka.png" alt="Un bébé tend la main à un chien dans le jardin" loading="lazy" width="512" height="512"><figcaption>Rencontre avec Moka</figcaption></figure>
-    <figure class="disc reveal" style="--i:3;--rot:3deg"><img src="assets/ia/07-premier-anniversaire.png" alt="Une famille autour du gâteau du premier anniversaire" loading="lazy" width="512" height="512"><figcaption>Le premier anniversaire</figcaption></figure>
+  <button class="link" id="sampleIA" type="button">Lire l’histoire de Lou</button>
+  <p class="lead reveal">Le lapin de Lou était presque aussi grand qu’elle. Un an plus tard, il l’accompagnait encore pour ses premiers pas.</p>
+  <div class="discs lou">
+    <figure class="disc reveal" style="--i:0;--rot:-3deg"><img src="assets/recits/crayon/naissance.webp" style="object-position:50% 100%" alt="Les parents de Lou au-dessus du berceau" loading="lazy"><figcaption>Le grand lit</figcaption></figure>
+    <figure class="disc reveal" style="--i:1;--rot:2.5deg"><img src="assets/recits/crayon/naissance.webp" style="object-position:50% 50%" alt="Lou mordille son lapin" loading="lazy"><figcaption>La bonne oreille</figcaption></figure>
+    <figure class="disc reveal" style="--i:2;--rot:-2deg"><img src="assets/recits/crayon/naissance.webp" style="object-position:50% 0" alt="Lou fait ses premiers pas vers son père" loading="lazy"><figcaption>Trois pas et demi</figcaption></figure>
   </div>
   <p class="reveal" style="--i:4"><a class="btn cta" href="#creer">Créer la mienne <span class="arr">→</span></a> <button class="link" id="replay" type="button">Revoir les affiches</button></p>
 </section>
@@ -675,8 +674,8 @@ footer{text-align:center;padding:26px 20px 34px;color:var(--muted);font-size:.9r
 <script src="reperage.js?v=26"></script>
 <script src="carnet.js?v=24"></script>
 <script src="archive.js?v=24"></script>
-<script src="toiles.js?v=25"></script>
-<script src="dossier.js?v=26"></script>
+<script src="toiles.js?v=recits27"></script>
+<script src="dossier.js?v=recits27"></script>
 <script src="atelier.js?v=photo19"></script>
 <script src="pages.js?v=23"></script>
 <script>
@@ -725,7 +724,7 @@ const FORMATS = {
   '30x40': { label: '30 × 40 cm', price: 29, w: 600, h: 800 },
   '50x70': { label: '50 × 70 cm', price: 49, w: 1000, h: 1400 },
   toise: { label: 'Toise 30 × 100 cm', price: 59, w: 600, h: 2000, toise: true },
-  route: { label: 'Route illustrée 30 × 60 cm', price: 49, w: 768, h: 1563, route: true }, // cinq décors au crayon, sept emplacements
+  route: { label: 'Route illustrée 30 × 60 cm', price: 49, w: 768, h: 1563, route: true }, // cinq décors dans six styles, sept souvenirs au maximum
 };
 const TOISE = { base: 50, top: 140, bottom: 40 }; // centimètres imprimés sur la règle ; bottom = marge basse en unités
 const toiseY = (H, cm) => H - TOISE.bottom - (cm - TOISE.base) * 20;
@@ -2235,11 +2234,11 @@ function wrap(t, n) {
 // ---- Modèles d'affiche, un par type d'événement ----
 // road : [largeur du bord, largeur de la chaussée (0 = sentier), pointillés, épaisseur des pointillés] ; amp : sinuosité.
 const TPL = {
-  naissance: { label: 'Nuit étoilée', desc: 'étoiles, nuages et lune', theme: 'brume', amp: 1, road: [13, 9.5, '0.1 8', 2.6] },
-  couple: { label: 'Deux chemins', desc: 'deux routes qui se rejoignent', theme: 'rose', amp: 0.9, road: [15, 11, '6 7', 1.3] },
-  anniversaire: { label: 'Les années', desc: 'bornes des âges et ballons', theme: 'parchemin', amp: 1.05, road: [17, 12.5, '6 7', 1.3] },
-  mariage: { label: 'Vers le grand jour', desc: 'colombes, fleurs et arche', theme: 'brume', amp: 0.9, road: [14, 10.5, '', 0] },
-  autre: { label: 'Carte au trésor', desc: 'montagnes, mer et croix finale', theme: 'parchemin', amp: 1.15, road: [8, 0, '7 6', 2.4] },
+  naissance: { label: 'Le ruban de Lou', desc: 'un ruban qui tourne entre un berceau et la lune', theme: 'brume', amp: 1, road: [13, 9.5, '0.1 8', 2.6] },
+  couple: { label: 'Un vélo pour deux', desc: 'deux rues pavées se rejoignent sur un pont', theme: 'rose', amp: 0.9, road: [15, 11, '6 7', 1.3] },
+  anniversaire: { label: 'Les lacets du lac', desc: 'des lacets dans les alpages au-dessus du lac', theme: 'parchemin', amp: 1.05, road: [17, 12.5, '6 7', 1.3] },
+  mariage: { label: 'Sous le figuier', desc: 'un chemin de pétales contourne le figuier vers une arche', theme: 'brume', amp: 0.9, road: [14, 10.5, '', 0] },
+  autre: { label: 'Le sentier des douaniers', desc: 'un sentier à flanc de falaise conduit au phare', theme: 'parchemin', amp: 1.15, road: [8, 0, '7 6', 2.4] },
 };
 const tplOf = (s) => (TPL[s.tpl] ? s.tpl : TPL[s.occ] ? s.occ : 'autre');
 const MOTIF = {
@@ -2443,6 +2442,9 @@ const routeSlots = (n, slots) => n <= 1 ? slots.slice(0, n) : Array.from({ lengt
 function routePoster(s, o = {}) {
   if (o.classic) return classicPoster(s,o);
   const style=drawOf(s),oc=OCC[s.occ]||OCC.autre;
+  const painting=typeof Dossier!=='undefined'&&Dossier.url(s,style);
+  if(painting)return Toiles.bookPlate({k:tplOf(s),style,art:painting,start:s.start,end:s.end,
+    title:s.title.trim()||oc.title.replace('{n}',s.names.trim()||'…'),intro:o.intro});
   const events=shownEvents(s).map(e=>{
     e.id ||= 'e'+ ++evSeq;
     let scene=memoryArt(e,s);
@@ -2454,7 +2456,7 @@ function routePoster(s, o = {}) {
     start:s.start,end:s.end,origin:oc.start,intro:o.intro});
 }
 
-// L’animation de la page d’accueil emploie la composition originale de Léa.
+// Ancienne composition de Léa conservée pour les exports historiques.
 function classicPoster(s,o) {
   const route=CLASSIC_ROUTE;
   const id = 'p' + posterId++, ink = '#3d3d40', soft = '#6e6e72', paper = '#fbfaf3', oc = OCC[s.occ] || OCC.autre, R = route.D / 2;
@@ -2499,7 +2501,7 @@ function poster(s, o = {}) {
   const toise = !!F.toise, RX = toise ? 345 : CX; // sur la toise, la route laisse la place à la règle, à gauche
   const small = W < 500, amp = (toise ? 55 : small ? 38 : W < 700 ? 66 : 100) * T.amp, colX = small ? 82 : W < 700 ? 105 : 150, wrapN = small ? 15 : 20, waves = (Y0 - Y1) / 260;
   const colL = toise ? 180 : colX, colR = toise ? W - 88 : W - colX;
-  const at = (u) => ({ x: RX + amp * Math.sin(u * Math.PI * 2 * waves + 0.5), y: down ? Y1 + u * (Y0 - Y1) : Y0 - u * (Y0 - Y1) });
+  const at = (u) => ({ x: RX + amp * Toiles.offset(tk, dk, u), y: down ? Y1 + u * (Y0 - Y1) : Y0 - u * (Y0 - Y1) });
   const N = Math.ceil(waves * 60), pts = Array.from({ length: N + 1 }, (_, i) => at(u0 + ((1 - u0) * i) / N));
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('');
   const title = s.title.trim() || oc.title.replace('{n}', s.names.trim() || '…');
@@ -3932,7 +3934,7 @@ function update(o = {}) {
   const n = keys.length, np = S.people.length, price = FORMATS[S.format].price + (S.frame ? FRAME_PRICE : 0);
   const st = [`${n} souvenir${n > 1 ? 's' : ''}`, `${np} personnage${np > 1 ? 's' : ''}`, FORMATS[S.format].label, `${price} €`];
   const el = $('#stats'), sig = demo ? 'demo' : st.join('|');
-  el.innerHTML = demo ? '<span>Choisissez une occasion pour commencer votre affiche.</span>' : st.map((t) => `<span>${t}</span>`).join('<span aria-hidden="true">·</span>');
+  el.innerHTML = demo ? '<span>Exemple fictif · Choisissez une occasion pour commencer.</span>' : st.map((t) => `<span>${t}</span>`).join('<span aria-hidden="true">·</span>');
   if (lastStats && sig !== lastStats) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   lastStats = sig;
   syncPreviewBtn();
@@ -4231,7 +4233,7 @@ function startCanvas(k,style){
   if(S.occ&&S.occ!==k&&S.events.length&&!confirm('Changer d’occasion et commencer une nouvelle liste de souvenirs ? Vos portraits seront conservés.'))return;
   if(S.occ&&S.occ!==k){
     const people=S.people;
-    S.events.forEach(e=>Dossier.forget(e));
+    Dossier.forget(S);S.events.forEach(e=>Dossier.forget(e));
     Object.assign(S,blank(),{people});
     if(Dossier.key(S))Dossier.save(S).catch(()=>err('Enregistrement des portraits indisponible sur cet appareil.'));
   }
@@ -4254,22 +4256,16 @@ for(const id of ['#pvbox','#lookImage']){
 $('#pvclose').onclick = () => $('#pv').close();
 $('#pv').addEventListener('click', (e) => { if (e.target === $('#pv')) $('#pv').close(); });
 $('#photoHome').onclick=()=>importPhoto();
-$('#sampleIA').onclick = () => {
-  setPreviewZoom(false);
-  $('#pvbox').innerHTML = routePoster(SAMPLE_IA(), { classic: true });
-  $('#pvstats').textContent = 'La première année de Léa';
-  $('#pvclose').textContent = 'Fermer';
-  $('#pv').showModal();
-};
+$('#sampleIA').onclick = () => modelGallery.open('naissance','story','crayon');
 if ($('#sample')) $('#sample').onclick = () => { S.people.forEach(clearPhotos); S = SAMPLE(); lastStep = S.step; renderJourney(); update({ intro: true }); if (compactScreen.matches) showCreator(); else $('#creer').scrollIntoView({ behavior: 'smooth' }); };
 function heroPlay() {
   const left = Toiles.example('couple','aquarelle');
   const right = Toiles.example('anniversaire','enfant');
-  const center = routePoster(SAMPLE_IA(), { classic: true, anim: true });
+  const center = Toiles.example('naissance','crayon');
   $('#heroArt').innerHTML = left + right + center;
 }
-$('#heroArt').onclick = () => $('#sampleIA').click();
-$('#heroArt').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#sampleIA').click(); } };
+$('#heroArt').onclick = () => modelGallery.open('naissance','poster','crayon');
+$('#heroArt').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#heroArt').click(); } };
 heroPlay();
 // révélation au défilement : les blocs marqués .reveal et les traits .roadline s'animent en entrant dans l'écran
 document.documentElement.classList.add('js');

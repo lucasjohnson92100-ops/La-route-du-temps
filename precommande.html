@@ -174,7 +174,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--acc)}footer p{margin:.2em
 </style>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="identite.css?v=toiles25">
+<link rel="stylesheet" href="identite.css?v=recits27">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -192,14 +192,14 @@ footer a{color:var(--muted)}footer a:hover{color:var(--acc)}footer p{margin:.2em
     <p><a class="btn" href="#reserver">Réserver ma place <span class="arr">→</span></a></p>
     <p class="small">Sans paiement et sans engagement : vous êtes prévenu(e) en premier à l'ouverture.</p>
   </div>
-  <div class="art rtart" role="img" aria-label="Exemple d'affiche : la première année de Léa, une route au crayon du berceau au gâteau"><img src="assets/exemple-route-bebe.jpg" alt="" width="384" height="781"></div>
+  <div class="art rtart" role="img" aria-label="La première année de Lou"><span data-story-print="naissance"></span></div>
 </div>
 
 <section class="wrap" aria-labelledby="t-prods">
   <div class="sec-h pr-rev"><h2 id="t-prods">Ce que vous pourrez commander</h2><p class="small">Prix envisagés pour le lancement, livraison en France en sus.</p></div>
   <div class="prods">
     <article class="prod pr-rev">
-      <div class="vis" aria-hidden="true"><img src="assets/exemple-route-bebe.jpg" alt="" loading="lazy"></div>
+      <div class="vis" aria-hidden="true"><span data-story-print="couple"></span></div>
       <div><h3>L'affiche illustrée</h3><p>Votre route, vos souvenirs et vos proches dessinés au crayon. Trois formats, de 4 à 18 souvenirs, et la route illustrée au crayon, jusqu’à 7 souvenirs dans chacun des cinq décors.</p></div>
       <div class="price">dès 19 € <small>21 × 30 · 30 × 40 · 50 × 70 cm · route illustrée 30 × 60 cm : 49 €</small></div>
     </article>
@@ -209,7 +209,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--acc)}footer p{margin:.2em
       <div class="price">59 € <small>30 × 100 cm</small></div>
     </article>
     <article class="prod pr-rev">
-      <div class="vis play" aria-hidden="true"><img src="assets/exemple-route-bebe.jpg" alt="" loading="lazy"></div>
+      <div class="vis play" aria-hidden="true"><span data-story-print="autre"></span></div>
       <div><h3>La version animée <span class="tag">À l'étude</span></h3><p>Une courte vidéo où la route se dessine et où chaque souvenir apparaît. Pour une projection au mariage ou un partage avec la famille.</p></div>
       <div class="price">prix à définir <small>avec ou sans affiche</small></div>
     </article>
@@ -396,8 +396,13 @@ form.addEventListener('submit', async (ev) => {
   }, () => { box.innerHTML = '<h2>Résultats de la précommande</h2><p class="small">Les résultats ne peuvent pas être chargés pour le moment.</p>'; });
 })();
 </script>
-<script src="toiles.js?v=25"></script>
-<script>Toiles.mount(document.getElementById('modeles'));</script>
+<script src="toiles.js?v=recits27"></script>
+<script>
+document.querySelectorAll('[data-story-print]').forEach(el=>{
+  const k=el.dataset.storyPrint;
+  el.outerHTML=Toiles.example(k,k==='naissance'?'crayon':k==='couple'?'aquarelle':'enfant');
+});
+Toiles.mount(document.getElementById('modeles'));</script>
 <script src="pages.js"></script>
 <script>
 function reservationLayout() {

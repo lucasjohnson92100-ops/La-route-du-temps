@@ -24,7 +24,7 @@ Les photos entières restent en mémoire le temps du repérage. Les recadrages i
 
 Toise de croissance (format `toise`, 30 × 100 cm, 59 € indicatifs) : la route monte à droite d'une règle graduée de 50 à 140 cm (à accrocher à 50 cm du sol), jusqu'à 12 souvenirs ; les tailles déjà mesurées (date + cm) sont imprimées sur la règle avec l'âge de l'enfant. Saisie à l'étape Format.
 
-Modèles par type d'événement (`TPL` dans `index.html`) : Nuit étoilée (naissance : étoiles, nuages, lune, route en pointillés), Deux chemins (couple : deux routes qui se rejoignent, cœurs et fleurs), Les années (anniversaire : bornes des âges placées selon les dates, ballons, guirlande de fanions), Vers le grand jour (mariage : colombes, coins fleuris, arche à l'arrivée), Carte au trésor (autre : sentier pointillé, montagnes, vagues, rose des vents, croix finale). Le modèle suit l'occasion et peut être changé à l'étape Style ; la galerie de l'accueil montre un exemple de chacun.
+Le modèle de décor (`TPL`) est modifiable indépendamment de l’occasion et du style. Pour la toise et les formats vectoriels, `Toiles.offset` interpole une série de virages propre à chaque parcours.
 
 Animations (motion design) : l'affiche se dessine (route tracée, souvenirs et arbres qui apparaissent quand la route passe, petit cœur voyageur sur l'affiche d'accueil), chaque nouveau souvenir « pousse » sur l'aperçu, transitions orientées entre étapes, frise d'étapes cliquable, retour visuel sur chaque choix, jauges de détails animées, inclinaison de l'affiche sous la souris, apparition au défilement, confettis à la commande. Tout est désactivé si le système demande de réduire les animations.
 
@@ -103,25 +103,21 @@ Variante « un an de bébé » (route décorée : berceau, empreintes, guirlande
 
 ## Format « Route illustrée 30 × 60 cm » (dans le site)
 
-La galerie `/#modeles` et la page de précommande partagent le même sélecteur. Dans `toiles.js`, `Toiles.compose` place les illustrations, les souvenirs et les légendes sur un même modèle pour l’aperçu et le PNG. Les cinq occasions sont disponibles en aquarelle, crayon, trait noir, carte ancienne, BD et livre jeunesse. Les fichiers de fond ont un répertoire par style sous `assets/routes/`, sauf le graphite qui se trouve à la racine. Les vignettes de chaque style sont dans `assets/evenements/`.
+La galerie `/#modeles` et la page de précommande partagent cinq récits fictifs en six styles. Chaque histoire se lit de bas en haut, en trois scènes. Les peintures de démonstration sont sous `assets/recits/<style>/`. Les décors vierges se trouvent sous `assets/chemins/<style>/`. Chaque image est nommée selon le code de l’occasion.
 
-L’aquarelle est proposée en premier. Le choix reste modifiable dans le créateur. Les dessins importés restent associés à leur style. `node outils/test_toiles.cjs` vérifie les 30 combinaisons et les compositions de zéro à sept souvenirs. L’utilitaire de génération des exemples JPEG accepte `--routes --style=crayon`.
-
-**Motion design de la route** : le décor mobile (lune, montgolfière, ballons, cerf-volant, mobile) est découpé par `composer_route_bebe.py --fond` en images à part (`assets/route-bebe-fond-*.png`). Sur la page d'accueil, la route se dévoile du berceau vers le gâteau, les médaillons s'ouvrent au passage, puis le décor flotte, la bougie vacille et des étoiles scintillent (classes `.intro` et `.anim`, désactivées si le visiteur a demandé moins d'animations).
-
-## Collection de routes illustrées au graphite
-
-Le format 30 × 60 cm est disponible pour les cinq occasions. Dans l’étape Style, les décors peuvent être interchangés. Les fonds sans texte sont dans `assets/routes/` et les dates, titres et souvenirs sont dessinés par `routePoster()`. Le décor animé historique sert à l’affiche d’accueil.
-
-| Modèle | Fond |
+| Modèle | Fil du récit |
 | --- | --- |
-| Nuit étoilée | Berceau, lune, cerf-volant et premier gâteau |
-| Deux chemins | Deux sentiers se rejoignent et mènent à une maison |
-| Les années | Cheval à bascule, bornes du chemin et gâteau d’anniversaire |
-| Vers le grand jour | Portail fleuri, alliances, colombes et arche |
-| Carte au trésor | Boussole, rivière, montagnes et coffre |
+| Le ruban de Lou | Un lapin de la maternité aux premiers pas à Granville |
+| Un vélo pour deux | Une crevaison à Nantes, un tandem et une maison à Trentemoult |
+| Les lacets du lac | Trois générations dans une deux-chevaux au-dessus du lac d’Annecy |
+| Sous le figuier | Des fiançailles à la première danse dans le Luberon |
+| Le sentier des douaniers | Quatre jours à pied avec un chien jusqu’à la pointe du Raz |
 
-Les fonds ont été générés à partir de la référence graphite du projet. La composition réserve deux colonnes de papier pour les médaillons, le haut pour le titre et le bas pour le départ. La précommande utilise des images JPG des exemples. Pour les régénérer depuis le moteur du créateur : `NODE_PATH=$(npm root -g) node export_posters.js --routes`, avec Chromium installé pour Playwright (ou son chemin dans `CHROMIUM`).
+Le choix d’un modèle transmet le décor et le style. Les personnages et événements fictifs restent dans la galerie. `Toiles.compose` place jusqu’à sept souvenirs avec dates et légendes sur le décor sélectionné. Les vignettes de substitution restent dans `assets/evenements/`.
+
+Pour obtenir un tableau continu personnalisé, exportez le dossier. Demandez à ChatGPT de peindre le chemin complet selon les consignes du ZIP après validation des scènes. Importez `R01.png` dans Dessins. Cette illustration facultative remplace visuellement les vignettes, avec le titre et la période composés par le site. Retirez-la pour retrouver les vignettes. L’illustration est associée au style, aux personnages et au contenu des souvenirs. Elle est incluse dans le ZIP mis à jour. Aucun envoi automatique des photos.
+
+Les commandes `node outils/test_toiles.cjs` et `node outils/test_dossier.cjs` vérifient les 60 images, les 240 compositions de zéro à sept souvenirs et le dossier.
 
 Voir [l’audit et le reste à faire](AUDIT.md) pour le passage en ligne et la commercialisation.
 
